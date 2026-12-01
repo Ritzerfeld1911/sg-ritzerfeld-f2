@@ -9,29 +9,934 @@
   <meta name="apple-mobile-web-app-title" content="SG F2 Team">
   <link rel="manifest" href="manifest.json">
   <title>SG Merkstein Ritzerfeld – F2 Team-App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #0D1B2A;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0D1B2A;
     }
-    iframe {
-      border: none;
-      width: 100%;
-      height: 100%;
-      display: block;
+    .sg-hero {
+      background: linear-gradient(155deg, #009FE3 0%, #0077B6 38%, #0D1B2A 39%, #0D1B2A 100%);
     }
+    .sg-glow { box-shadow: 0 0 24px rgba(212, 230, 0, 0.35); }
+    @keyframes pulseBar { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    .syncing-dot { animation: pulseBar 0.9s infinite; }
   </style>
 </head>
-<body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwqHQMj6TaALYrdcUDrPPeUvC9IF6yxe73OCRqY6QS5Pl5xNa4NJqSRunRgG3r0BhS_/exec" allow="clipboard-write"></iframe>
+<body class="pb-28">
+
+  <!-- VEREINS-HEADER -->
+  <header class="sg-hero text-white pt-4 pb-5 px-4 shadow-lg border-b-4 border-[#D4E600]">
+    <div class="max-w-lg mx-auto space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-[#0D1B2A]/80 px-3 py-1 rounded-full border border-[#D4E600]/40">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-[#D4E600]"></span>
+          <span id="syncText" class="text-[10px] font-extrabold uppercase tracking-widest text-[#D4E600]">F2-Junioren • Live</span>
+        </div>
+        <button id="trainerBtn" onclick="toggleTrainerModal()" class="bg-[#0D1B2A] hover:bg-[#D4E600] hover:text-[#0D1B2A] text-white text-xs px-3.5 py-1.5 rounded-full font-extrabold border border-[#D4E600]/60 transition shadow-sm">
+          🔒 Trainer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-4 bg-[#0D1B2A]/90 backdrop-blur-md p-3.5 rounded-2xl border border-[#009FE3]/40 shadow-md">
+        <div class="w-16 h-16 rounded-2xl bg-[#0D1B2A] p-1 sg-glow border-2 border-[#D4E600] shrink-0 flex items-center justify-center">
+          <svg viewBox="0 0 220 220" class="w-full h-full">
+            <path d="M55,22 L110,8 L165,22 L165,115 C165,160 110,196 110,196 C110,196 55,160 55,115 L55,62 C68,62 74,52 74,40 C74,30 66,24 55,22 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="5.5"/>
+            <text x="142" y="45" text-anchor="middle" fill="#D4E600" font-size="22" font-weight="900" font-family="Arial">SG</text>
+            <circle cx="110" cy="64" r="24" fill="none" stroke="#D4E600" stroke-width="3.5"/>
+            <path d="M90,54 Q110,46 130,54 M88,66 Q110,58 132,66 M94,78 Q110,70 126,78 M102,42 L106,86 M118,42 L114,86" fill="none" stroke="#D4E600" stroke-width="2.5"/>
+            <path d="M16,108 L44,102 L44,126 L18,132 L26,120 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="3"/>
+            <path d="M204,108 L176,102 L176,126 L202,132 L194,120 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="3"/>
+            <path d="M40,96 Q110,82 180,96 L180,122 Q110,108 40,122 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="3.5"/>
+            <text x="110" y="111" text-anchor="middle" fill="#D4E600" font-size="11.5" font-weight="900" font-family="Arial" letter-spacing="0.5">MERKSTEIN RITZERFELD</text>
+            <text x="31" y="115" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">1911</text>
+            <text x="31" y="124" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">1919</text>
+            <text x="189" y="115" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">1927</text>
+            <text x="189" y="124" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">2011</text>
+            <path d="M98,162 C96,150 98,136 105,129 L102,124 L109,127 C116,126 123,132 125,142 C126,149 123,157 121,162 Z" fill="none" stroke="#D4E600" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M105,134 L94,142 L97,147 L106,143" fill="none" stroke="#D4E600" stroke-width="2.5"/>
+            <polygon points="110,168 113,175 120,175 115,180 117,187 110,183 103,187 105,180 100,175 107,175" fill="none" stroke="#D4E600" stroke-width="2.2"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h1 class="text-lg font-extrabold tracking-tight leading-tight text-white">SG Merkstein Ritzerfeld</h1>
+          <p class="text-xs text-sky-200 mt-0.5">F2-Junioren • Team- & Spieltags-Portal</p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <span class="bg-[#009FE3] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">SV Union 1911</span>
+            <span class="bg-[#D4E600] text-[#0D1B2A] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">F2-Team</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <div class="grid grid-cols-4 gap-2">
+      <button onclick="switchTab('termine')" id="tile-termine" class="tile-btn bg-[#009FE3] text-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border-2 border-[#D4E600] transition">
+        <span class="text-lg">📅</span><span class="text-[11px] font-extrabold">Termine</span>
+      </button>
+      <button onclick="switchTab('kader')" id="tile-kader" class="tile-btn bg-[#0D1B2A] text-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border border-slate-700 transition">
+        <span class="text-lg">👕</span><span class="text-[11px] font-extrabold">Spieltag</span>
+      </button>
+      <button onclick="switchTab('uebungen')" id="tile-uebungen" class="tile-btn bg-[#0D1B2A] text-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border border-slate-700 transition">
+        <span class="text-lg">⚽</span><span class="text-[11px] font-extrabold">Training</span>
+      </button>
+      <button onclick="switchTab('sponsoren')" id="tile-sponsoren" class="tile-btn bg-[#0D1B2A] text-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border border-slate-700 transition">
+        <span class="text-lg">🤝</span><span class="text-[11px] font-extrabold">Partner</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: TERMINE -->
+    <section id="view-termine" class="space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-[#009FE3] space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center text-sm font-extrabold">👪</span>
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B2A]">Eltern-Zugang</h2>
+              <p class="text-[11px] text-slate-500">Nur eigenes Kind mit persönlicher PIN steuerbar</p>
+            </div>
+          </div>
+          <span id="parentAuthBadge" class="hidden text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">✓ Aktiv</span>
+        </div>
+
+        <select id="selectedChild" onchange="onChildSelectChange()" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]">
+          <option value="">-- Mein Kind auswählen --</option>
+        </select>
+
+        <div id="parentPinBox" class="hidden bg-sky-50 p-3.5 rounded-xl border border-[#009FE3]/40 space-y-2">
+          <p class="text-xs text-slate-700">Bitte die <strong>4-stellige Eltern-PIN</strong> für <span id="pinChildName" class="font-extrabold text-[#0D1B2A]"></span> eingeben:</p>
+          <div class="flex gap-2">
+            <input type="password" id="parentPinInput" inputmode="numeric" maxlength="4" placeholder="••••" class="flex-1 p-2.5 border border-slate-300 rounded-xl text-center font-extrabold tracking-[0.35em] text-base bg-white">
+            <button onclick="unlockChildWithPin()" class="px-5 py-2.5 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white text-xs font-extrabold rounded-xl transition">Freischalten</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="trainerSelfFeedbackBox" class="hidden bg-[#0D1B2A] text-white p-4 rounded-2xl shadow-md border-2 border-[#D4E600] space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#D4E600]">🧢 Trainer Zu-/Absage melden</h3>
+          <span class="text-[10px] bg-[#009FE3] text-white px-2.5 py-0.5 rounded-full font-extrabold">Coach-Modus</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="trainerSelectWho" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"></select>
+          <select id="trainerSelectTermin" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="submitTrainerAvailability('Zusage')" class="py-2.5 bg-[#D4E600] text-[#0D1B2A] rounded-xl text-xs font-extrabold">✅ Bin dabei</button>
+          <button onclick="submitTrainerAvailability('Absage')" class="py-2.5 bg-rose-600 text-white rounded-xl text-xs font-extrabold">❌ Kann nicht</button>
+        </div>
+      </div>
+
+      <div id="termineList" class="space-y-3"></div>
+
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 text-center mb-2">Starke Partner an unserer Seite</p>
+        <div id="miniSponsorList" class="flex flex-wrap justify-center gap-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KADER & TEAM-EINTEILUNG -->
+    <section id="view-kader" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="font-extrabold text-base text-[#0D1B2A]">Spieltags-Kader & Team-Einteilung</h2>
+          <span id="trainerBadge" class="hidden text-[10px] bg-[#D4E600] text-[#0D1B2A] px-2.5 py-1 rounded-full font-extrabold">Trainer aktiv</span>
+        </div>
+
+        <select id="kaderTerminSelect" onchange="renderKader()" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]"></select>
+        <div id="capacityBox" class="p-3.5 rounded-xl border text-xs space-y-1"></div>
+
+        <div id="trainerNominierungTools" class="hidden bg-[#0D1B2A] text-white p-3.5 rounded-2xl border border-[#009FE3]/50 space-y-3">
+          <div>
+            <p class="text-xs font-extrabold text-[#D4E600]">1️⃣ Kader-Lösung bei wenigen Trainern:</p>
+            <div class="grid grid-cols-2 gap-2 mt-1.5">
+              <button onclick="autoSelectByAttendance()" class="py-2 px-2.5 bg-white/10 rounded-xl text-[11px] font-bold">🏆 Trainingsfleißigste bestätigen</button>
+              <button onclick="copyParentHelperMessage()" class="py-2 px-2.5 bg-[#D4E600] text-[#0D1B2A] rounded-xl text-[11px] font-extrabold">📲 Eltern-Helfer anfragen</button>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-white/10">
+            <p class="text-xs font-extrabold text-[#D4E600]">2️⃣ Spieltags-Teams einteilen (Funino / Turnier):</p>
+            <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+              <button onclick="autoDistributeTeams(2)" class="py-2 px-2 bg-[#009FE3] text-white rounded-xl text-[11px] font-extrabold">2 Teams losen</button>
+              <button onclick="autoDistributeTeams(3)" class="py-2 px-2 bg-[#009FE3] text-white rounded-xl text-[11px] font-extrabold">3 Teams losen</button>
+              <button onclick="copyTeamsWhatsApp()" class="py-2 px-2 bg-[#FFDF00] text-[#0D1B2A] rounded-xl text-[11px] font-extrabold">📋 WhatsApp-Text</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="teamGroupsPreview" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Trainer-Verfügbarkeit:</p>
+          <div id="terminTrainerBadges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="kaderList" class="divide-y divide-slate-100 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TRAININGSÜBUNGEN -->
+    <section id="view-uebungen" class="hidden space-y-3">
+      <div id="trainerUebungControls" class="hidden">
+        <button onclick="openNewUebungModal()" class="w-full py-3 bg-[#0D1B2A] text-[#D4E600] font-extrabold rounded-2xl shadow-sm text-xs border-2 border-[#009FE3]">
+          + Neue Trainingsübung speichern
+        </button>
+      </div>
+      <div id="uebungenList" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 4: SPONSOREN -->
+    <section id="view-sponsoren" class="hidden space-y-3">
+      <div class="bg-[#0D1B2A] text-white p-5 rounded-2xl shadow-md border-b-4 border-[#009FE3]">
+        <h2 class="font-extrabold text-base text-[#D4E600]">Unsere F2-Partner & Sponsoren</h2>
+        <p class="text-xs text-sky-100 mt-1">Vielen Dank an alle Unterstützer der F2-Junioren der SG Merkstein Ritzerfeld!</p>
+      </div>
+      <div id="sponsorenFullList" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <button id="fabNewTermin" onclick="openNewTerminModal()" class="hidden fixed bottom-20 right-5 w-14 h-14 rounded-full bg-[#D4E600] text-[#0D1B2A] shadow-xl flex items-center justify-center text-2xl font-black z-30 border-2 border-[#0D1B2A]">+</button>
+
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30">
+    <div class="max-w-lg mx-auto grid grid-cols-4 py-2">
+      <button onclick="switchTab('termine')" id="nav-termine" class="nav-btn flex flex-col items-center text-[#009FE3] font-extrabold"><span class="text-lg">🏠</span><span class="text-[10px]">Start</span></button>
+      <button onclick="switchTab('kader')" id="nav-kader" class="nav-btn flex flex-col items-center text-slate-400 font-semibold"><span class="text-lg">👥</span><span class="text-[10px]">Teams</span></button>
+      <button onclick="switchTab('uebungen')" id="nav-uebungen" class="nav-btn flex flex-col items-center text-slate-400 font-semibold"><span class="text-lg">📋</span><span class="text-[10px]">Übungen</span></button>
+      <button onclick="switchTab('sponsoren')" id="nav-sponsoren" class="nav-btn flex flex-col items-center text-slate-400 font-semibold"><span class="text-lg">⭐</span><span class="text-[10px]">Partner</span></button>
+    </div>
+  </nav>
+
+  <!-- MODALS -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 flex items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
+      <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer-Bereich entsperren</h3>
+      <p class="text-xs text-slate-500">Trainer-PIN eingeben für Spieltags-Bestätigung, Team-Einteilung und Termine.</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" class="w-full p-3 border border-slate-300 rounded-xl text-center text-lg font-extrabold tracking-[0.35em]">
+      <div class="flex gap-2">
+        <button onclick="toggleTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
+        <button onclick="verifyPin()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Freischalten</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newTerminModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 flex items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#009FE3]">
+      <h3 class="font-extrabold text-lg text-[#0D1B2A]">Neuen Termin anlegen</h3>
+      <input type="date" id="tDatum" class="w-full p-2.5 border rounded-xl text-sm">
+      <input type="time" id="tUhrzeit" value="17:00" class="w-full p-2.5 border rounded-xl text-sm">
+      <select id="tTyp" class="w-full p-2.5 border rounded-xl text-sm font-semibold">
+        <option value="Training">Training</option>
+        <option value="Spieltag">Spieltag / Turnier</option>
+        <option value="Spiel">Freundschaftsspiel</option>
+        <option value="Event">Team-Event</option>
+      </select>
+      <input type="text" id="tTitel" placeholder="Titel (z.B. Funino-Spieltag Merkstein)" class="w-full p-2.5 border rounded-xl text-sm">
+      <input type="text" id="tTreffpunkt" placeholder="Treffpunkt (z.B. 09:30 Uhr)" class="w-full p-2.5 border rounded-xl text-sm">
+      <input type="text" id="tOrt" placeholder="Sportplatz / Adresse" class="w-full p-2.5 border rounded-xl text-sm">
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeNewTerminModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
+        <button onclick="submitNewTermin()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="newUebungModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 flex items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#009FE3]">
+      <h3 class="font-extrabold text-lg text-[#0D1B2A]">Neue Trainingsübung</h3>
+      <input type="text" id="uTitel" placeholder="Titel der Übung" class="w-full p-2.5 border rounded-xl text-sm">
+      <select id="uKategorie" class="w-full p-2.5 border rounded-xl text-sm">
+        <option value="Spielform">Spielform (Funino)</option>
+        <option value="Passspiel">Passspiel</option>
+        <option value="Dribbling">Dribbling</option>
+        <option value="Torschuss">Torschuss</option>
+        <option value="Koordination">Koordination</option>
+      </select>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" id="uDauer" placeholder="Minuten" value="15" class="w-full p-2.5 border rounded-xl text-sm">
+        <input type="text" id="uSpieler" placeholder="Spieler (z.B. 6-8)" class="w-full p-2.5 border rounded-xl text-sm">
+      </div>
+      <textarea id="uBeschreibung" rows="3" placeholder="Ablauf & Coaching-Punkte..." class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+      <input type="text" id="uMaterial" placeholder="Material (z.B. 4 Minitore, Leibchen)" class="w-full p-2.5 border rounded-xl text-sm">
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeNewUebungModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
+        <button onclick="submitNewUebung()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Speichern</button>
+      </div>
+    </div>
+  </div>
 
   <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwqHQMj6TaALYrdcUDrPPeUvC9IF6yxe73OCRqY6QS5Pl5xNa4NJqSRunRgG3r0BhS_/exec";
+    const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v2';
+
+    let appData = {
+      spieler: [], trainer: [], termine: [],
+      rueckmeldungen: [], trainerRueckmeldungen: [],
+      uebungen: [], sponsoren: [], maxKinderProTrainer: 7
+    };
+    let isTrainer = false;
+    let currentTrainerPin = '';
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // 1. BLITZSTART AUS DEM HANDY-SPEICHER (0,0 Sek.) + LEISER HINTERGRUND-SYNC
+    (function bootApp() {
+      try {
+        const cached = localStorage.getItem(CACHE_STORAGE_KEY);
+        if (cached) {
+          appData = JSON.parse(cached);
+          populateSelects();
+          checkSavedChildAuth();
+          renderAll();
+        }
+      } catch (e) {}
+
+      syncFromServer();
+    })();
+
+    function setSyncState(syncing, label) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (syncing) {
+        dot.classList.add('syncing-dot', 'bg-sky-400');
+        dot.classList.remove('bg-[#D4E600]');
+        txt.textContent = label || 'Aktualisiert...';
+      } else {
+        dot.classList.remove('syncing-dot', 'bg-sky-400');
+        dot.classList.add('bg-[#D4E600]');
+        txt.textContent = 'F2-Junioren • Live';
+      }
+    }
+
+    async function syncFromServer() {
+      setSyncState(true, appData.termine.length ? 'Aktualisiert...' : 'Lade Daten...');
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data && data.termine) {
+          appData = data;
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(data));
+          populateSelects();
+          checkSavedChildAuth();
+          renderAll();
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setSyncState(false);
+      }
+    }
+
+    async function apiPost(action, payload) {
+      setSyncState(true, 'Speichert...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, payload: payload })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+        if (json.data) {
+          appData = json.data;
+          localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(json.data));
+          populateSelects();
+          checkSavedChildAuth();
+          renderAll();
+        }
+        return json;
+      } catch (err) {
+        alert(err.message || 'Verbindungsfehler');
+        throw err;
+      } finally {
+        setSyncState(false);
+      }
+    }
+
+    function getSavedPins() {
+      try { return JSON.parse(localStorage.getItem('sg_f2_parent_pins') || '{}'); }
+      catch(e) { return {}; }
+    }
+
+    function saveParentPinLocally(spielerId, pin) {
+      const pins = getSavedPins();
+      pins[spielerId] = pin;
+      localStorage.setItem('sg_f2_parent_pins', JSON.stringify(pins));
+      localStorage.setItem('sg_f2_selected_child', spielerId);
+    }
+
+    function isChildUnlocked(spielerId) {
+      if (!spielerId) return false;
+      if (isTrainer) return true;
+      return Boolean(getSavedPins()[spielerId]);
+    }
+
+    function populateSelects() {
+      const childSelect = document.getElementById('selectedChild');
+      const savedChild = localStorage.getItem('sg_f2_selected_child') || '';
+      childSelect.innerHTML = '<option value="">-- Mein Kind auswählen --</option>';
+      appData.spieler.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.Spieler_ID;
+        opt.textContent = s.Name;
+        if (s.Spieler_ID === savedChild) opt.selected = true;
+        childSelect.appendChild(opt);
+      });
+
+      const kaderTermin = document.getElementById('kaderTerminSelect');
+      const trainerTermin = document.getElementById('trainerSelectTermin');
+      const prevTermin = kaderTermin.value;
+      kaderTermin.innerHTML = '';
+      trainerTermin.innerHTML = '';
+      appData.termine.forEach(t => {
+        const label = `${formatDateDE(t.Datum)} – ${t.Titel} (${t.Typ})`;
+        const opt1 = document.createElement('option');
+        opt1.value = t.Termin_ID;
+        opt1.textContent = label;
+        if (t.Termin_ID === prevTermin) opt1.selected = true;
+        kaderTermin.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = t.Termin_ID;
+        opt2.textContent = label;
+        trainerTermin.appendChild(opt2);
+      });
+
+      const trainerWho = document.getElementById('trainerSelectWho');
+      trainerWho.innerHTML = '';
+      appData.trainer.forEach(tr => {
+        const opt = document.createElement('option');
+        opt.value = tr.Trainer_ID;
+        opt.textContent = `${tr.Name} (${tr.Rolle})`;
+        trainerWho.appendChild(opt);
+      });
+    }
+
+    function onChildSelectChange() {
+      const val = document.getElementById('selectedChild').value;
+      localStorage.setItem('sg_f2_selected_child', val);
+      checkSavedChildAuth();
+      renderTermine();
+    }
+
+    function checkSavedChildAuth() {
+      const spielerId = document.getElementById('selectedChild').value;
+      const pinBox = document.getElementById('parentPinBox');
+      const badge = document.getElementById('parentAuthBadge');
+
+      if (!spielerId) {
+        pinBox.classList.add('hidden');
+        badge.classList.add('hidden');
+        return;
+      }
+
+      if (isChildUnlocked(spielerId)) {
+        pinBox.classList.add('hidden');
+        badge.classList.remove('hidden');
+      } else {
+        const sp = appData.spieler.find(s => s.Spieler_ID === spielerId);
+        document.getElementById('pinChildName').textContent = sp ? sp.Name : '';
+        document.getElementById('parentPinInput').value = '';
+        pinBox.classList.remove('hidden');
+        badge.classList.add('hidden');
+      }
+    }
+
+    async function unlockChildWithPin() {
+      const spielerId = document.getElementById('selectedChild').value;
+      const pin = document.getElementById('parentPinInput').value.trim();
+      if (!spielerId || !pin) return;
+
+      const res = await apiPost('verifyParentPin', { spielerId: spielerId, pin: pin });
+      if (res.valid) {
+        saveParentPinLocally(spielerId, pin);
+        checkSavedChildAuth();
+        renderTermine();
+      } else {
+        alert('Falsche Eltern-PIN! Bitte 4-stellige PIN prüfen.');
+      }
+    }
+
+    function renderAll() {
+      renderTermine();
+      renderKader();
+      renderUebungen();
+      renderSponsoren();
+    }
+
+    function getDateParts(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return { month: 'TERM', day: '--' };
+      const p = isoStr.split('-');
+      const mIdx = Math.max(0, Math.min(11, parseInt(p[1], 10) - 1));
+      return { month: MONTHS_DE[mIdx], day: p[2] };
+    }
+
+    function renderTermine() {
+      const container = document.getElementById('termineList');
+      const selectedSpielerId = document.getElementById('selectedChild').value;
+      const unlocked = isChildUnlocked(selectedSpielerId);
+      container.innerHTML = '';
+
+      appData.termine.forEach(t => {
+        const dp = getDateParts(t.Datum);
+        const tRueck = appData.rueckmeldungen.filter(r => r.Termin_ID === t.Termin_ID);
+        const zusagen = tRueck.filter(r => r.Status === 'Zusage').length;
+        const absagen = tRueck.filter(r => r.Status === 'Absage').length;
+
+        const trRueck = appData.trainerRueckmeldungen.filter(tr => tr.Termin_ID === t.Termin_ID);
+        const trZusagen = trRueck.filter(tr => tr.Status === 'Zusage');
+
+        const myStatusObj = selectedSpielerId ? tRueck.find(r => r.Spieler_ID === selectedSpielerId) : null;
+        const myStatus = myStatusObj ? myStatusObj.Status : 'Offen';
+        const myKaderStatus = myStatusObj ? myStatusObj.Kader_Status : '';
+        const myTeam = myStatusObj ? myStatusObj.Spieltag_Team : '';
+        const isMatchday = t.Typ.toLowerCase().includes('spiel') || t.Typ.toLowerCase().includes('turnier');
+
+        const card = document.createElement('div');
+        card.className = 'bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-16 rounded-2xl ${isMatchday ? 'bg-[#FFDF00] text-[#0D1B2A]' : 'bg-[#009FE3] text-white'} flex flex-col items-center justify-center shrink-0">
+              <span class="text-[10px] font-extrabold tracking-wider opacity-90">${dp.month}</span>
+              <span class="text-xl font-black leading-none mt-0.5">${dp.day}</span>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${isMatchday ? 'bg-[#0D1B2A] text-[#D4E600]' : 'bg-sky-100 text-[#0D1B2A]'}">${t.Typ}</span>
+                <span class="text-[11px] font-bold text-emerald-600">✅ ${zusagen}</span>
+                <span class="text-[11px] font-semibold text-rose-500">❌ ${absagen}</span>
+              </div>
+              <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A] truncate mt-0.5">${t.Titel}</h3>
+              <p class="text-xs text-slate-500 truncate">⏰ ${t.Uhrzeit} Uhr • 📍 ${t.Gegner_Ort}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 px-3 py-2 rounded-xl flex items-center justify-between text-[11px] border border-slate-100">
+            <span class="text-slate-600 font-semibold">🧢 Coaches (${trZusagen.length}): <strong>${trZusagen.length ? trZusagen.map(x => x.Trainer_Name).join(', ') : 'Offen'}</strong></span>
+            ${isMatchday && trZusagen.length > 0 ? `<span class="font-extrabold text-[#009FE3]">max. ${trZusagen.length * appData.maxKinderProTrainer} Kinder</span>` : ''}
+          </div>
+
+          ${isMatchday && myStatus === 'Zusage' && (myKaderStatus || myTeam) ? `
+            <div class="p-2.5 rounded-xl text-xs font-extrabold flex items-center justify-between ${
+              myKaderStatus === 'Bestätigt' ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' :
+              myKaderStatus === 'Warteliste' ? 'bg-amber-50 text-amber-900 border border-amber-200' :
+              'bg-slate-100 text-slate-700'
+            }">
+              <span>${myKaderStatus === 'Bestätigt' ? '🏆 Spieltag bestätigt!' : myKaderStatus === 'Warteliste' ? '⏳ Warteliste' : '🕒 Kader in Planung'}</span>
+              ${myTeam ? `<span class="bg-[#0D1B2A] text-[#D4E600] px-2.5 py-0.5 rounded-lg text-[11px]">${myTeam}</span>` : ''}
+            </div>
+          ` : ''}
+
+          ${unlocked ? `
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <input type="text" id="kommentar_${t.Termin_ID}" value="${myStatusObj ? myStatusObj.Kommentar : ''}" placeholder="Notiz (z.B. kommt 5 Min. später / helfe am Feld)" class="w-full p-2 text-xs border border-slate-200 rounded-xl bg-slate-50">
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800'}">✅ Zusagen</button>
+                <button onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Absage' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800'}">❌ Absagen</button>
+              </div>
+            </div>
+          ` : `
+            <p class="text-[11px] text-slate-500 bg-slate-50 py-2 px-3 rounded-xl text-center">
+              🔒 Oben Kind wählen & 4-stellige PIN eingeben zum Zu-/Absagen
+            </p>
+          `}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function applyOptimisticFeedback(terminId, spielerId, spielerName, status, kommentar) {
+      const idx = appData.rueckmeldungen.findIndex(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
+      if (idx >= 0) {
+        appData.rueckmeldungen[idx].Status = status;
+        appData.rueckmeldungen[idx].Kommentar = kommentar;
+      } else {
+        appData.rueckmeldungen.push({
+          Termin_ID: terminId, Spieler_ID: spielerId, Spieler_Name: spielerName,
+          Status: status, Kommentar: kommentar,
+          Kader_Status: status === 'Zusage' ? 'Wartet auf Bestätigung' : 'Nicht dabei',
+          Spieltag_Team: ''
+        });
+      }
+      renderAll();
+    }
+
+    function sendFeedback(terminId, status) {
+      const spielerId = document.getElementById('selectedChild').value;
+      if (!spielerId) return;
+      const spielerObj = appData.spieler.find(s => s.Spieler_ID === spielerId);
+      const kommentar = document.getElementById(`kommentar_${terminId}`).value;
+      const pins = getSavedPins();
+
+      applyOptimisticFeedback(terminId, spielerId, spielerObj.Name, status, kommentar);
+      apiPost('saveRueckmeldung', {
+        terminId: terminId, spielerId: spielerId, spielerName: spielerObj.Name,
+        status: status, kommentar: kommentar,
+        gemeldetVon: isTrainer ? 'Trainer' : 'Eltern',
+        isTrainer: isTrainer,
+        authPin: isTrainer ? currentTrainerPin : pins[spielerId]
+      });
+    }
+
+    function submitTrainerAvailability(status) {
+      const trainerId = document.getElementById('trainerSelectWho').value;
+      const terminId = document.getElementById('trainerSelectTermin').value;
+      const trObj = appData.trainer.find(t => t.Trainer_ID === trainerId);
+      if (!trObj) return;
+
+      const idx = appData.trainerRueckmeldungen.findIndex(x => x.Termin_ID === terminId && x.Trainer_ID === trainerId);
+      if (idx >= 0) appData.trainerRueckmeldungen[idx].Status = status;
+      else appData.trainerRueckmeldungen.push({ Termin_ID: terminId, Trainer_ID: trainerId, Trainer_Name: trObj.Name, Status: status });
+      renderAll();
+
+      apiPost('saveTrainerRueckmeldung', {
+        trainerPin: currentTrainerPin, terminId: terminId,
+        trainerId: trainerId, trainerName: trObj.Name, status: status, kommentar: ''
+      });
+    }
+
+    function getTrainingAttendanceCount(spielerId) {
+      const trainingIds = new Set(appData.termine.filter(t => t.Typ.toLowerCase() === 'training').map(t => t.Termin_ID));
+      return appData.rueckmeldungen.filter(r => r.Spieler_ID === spielerId && r.Status === 'Zusage' && trainingIds.has(r.Termin_ID)).length;
+    }
+
+    function renderKader() {
+      const list = document.getElementById('kaderList');
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      list.innerHTML = '';
+
+      const tRueck = appData.rueckmeldungen.filter(r => r.Termin_ID === terminId);
+      const zusagenCount = tRueck.filter(r => r.Status === 'Zusage').length;
+      const trZusagen = appData.trainerRueckmeldungen.filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
+      const maxKapazitaet = trZusagen.length * appData.maxKinderProTrainer;
+
+      const capBox = document.getElementById('capacityBox');
+      if (trZusagen.length === 0) {
+        capBox.className = 'p-3 rounded-xl border bg-rose-50 border-rose-200 text-rose-900 text-xs';
+        capBox.innerHTML = `<strong>⚠️ Noch kein Trainer zugesagt!</strong> (${zusagenCount} Kinder angemeldet)`;
+      } else if (zusagenCount > maxKapazitaet) {
+        capBox.className = 'p-3 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-xs';
+        capBox.innerHTML = `<strong>⚠️ Engpass: ${zusagenCount} Kinder, aber nur ${trZusagen.length} Trainer!</strong><br>Max. Richtwert: <strong>${maxKapazitaet} Kinder</strong>. Bestätige unten den Spieltags-Kader oder hole Eltern-Co-Trainer dazu.`;
+      } else {
+        capBox.className = 'p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-xs';
+        capBox.innerHTML = `<strong>✅ Betreuung passt: ${zusagenCount} Kinder / ${trZusagen.length} Trainer</strong> (Kapazität bis ${maxKapazitaet} Kinder)`;
+      }
+
+      const teamPreview = document.getElementById('teamGroupsPreview');
+      const teamsMap = { 'Team 1': [], 'Team 2': [], 'Team 3': [] };
+      tRueck.forEach(r => {
+        if (r.Status === 'Zusage' && teamsMap[r.Spieltag_Team]) teamsMap[r.Spieltag_Team].push(r.Spieler_Name);
+      });
+      if (Object.values(teamsMap).some(arr => arr.length > 0)) {
+        teamPreview.classList.remove('hidden');
+        teamPreview.innerHTML = ['Team 1', 'Team 2', 'Team 3']
+          .filter(tName => teamsMap[tName].length > 0)
+          .map(tName => `
+            <div class="bg-[#0D1B2A] text-white p-3 rounded-xl border-2 border-[#009FE3]">
+              <div class="text-xs font-extrabold text-[#D4E600] mb-1">⚽ ${tName} (${teamsMap[tName].length})</div>
+              <ul class="text-[11px] space-y-0.5 text-slate-200">${teamsMap[tName].map(n => `<li>• ${n}</li>`).join('')}</ul>
+            </div>
+          `).join('');
+      } else {
+        teamPreview.classList.add('hidden');
+      }
+
+      const trBadges = document.getElementById('terminTrainerBadges');
+      trBadges.innerHTML = '';
+      appData.trainer.forEach(tr => {
+        const found = appData.trainerRueckmeldungen.find(x => x.Termin_ID === terminId && x.Trainer_ID === tr.Trainer_ID);
+        const st = found ? found.Status : 'Offen';
+        const cls = st === 'Zusage' ? 'bg-emerald-100 text-emerald-900' : st === 'Absage' ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-600';
+        const span = document.createElement('span');
+        span.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls}`;
+        span.textContent = `${tr.Name}: ${st}`;
+        trBadges.appendChild(span);
+      });
+
+      const sortedSpieler = [...appData.spieler].sort((a, b) => {
+        const rA = tRueck.find(r => r.Spieler_ID === a.Spieler_ID);
+        const rB = tRueck.find(r => r.Spieler_ID === b.Spieler_ID);
+        const scoreA = rA && rA.Status === 'Zusage' ? 2 : (rA && rA.Status === 'Absage' ? 0 : 1);
+        const scoreB = rB && rB.Status === 'Zusage' ? 2 : (rB && rB.Status === 'Absage' ? 0 : 1);
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return getTrainingAttendanceCount(b.Spieler_ID) - getTrainingAttendanceCount(a.Spieler_ID);
+      });
+
+      sortedSpieler.forEach(s => {
+        const rueck = tRueck.find(r => r.Spieler_ID === s.Spieler_ID);
+        const status = rueck ? rueck.Status : 'Offen';
+        const kaderStatus = rueck ? rueck.Kader_Status : '';
+        const teamName = rueck ? rueck.Spieltag_Team : '';
+        const trainCount = getTrainingAttendanceCount(s.Spieler_ID);
+
+        const row = document.createElement('div');
+        row.className = 'py-3 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1.5">
+              <p class="text-sm font-bold text-[#0D1B2A]">${s.Name}</p>
+              <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">🏋️ ${trainCount}x</span>
+            </div>
+            ${rueck && rueck.Kommentar ? `<p class="text-xs text-slate-500">💬 ${rueck.Kommentar}</p>` : ''}
+            <div class="flex flex-wrap gap-1 mt-1">
+              ${status === 'Zusage' && kaderStatus ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${kaderStatus === 'Bestätigt' ? 'bg-emerald-600 text-white' : kaderStatus === 'Warteliste' ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">${kaderStatus}</span>` : ''}
+              ${teamName ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#0D1B2A] text-[#D4E600]">${teamName}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end gap-1">
+            ${isTrainer ? `
+              <div class="flex gap-1">
+                <button onclick="trainerSetPresence('${terminId}', '${s.Spieler_ID}', '${s.Name}', 'Zusage')" class="px-2 py-1 rounded text-[11px] font-bold ${status === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">Zusage</button>
+                <button onclick="trainerSetPresence('${terminId}', '${s.Spieler_ID}', '${s.Name}', 'Absage')" class="px-2 py-1 rounded text-[11px] font-bold ${status === 'Absage' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">Absage</button>
+              </div>
+              ${status === 'Zusage' ? `
+                <div class="flex items-center gap-1">
+                  <button onclick="setSpieltagKader('${terminId}', '${s.Spieler_ID}', 'Bestätigt')" class="px-2 py-0.5 rounded text-[10px] font-bold border ${kaderStatus === 'Bestätigt' ? 'bg-[#0D1B2A] text-[#D4E600] border-[#0D1B2A]' : 'bg-white text-slate-700 border-slate-300'}">🏆 Bestätigt</button>
+                  <button onclick="setSpieltagKader('${terminId}', '${s.Spieler_ID}', 'Warteliste')" class="px-2 py-0.5 rounded text-[10px] font-bold border ${kaderStatus === 'Warteliste' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-300'}">⏳ Liste</button>
+                  <select onchange="setPlayerTeam('${terminId}', '${s.Spieler_ID}', this.value)" class="text-[10px] font-bold border border-slate-300 rounded px-1 py-0.5 bg-slate-50">
+                    <option value="" ${!teamName ? 'selected' : ''}>Team -</option>
+                    <option value="Team 1" ${teamName === 'Team 1' ? 'selected' : ''}>Team 1</option>
+                    <option value="Team 2" ${teamName === 'Team 2' ? 'selected' : ''}>Team 2</option>
+                    <option value="Team 3" ${teamName === 'Team 3' ? 'selected' : ''}>Team 3</option>
+                  </select>
+                </div>
+              ` : ''}
+            ` : `
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${status === 'Zusage' ? 'bg-emerald-100 text-emerald-800' : status === 'Absage' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'}">${status}</span>
+            `}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function trainerSetPresence(terminId, spielerId, spielerName, status) {
+      applyOptimisticFeedback(terminId, spielerId, spielerName, status, '');
+      apiPost('saveRueckmeldung', {
+        terminId: terminId, spielerId: spielerId, spielerName: spielerName,
+        status: status, gemeldetVon: 'Trainer', isTrainer: true, authPin: currentTrainerPin
+      });
+    }
+
+    function setSpieltagKader(terminId, spielerId, kaderStatus) {
+      const item = appData.rueckmeldungen.find(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
+      if (item) item.Kader_Status = kaderStatus;
+      renderAll();
+      apiPost('updateKaderAndTeam', { trainerPin: currentTrainerPin, terminId: terminId, spielerId: spielerId, kaderStatus: kaderStatus });
+    }
+
+    function setPlayerTeam(terminId, spielerId, teamName) {
+      const item = appData.rueckmeldungen.find(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
+      if (item) { item.Kader_Status = 'Bestätigt'; item.Spieltag_Team = teamName; }
+      renderAll();
+      apiPost('updateKaderAndTeam', { trainerPin: currentTrainerPin, terminId: terminId, spielerId: spielerId, kaderStatus: 'Bestätigt', spieltagTeam: teamName });
+    }
+
+    function autoSelectByAttendance() {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const trZusagen = appData.trainerRueckmeldungen.filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
+      const maxSlots = Math.max(appData.maxKinderProTrainer, trZusagen.length * appData.maxKinderProTrainer);
+      const zugesagte = appData.rueckmeldungen
+        .filter(r => r.Termin_ID === terminId && r.Status === 'Zusage')
+        .sort((a, b) => getTrainingAttendanceCount(b.Spieler_ID) - getTrainingAttendanceCount(a.Spieler_ID));
+
+      const confirmedIds = zugesagte.slice(0, maxSlots).map(r => r.Spieler_ID);
+      if (!confirm(`Die ${confirmedIds.length} trainingsfleißigsten zugesagten Kinder bestätigen und übrige auf Warteliste setzen?`)) return;
+
+      const setConf = new Set(confirmedIds);
+      appData.rueckmeldungen.forEach(r => {
+        if (r.Termin_ID === terminId && r.Status === 'Zusage') r.Kader_Status = setConf.has(r.Spieler_ID) ? 'Bestätigt' : 'Warteliste';
+      });
+      renderAll();
+      apiPost('bulkConfirmKader', { trainerPin: currentTrainerPin, terminId: terminId, confirmedIds: confirmedIds });
+    }
+
+    function autoDistributeTeams(numTeams) {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const candidates = appData.rueckmeldungen.filter(r => r.Termin_ID === terminId && r.Status === 'Zusage' && r.Kader_Status !== 'Warteliste');
+      if (!candidates.length) { alert('Keine zugesagten/bestätigten Spieler für diesen Termin vorhanden.'); return; }
+      const shuffled = [...candidates].sort(() => Math.random() - 0.5);
+      const assignments = {};
+      shuffled.forEach((r, idx) => {
+        const tName = `Team ${(idx % numTeams) + 1}`;
+        assignments[r.Spieler_ID] = tName;
+        r.Kader_Status = 'Bestätigt';
+        r.Spieltag_Team = tName;
+      });
+      renderAll();
+      apiPost('bulkAssignTeams', { trainerPin: currentTrainerPin, terminId: terminId, assignments: assignments });
+    }
+
+    function copyTeamsWhatsApp() {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const t = appData.termine.find(x => x.Termin_ID === terminId);
+      const tRueck = appData.rueckmeldungen.filter(r => r.Termin_ID === terminId && r.Status === 'Zusage');
+      const teams = { 'Team 1': [], 'Team 2': [], 'Team 3': [] };
+      const warteliste = [];
+      tRueck.forEach(r => {
+        if (r.Kader_Status === 'Warteliste') warteliste.push(r.Spieler_Name);
+        else if (teams[r.Spieltag_Team]) teams[r.Spieltag_Team].push(r.Spieler_Name);
+        else teams['Team 1'].push(r.Spieler_Name);
+      });
+      let text = `⚽ *SG Merkstein Ritzerfeld F2 – Team-Einteilung*\n`;
+      if (t) text += `📅 ${formatDateDE(t.Datum)} | ${t.Titel} (${t.Treffpunkt})\n\n`;
+      ['Team 1', 'Team 2', 'Team 3'].forEach(name => {
+        if (teams[name].length) text += `*${name}:*\n` + teams[name].map(n => `• ${n}`).join('\n') + '\n\n';
+      });
+      if (warteliste.length) text += `*Warteliste:*\n` + warteliste.map(n => `• ${n}`).join('\n');
+      navigator.clipboard.writeText(text.trim()).then(() => alert('Team-Einteilung für WhatsApp kopiert!'));
+    }
+
+    function copyParentHelperMessage() {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const t = appData.termine.find(x => x.Termin_ID === terminId);
+      const titel = t ? `${t.Titel} am ${formatDateDE(t.Datum)}` : 'den kommenden Spieltag';
+      const msg = `Hallo zusammen ⚽💙💛,\nfür ${titel} haben sich viele Kinder angemeldet, aber wir sind aktuell trainerseitig knapp besetzt.\nDamit alle Kinder spielen können: Wer von euch Eltern kann uns am Spielfeldrand als Team-Betreuer unterstützen? Kurze Rückmeldung hier wäre super! 🙌`;
+      navigator.clipboard.writeText(msg).then(() => alert('Eltern-Helfer-Nachricht in die Zwischenablage kopiert!'));
+    }
+
+    function renderUebungen() {
+      const list = document.getElementById('uebungenList');
+      list.innerHTML = '';
+      appData.uebungen.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'bg-white p-4 rounded-2xl shadow-sm border-l-4 border-[#009FE3] space-y-1.5';
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-[#D4E600] text-[#0D1B2A]">${u.Kategorie}</span>
+            <span class="text-xs text-slate-500 font-bold">⏱ ${u.Dauer_Min} Min. • 👥 ${u.Spieleranzahl}</span>
+          </div>
+          <h3 class="font-extrabold text-base text-[#0D1B2A]">${u.Titel}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${u.Beschreibung}</p>
+          <p class="text-xs text-slate-500 pt-1">🧰 <strong>Material:</strong> ${u.Material}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderSponsoren() {
+      const fullList = document.getElementById('sponsorenFullList');
+      const miniList = document.getElementById('miniSponsorList');
+      fullList.innerHTML = '';
+      miniList.innerHTML = '';
+      appData.sponsoren.forEach(sp => {
+        const pill = document.createElement('span');
+        pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#0D1B2A] text-[#D4E600] border border-[#009FE3]/40';
+        pill.textContent = sp.Name;
+        miniList.appendChild(pill);
+
+        const isExklusiv = (sp.Kategorie || '').toLowerCase().includes('exklusiv');
+        const card = document.createElement('div');
+        card.className = `bg-white p-4 rounded-2xl shadow-sm border ${isExklusiv ? 'border-[#009FE3] border-2' : 'border-slate-200'} flex items-center gap-4`;
+        card.innerHTML = `
+          <div class="w-16 h-16 rounded-2xl bg-[#0D1B2A] flex items-center justify-center shrink-0 overflow-hidden border border-[#D4E600]/60">
+            ${sp.Logo_URL ? `<img src="${sp.Logo_URL}" alt="${sp.Name}" class="w-full h-full object-contain p-1.5 bg-white">` : `<span class="text-2xl">🤝</span>`}
+          </div>
+          <div class="flex-1">
+            <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${isExklusiv ? 'bg-[#009FE3] text-white' : 'bg-[#0D1B2A] text-[#D4E600]'} mb-1">${sp.Kategorie || 'Partner'}</span>
+            <h3 class="font-extrabold text-base text-[#0D1B2A]">${sp.Name}</h3>
+            ${sp.Website ? `<a href="${sp.Website}" target="_blank" class="text-xs font-extrabold text-[#009FE3] hover:underline mt-1 inline-block">Website öffnen →</a>` : ''}
+          </div>
+        `;
+        fullList.appendChild(card);
+      });
+    }
+
+    function switchTab(tabName) {
+      ['termine', 'kader', 'uebungen', 'sponsoren'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const tile = document.getElementById('tile-' + t);
+        tile.classList.remove('bg-[#009FE3]', 'border-2', 'border-[#D4E600]');
+        tile.classList.add('bg-[#0D1B2A]', 'border', 'border-slate-700');
+        const nav = document.getElementById('nav-' + t);
+        nav.classList.remove('text-[#009FE3]', 'font-extrabold');
+        nav.classList.add('text-slate-400', 'font-semibold');
+      });
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      const activeTile = document.getElementById('tile-' + tabName);
+      activeTile.classList.add('bg-[#009FE3]', 'border-2', 'border-[#D4E600]');
+      activeTile.classList.remove('bg-[#0D1B2A]', 'border', 'border-slate-700');
+      const activeNav = document.getElementById('nav-' + tabName);
+      activeNav.classList.add('text-[#009FE3]', 'font-extrabold');
+      activeNav.classList.remove('text-slate-400', 'font-semibold');
+    }
+
+    function toggleTrainerModal() {
+      if (isTrainer) { isTrainer = false; currentTrainerPin = ''; updateTrainerUI(); return; }
+      document.getElementById('pinModal').classList.toggle('hidden');
+      document.getElementById('pinInput').value = '';
+    }
+
+    async function verifyPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const res = await apiPost('checkTrainerPin', { pin: pin });
+      if (res.valid) {
+        isTrainer = true;
+        currentTrainerPin = pin;
+        document.getElementById('pinModal').classList.add('hidden');
+        updateTrainerUI();
+      } else {
+        alert('Falsche Trainer-PIN!');
+      }
+    }
+
+    function updateTrainerUI() {
+      const btn = document.getElementById('trainerBtn');
+      btn.textContent = isTrainer ? '🔓 Coach aktiv' : '🔒 Trainer';
+      document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
+      document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerUebungControls').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerBadge').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerNominierungTools').classList.toggle('hidden', !isTrainer);
+      checkSavedChildAuth();
+      renderAll();
+    }
+
+    function openNewTerminModal() { document.getElementById('newTerminModal').classList.remove('hidden'); }
+    function closeNewTerminModal() { document.getElementById('newTerminModal').classList.add('hidden'); }
+    function submitNewTermin() {
+      const payload = {
+        trainerPin: currentTrainerPin,
+        datum: document.getElementById('tDatum').value,
+        uhrzeit: document.getElementById('tUhrzeit').value,
+        typ: document.getElementById('tTyp').value,
+        titel: document.getElementById('tTitel').value,
+        treffpunkt: document.getElementById('tTreffpunkt').value,
+        gegnerOrt: document.getElementById('tOrt').value
+      };
+      if (!payload.datum || !payload.titel) { alert('Bitte Datum und Titel angeben.'); return; }
+      closeNewTerminModal();
+      apiPost('addTermin', payload);
+    }
+
+    function openNewUebungModal() { document.getElementById('newUebungModal').classList.remove('hidden'); }
+    function closeNewUebungModal() { document.getElementById('newUebungModal').classList.add('hidden'); }
+    function submitNewUebung() {
+      const payload = {
+        trainerPin: currentTrainerPin,
+        titel: document.getElementById('uTitel').value,
+        kategorie: document.getElementById('uKategorie').value,
+        dauerMin: document.getElementById('uDauer').value,
+        spieleranzahl: document.getElementById('uSpieler').value,
+        beschreibung: document.getElementById('uBeschreibung').value,
+        material: document.getElementById('uMaterial').value
+      };
+      if (!payload.titel) { alert('Bitte Titel eingeben.'); return; }
+      closeNewUebungModal();
+      apiPost('addUebung', payload);
+    }
+
+    function formatDateDE(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr;
+      const parts = isoStr.split('-');
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
     }
   </script>
 </body>
