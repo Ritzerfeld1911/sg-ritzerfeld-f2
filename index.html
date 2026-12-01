@@ -26,7 +26,6 @@
 </head>
 <body class="pb-28">
 
-  <!-- VEREINS-HEADER -->
   <header class="sg-hero text-white pt-4 pb-5 px-4 shadow-lg border-b-4 border-[#D4E600]">
     <div class="max-w-lg mx-auto space-y-3">
       <div class="flex items-center justify-between">
@@ -71,7 +70,6 @@
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
     <div class="grid grid-cols-4 gap-2">
       <button onclick="switchTab('termine')" id="tile-termine" class="tile-btn bg-[#009FE3] text-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border-2 border-[#D4E600] transition">
@@ -88,7 +86,6 @@
       </button>
     </div>
 
-    <!-- TAB 1: TERMINE -->
     <section id="view-termine" class="space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-[#009FE3] space-y-3">
         <div class="flex items-center justify-between">
@@ -138,7 +135,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: KADER & TEAM-EINTEILUNG -->
     <section id="view-kader" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex justify-between items-center">
@@ -181,7 +177,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: TRAININGSÜBUNGEN -->
     <section id="view-uebungen" class="hidden space-y-3">
       <div id="trainerUebungControls" class="hidden">
         <button onclick="openNewUebungModal()" class="w-full py-3 bg-[#0D1B2A] text-[#D4E600] font-extrabold rounded-2xl shadow-sm text-xs border-2 border-[#009FE3]">
@@ -191,7 +186,6 @@
       <div id="uebungenList" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 4: SPONSOREN -->
     <section id="view-sponsoren" class="hidden space-y-3">
       <div class="bg-[#0D1B2A] text-white p-5 rounded-2xl shadow-md border-b-4 border-[#009FE3]">
         <h2 class="font-extrabold text-base text-[#D4E600]">Unsere F2-Partner & Sponsoren</h2>
@@ -212,7 +206,6 @@
     </div>
   </nav>
 
-  <!-- MODALS -->
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer-Bereich entsperren</h3>
@@ -274,7 +267,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbwqHQMj6TaALYrdcUDrPPeUvC9IF6yxe73OCRqY6QS5Pl5xNa4NJqSRunRgG3r0BhS_/exec";
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v2';
-    const MIN_SPIELER_PRO_TEAM = 3; // Minimal 3 vs 3
+    const MIN_SPIELER_PRO_TEAM = 3;
 
     let appData = {
       spieler: [], trainer: [], termine: [],
@@ -540,4 +533,435 @@
             <div class="pt-2 border-t border-slate-100 space-y-2">
               <input type="text" id="kommentar_${t.Termin_ID}" value="${myStatusObj ? myStatusObj.Kommentar : ''}" placeholder="Notiz (z.B. kommt 5 Min. später / helfe am Feld)" class="w-full p-2 text-xs border border-slate-200 rounded-xl bg-slate-50">
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800'}">✅
+                <button onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800'}">✅ Zusagen</button>
+                <button onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Absage' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800'}">❌ Absagen</button>
+              </div>
+            </div>
+          ` : `
+            <p class="text-[11px] text-slate-500 bg-slate-50 py-2 px-3 rounded-xl text-center">
+              🔒 Oben Kind wählen & 4-stellige PIN eingeben zum Zu-/Absagen
+            </p>
+          `}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function applyOptimisticFeedback(terminId, spielerId, spielerName, status, kommentar) {
+      const idx = appData.rueckmeldungen.findIndex(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
+      if (idx >= 0) {
+        appData.rueckmeldungen[idx].Status = status;
+        appData.rueckmeldungen[idx].Kommentar = kommentar;
+      } else {
+        appData.rueckmeldungen.push({
+          Termin_ID: terminId, Spieler_ID: spielerId, Spieler_Name: spielerName,
+          Status: status, Kommentar: kommentar,
+          Kader_Status: status === 'Zusage' ? 'Wartet auf Bestätigung' : 'Nicht dabei',
+          Spieltag_Team: ''
+        });
+      }
+      renderAll();
+    }
+
+    function sendFeedback(terminId, status) {
+      const spielerId = document.getElementById('selectedChild').value;
+      if (!spielerId) return;
+      const spielerObj = appData.spieler.find(s => s.Spieler_ID === spielerId);
+      const kommentar = document.getElementById(`kommentar_${terminId}`).value;
+      const pins = getSavedPins();
+
+      applyOptimisticFeedback(terminId, spielerId, spielerObj.Name, status, kommentar);
+      apiPost('saveRueckmeldung', {
+        terminId: terminId, spielerId: spielerId, spielerName: spielerObj.Name,
+        status: status, kommentar: kommentar,
+        gemeldetVon: isTrainer ? 'Trainer' : 'Eltern',
+        isTrainer: isTrainer,
+        authPin: isTrainer ? currentTrainerPin : pins[spielerId]
+      });
+    }
+
+    function submitTrainerAvailability(status) {
+      const trainerId = document.getElementById('trainerSelectWho').value;
+      const terminId = document.getElementById('trainerSelectTermin').value;
+      const trObj = appData.trainer.find(t => t.Trainer_ID === trainerId);
+      if (!trObj) return;
+
+      const idx = appData.trainerRueckmeldungen.findIndex(x => x.Termin_ID === terminId && x.Trainer_ID === trainerId);
+      if (idx >= 0) appData.trainerRueckmeldungen[idx].Status = status;
+      else appData.trainerRueckmeldungen.push({ Termin_ID: terminId, Trainer_ID: trainerId, Trainer_Name: trObj.Name, Status: status });
+      renderAll();
+
+      apiPost('saveTrainerRueckmeldung', {
+        trainerPin: currentTrainerPin, terminId: terminId,
+        trainerId: trainerId, trainerName: trObj.Name, status: status, kommentar: ''
+      });
+    }
+
+    function getTrainingAttendanceCount(spielerId) {
+      const trainingIds = new Set(appData.termine.filter(t => t.Typ.toLowerCase() === 'training').map(t => t.Termin_ID));
+      return appData.rueckmeldungen.filter(r => r.Spieler_ID === spielerId && r.Status === 'Zusage' && trainingIds.has(r.Termin_ID)).length;
+    }
+
+    function renderKader() {
+      const list = document.getElementById('kaderList');
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      list.innerHTML = '';
+
+      const tRueck = appData.rueckmeldungen.filter(r => r.Termin_ID === terminId);
+      const zusagenCount = tRueck.filter(r => r.Status === 'Zusage').length;
+      const trZusagen = appData.trainerRueckmeldungen.filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
+      const maxKapazitaet = trZusagen.length * appData.maxKinderProTrainer;
+
+      const capBox = document.getElementById('capacityBox');
+      if (trZusagen.length === 0) {
+        capBox.className = 'p-3 rounded-xl border bg-rose-50 border-rose-200 text-rose-900 text-xs';
+        capBox.innerHTML = `<strong>⚠️ Noch kein Trainer zugesagt!</strong> (${zusagenCount} Kinder angemeldet)`;
+      } else if (zusagenCount > maxKapazitaet) {
+        capBox.className = 'p-3 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-xs';
+        capBox.innerHTML = `<strong>⚠️ Engpass: ${zusagenCount} Kinder, aber nur ${trZusagen.length} Trainer!</strong><br>Max. Richtwert: <strong>${maxKapazitaet} Kinder</strong>. Bestätige unten den Spieltags-Kader oder hole Eltern-Co-Trainer dazu.`;
+      } else {
+        capBox.className = 'p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-xs';
+        capBox.innerHTML = `<strong>✅ Betreuung passt: ${zusagenCount} Kinder / ${trZusagen.length} Trainer</strong> (Kapazität bis ${maxKapazitaet} Kinder)`;
+      }
+
+      const teamPreview = document.getElementById('teamGroupsPreview');
+      const teamsMap = { 'Team 1': [], 'Team 2': [], 'Team 3': [] };
+      tRueck.forEach(r => {
+        if (r.Status === 'Zusage' && teamsMap[r.Spieltag_Team]) teamsMap[r.Spieltag_Team].push(r.Spieler_Name);
+      });
+      if (Object.values(teamsMap).some(arr => arr.length > 0)) {
+        teamPreview.classList.remove('hidden');
+        teamPreview.innerHTML = ['Team 1', 'Team 2', 'Team 3']
+          .filter(tName => teamsMap[tName].length > 0)
+          .map(tName => {
+            const count = teamsMap[tName].length;
+            const unterMin = count < MIN_SPIELER_PRO_TEAM;
+            return `
+              <div class="bg-[#0D1B2A] text-white p-3 rounded-xl border-2 ${unterMin ? 'border-amber-400' : 'border-[#009FE3]'}">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-[#D4E600]">⚽ ${tName} (${count})</span>
+                  ${unterMin ? `<span class="text-[9px] bg-amber-500 text-white px-1.5 py-0.5 rounded font-bold">&lt; 3!</span>` : ''}
+                </div>
+                <ul class="text-[11px] space-y-0.5 text-slate-200">${teamsMap[tName].map(n => `<li>• ${n}</li>`).join('')}</ul>
+              </div>
+            `;
+          }).join('');
+      } else {
+        teamPreview.classList.add('hidden');
+      }
+
+      const trBadges = document.getElementById('terminTrainerBadges');
+      trBadges.innerHTML = '';
+      appData.trainer.forEach(tr => {
+        const found = appData.trainerRueckmeldungen.find(x => x.Termin_ID === terminId && x.Trainer_ID === tr.Trainer_ID);
+        const st = found ? found.Status : 'Offen';
+        const cls = st === 'Zusage' ? 'bg-emerald-100 text-emerald-900' : st === 'Absage' ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-600';
+        const span = document.createElement('span');
+        span.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls}`;
+        span.textContent = `${tr.Name}: ${st}`;
+        trBadges.appendChild(span);
+      });
+
+      const sortedSpieler = [...appData.spieler].sort((a, b) => {
+        const rA = tRueck.find(r => r.Spieler_ID === a.Spieler_ID);
+        const rB = tRueck.find(r => r.Spieler_ID === b.Spieler_ID);
+        const scoreA = rA && rA.Status === 'Zusage' ? 2 : (rA && rA.Status === 'Absage' ? 0 : 1);
+        const scoreB = rB && rB.Status === 'Zusage' ? 2 : (rB && rB.Status === 'Absage' ? 0 : 1);
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return getTrainingAttendanceCount(b.Spieler_ID) - getTrainingAttendanceCount(a.Spieler_ID);
+      });
+
+      sortedSpieler.forEach(s => {
+        const rueck = tRueck.find(r => r.Spieler_ID === s.Spieler_ID);
+        const status = rueck ? rueck.Status : 'Offen';
+        const kaderStatus = rueck ? rueck.Kader_Status : '';
+        const teamName = rueck ? rueck.Spieltag_Team : '';
+        const trainCount = getTrainingAttendanceCount(s.Spieler_ID);
+
+        const row = document.createElement('div');
+        row.className = 'py-3 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1.5">
+              <p class="text-sm font-bold text-[#0D1B2A]">${s.Name}</p>
+              <span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">🏋️ ${trainCount}x</span>
+            </div>
+            ${rueck && rueck.Kommentar ? `<p class="text-xs text-slate-500">💬 ${rueck.Kommentar}</p>` : ''}
+            <div class="flex flex-wrap gap-1 mt-1">
+              ${status === 'Zusage' && kaderStatus ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${kaderStatus === 'Bestätigt' ? 'bg-emerald-600 text-white' : kaderStatus === 'Warteliste' ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">${kaderStatus}</span>` : ''}
+              ${teamName ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#0D1B2A] text-[#D4E600]">${teamName}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end gap-1">
+            ${isTrainer ? `
+              <div class="flex gap-1">
+                <button onclick="trainerSetPresence('${terminId}', '${s.Spieler_ID}', '${s.Name}', 'Zusage')" class="px-2 py-1 rounded text-[11px] font-bold ${status === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">Zusage</button>
+                <button onclick="trainerSetPresence('${terminId}', '${s.Spieler_ID}', '${s.Name}', 'Absage')" class="px-2 py-1 rounded text-[11px] font-bold ${status === 'Absage' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">Absage</button>
+              </div>
+              ${status === 'Zusage' ? `
+                <div class="flex items-center gap-1">
+                  <button onclick="setSpieltagKader('${terminId}', '${s.Spieler_ID}', 'Bestätigt')" class="px-2 py-0.5 rounded text-[10px] font-bold border ${kaderStatus === 'Bestätigt' ? 'bg-[#0D1B2A] text-[#D4E600] border-[#0D1B2A]' : 'bg-white text-slate-700 border-slate-300'}">🏆 Bestätigt</button>
+                  <button onclick="setSpieltagKader('${terminId}', '${s.Spieler_ID}', 'Warteliste')" class="px-2 py-0.5 rounded text-[10px] font-bold border ${kaderStatus === 'Warteliste' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-700 border-slate-300'}">⏳ Liste</button>
+                  <select onchange="setPlayerTeam('${terminId}', '${s.Spieler_ID}', this.value)" class="text-[10px] font-bold border border-slate-300 rounded px-1 py-0.5 bg-slate-50">
+                    <option value="" ${!teamName ? 'selected' : ''}>Team -</option>
+                    <option value="Team 1" ${teamName === 'Team 1' ? 'selected' : ''}>Team 1</option>
+                    <option value="Team 2" ${teamName === 'Team 2' ? 'selected' : ''}>Team 2</option>
+                    <option value="Team 3" ${teamName === 'Team 3' ? 'selected' : ''}>Team 3</option>
+                  </select>
+                </div>
+              ` : ''}
+            ` : `
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${status === 'Zusage' ? 'bg-emerald-100 text-emerald-800' : status === 'Absage' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'}">${status}</span>
+            `}
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function trainerSetPresence(terminId, spielerId, spielerName, status) {
+      applyOptimisticFeedback(terminId, spielerId, spielerName, status, '');
+      apiPost('saveRueckmeldung', {
+        terminId: terminId, spielerId: spielerId, spielerName: spielerName,
+        status: status, gemeldetVon: 'Trainer', isTrainer: true, authPin: currentTrainerPin
+      });
+    }
+
+    function setSpieltagKader(terminId, spielerId, kaderStatus) {
+      const item = appData.rueckmeldungen.find(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
+      if (item) item.Kader_Status = kaderStatus;
+      renderAll();
+      apiPost('updateKaderAndTeam', { trainerPin: currentTrainerPin, terminId: terminId, spielerId: spielerId, kaderStatus: kaderStatus });
+    }
+
+    function setPlayerTeam(terminId, spielerId, teamName) {
+      const item = appData.rueckmeldungen.find(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
+      if (item) { item.Kader_Status = 'Bestätigt'; item.Spieltag_Team = teamName; }
+      renderAll();
+      apiPost('updateKaderAndTeam', { trainerPin: currentTrainerPin, terminId: terminId, spielerId: spielerId, kaderStatus: 'Bestätigt', spieltagTeam: teamName });
+    }
+
+    function autoSelectByAttendance() {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const trZusagen = appData.trainerRueckmeldungen.filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
+      const maxSlots = Math.max(appData.maxKinderProTrainer, trZusagen.length * appData.maxKinderProTrainer);
+      const zugesagte = appData.rueckmeldungen
+        .filter(r => r.Termin_ID === terminId && r.Status === 'Zusage')
+        .sort((a, b) => getTrainingAttendanceCount(b.Spieler_ID) - getTrainingAttendanceCount(a.Spieler_ID));
+
+      const confirmedIds = zugesagte.slice(0, maxSlots).map(r => r.Spieler_ID);
+      if (!confirm(`Die ${confirmedIds.length} trainingsfleißigsten zugesagten Kinder bestätigen und übrige auf Warteliste setzen?`)) return;
+
+      const setConf = new Set(confirmedIds);
+      appData.rueckmeldungen.forEach(r => {
+        if (r.Termin_ID === terminId && r.Status === 'Zusage') r.Kader_Status = setConf.has(r.Spieler_ID) ? 'Bestätigt' : 'Warteliste';
+      });
+      renderAll();
+      apiPost('bulkConfirmKader', { trainerPin: currentTrainerPin, terminId: terminId, confirmedIds: confirmedIds });
+    }
+
+    function autoDistributeTeams(requestedTeams) {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const candidates = appData.rueckmeldungen.filter(
+        r => r.Termin_ID === terminId && r.Status === 'Zusage' && r.Kader_Status !== 'Warteliste'
+      );
+
+      const count = candidates.length;
+      const maxPossibleTeams = Math.floor(count / MIN_SPIELER_PRO_TEAM);
+
+      if (maxPossibleTeams === 0) {
+        alert(`Aktuell sind nur ${count} Spieler zugesagt.\nWir spielen mindestens 3 vs. 3 – dafür werden pro Mannschaft mindestens 3 Spieler benötigt.`);
+        return;
+      }
+
+      let finalTeams = requestedTeams;
+      if (count < requestedTeams * MIN_SPIELER_PRO_TEAM) {
+        if (maxPossibleTeams === 1) {
+          if (!confirm(`Bei ${count} Spielern reicht es nur für 1 Mannschaft (mind. ${MIN_SPIELER_PRO_TEAM} Spieler pro Team für 3 vs. 3).\nAlle ${count} Spieler in Team 1 einteilen?`)) return;
+          finalTeams = 1;
+        } else {
+          if (!confirm(`Bei ${count} Spielern sind keine ${requestedTeams} Teams mit je mindestens ${MIN_SPIELER_PRO_TEAM} Spielern möglich (wir spielen minimal 3 vs. 3).\n\nSoll stattdessen auf ${maxPossibleTeams} Teams mit je mindestens ${MIN_SPIELER_PRO_TEAM} Spielern gelost werden?`)) return;
+          finalTeams = maxPossibleTeams;
+        }
+      }
+
+      const shuffled = [...candidates].sort(() => Math.random() - 0.5);
+      const assignments = {};
+      shuffled.forEach((r, idx) => {
+        const tName = `Team ${(idx % finalTeams) + 1}`;
+        assignments[r.Spieler_ID] = tName;
+        r.Kader_Status = 'Bestätigt';
+        r.Spieltag_Team = tName;
+      });
+      renderAll();
+      apiPost('bulkAssignTeams', { trainerPin: currentTrainerPin, terminId: terminId, assignments: assignments });
+    }
+
+    function copyTeamsWhatsApp() {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const t = appData.termine.find(x => x.Termin_ID === terminId);
+      const tRueck = appData.rueckmeldungen.filter(r => r.Termin_ID === terminId && r.Status === 'Zusage');
+      const teams = { 'Team 1': [], 'Team 2': [], 'Team 3': [] };
+      const warteliste = [];
+      tRueck.forEach(r => {
+        if (r.Kader_Status === 'Warteliste') warteliste.push(r.Spieler_Name);
+        else if (teams[r.Spieltag_Team]) teams[r.Spieltag_Team].push(r.Spieler_Name);
+        else teams['Team 1'].push(r.Spieler_Name);
+      });
+      let text = `⚽ *SG Merkstein Ritzerfeld F2 – Team-Einteilung*\n`;
+      if (t) text += `📅 ${formatDateDE(t.Datum)} | ${t.Titel} (${t.Treffpunkt})\n\n`;
+      ['Team 1', 'Team 2', 'Team 3'].forEach(name => {
+        if (teams[name].length) text += `*${name}:*\n` + teams[name].map(n => `• ${n}`).join('\n') + '\n\n';
+      });
+      if (warteliste.length) text += `*Warteliste:*\n` + warteliste.map(n => `• ${n}`).join('\n');
+      navigator.clipboard.writeText(text.trim()).then(() => alert('Team-Einteilung für WhatsApp kopiert!'));
+    }
+
+    function copyParentHelperMessage() {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const t = appData.termine.find(x => x.Termin_ID === terminId);
+      const titel = t ? `${t.Titel} am ${formatDateDE(t.Datum)}` : 'den kommenden Spieltag';
+      const msg = `Hallo zusammen ⚽💙💛,\nfür ${titel} haben sich viele Kinder angemeldet, aber wir sind aktuell trainerseitig knapp besetzt.\nDamit alle Kinder spielen können: Wer von euch Eltern kann uns am Spielfeldrand als Team-Betreuer unterstützen? Kurze Rückmeldung hier wäre super! 🙌`;
+      navigator.clipboard.writeText(msg).then(() => alert('Eltern-Helfer-Nachricht in die Zwischenablage kopiert!'));
+    }
+
+    function renderUebungen() {
+      const list = document.getElementById('uebungenList');
+      list.innerHTML = '';
+      appData.uebungen.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'bg-white p-4 rounded-2xl shadow-sm border-l-4 border-[#009FE3] space-y-1.5';
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-md bg-[#D4E600] text-[#0D1B2A]">${u.Kategorie}</span>
+            <span class="text-xs text-slate-500 font-bold">⏱ ${u.Dauer_Min} Min. • 👥 ${u.Spieleranzahl}</span>
+          </div>
+          <h3 class="font-extrabold text-base text-[#0D1B2A]">${u.Titel}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${u.Beschreibung}</p>
+          <p class="text-xs text-slate-500 pt-1">🧰 <strong>Material:</strong> ${u.Material}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderSponsoren() {
+      const fullList = document.getElementById('sponsorenFullList');
+      const miniList = document.getElementById('miniSponsorList');
+      fullList.innerHTML = '';
+      miniList.innerHTML = '';
+      appData.sponsoren.forEach(sp => {
+        const pill = document.createElement('span');
+        pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#0D1B2A] text-[#D4E600] border border-[#009FE3]/40';
+        pill.textContent = sp.Name;
+        miniList.appendChild(pill);
+
+        const isExklusiv = (sp.Kategorie || '').toLowerCase().includes('exklusiv');
+        const card = document.createElement('div');
+        card.className = `bg-white p-4 rounded-2xl shadow-sm border ${isExklusiv ? 'border-[#009FE3] border-2' : 'border-slate-200'} flex items-center gap-4`;
+        card.innerHTML = `
+          <div class="w-16 h-16 rounded-2xl bg-[#0D1B2A] flex items-center justify-center shrink-0 overflow-hidden border border-[#D4E600]/60">
+            ${sp.Logo_URL ? `<img src="${sp.Logo_URL}" alt="${sp.Name}" class="w-full h-full object-contain p-1.5 bg-white">` : `<span class="text-2xl">🤝</span>`}
+          </div>
+          <div class="flex-1">
+            <span class="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${isExklusiv ? 'bg-[#009FE3] text-white' : 'bg-[#0D1B2A] text-[#D4E600]'} mb-1">${sp.Kategorie || 'Partner'}</span>
+            <h3 class="font-extrabold text-base text-[#0D1B2A]">${sp.Name}</h3>
+            ${sp.Website ? `<a href="${sp.Website}" target="_blank" class="text-xs font-extrabold text-[#009FE3] hover:underline mt-1 inline-block">Website öffnen →</a>` : ''}
+          </div>
+        `;
+        fullList.appendChild(card);
+      });
+    }
+
+    function switchTab(tabName) {
+      ['termine', 'kader', 'uebungen', 'sponsoren'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const tile = document.getElementById('tile-' + t);
+        tile.classList.remove('bg-[#009FE3]', 'border-2', 'border-[#D4E600]');
+        tile.classList.add('bg-[#0D1B2A]', 'border', 'border-slate-700');
+        const nav = document.getElementById('nav-' + t);
+        nav.classList.remove('text-[#009FE3]', 'font-extrabold');
+        nav.classList.add('text-slate-400', 'font-semibold');
+      });
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      const activeTile = document.getElementById('tile-' + tabName);
+      activeTile.classList.add('bg-[#009FE3]', 'border-2', 'border-[#D4E600]');
+      activeTile.classList.remove('bg-[#0D1B2A]', 'border', 'border-slate-700');
+      const activeNav = document.getElementById('nav-' + tabName);
+      activeNav.classList.add('text-[#009FE3]', 'font-extrabold');
+      activeNav.classList.remove('text-slate-400', 'font-semibold');
+    }
+
+    function toggleTrainerModal() {
+      if (isTrainer) { isTrainer = false; currentTrainerPin = ''; updateTrainerUI(); return; }
+      document.getElementById('pinModal').classList.toggle('hidden');
+      document.getElementById('pinInput').value = '';
+    }
+
+    async function verifyPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const res = await apiPost('checkTrainerPin', { pin: pin });
+      if (res.valid) {
+        isTrainer = true;
+        currentTrainerPin = pin;
+        document.getElementById('pinModal').classList.add('hidden');
+        updateTrainerUI();
+      } else {
+        alert('Falsche Trainer-PIN!');
+      }
+    }
+
+    function updateTrainerUI() {
+      const btn = document.getElementById('trainerBtn');
+      btn.textContent = isTrainer ? '🔓 Coach aktiv' : '🔒 Trainer';
+      document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
+      document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerUebungControls').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerBadge').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerNominierungTools').classList.toggle('hidden', !isTrainer);
+      checkSavedChildAuth();
+      renderAll();
+    }
+
+    function openNewTerminModal() { document.getElementById('newTerminModal').classList.remove('hidden'); }
+    function closeNewTerminModal() { document.getElementById('newTerminModal').classList.add('hidden'); }
+    function submitNewTermin() {
+      const payload = {
+        trainerPin: currentTrainerPin,
+        datum: document.getElementById('tDatum').value,
+        uhrzeit: document.getElementById('tUhrzeit').value,
+        typ: document.getElementById('tTyp').value,
+        titel: document.getElementById('tTitel').value,
+        treffpunkt: document.getElementById('tTreffpunkt').value,
+        gegnerOrt: document.getElementById('tOrt').value
+      };
+      if (!payload.datum || !payload.titel) { alert('Bitte Datum und Titel angeben.'); return; }
+      closeNewTerminModal();
+      apiPost('addTermin', payload);
+    }
+
+    function openNewUebungModal() { document.getElementById('newUebungModal').classList.remove('hidden'); }
+    function closeNewUebungModal() { document.getElementById('newUebungModal').classList.add('hidden'); }
+    function submitNewUebung() {
+      const payload = {
+        trainerPin: currentTrainerPin,
+        titel: document.getElementById('uTitel').value,
+        kategorie: document.getElementById('uKategorie').value,
+        dauerMin: document.getElementById('uDauer').value,
+        spieleranzahl: document.getElementById('uSpieler').value,
+        beschreibung: document.getElementById('uBeschreibung').value,
+        material: document.getElementById('uMaterial').value
+      };
+      if (!payload.titel) { alert('Bitte Titel eingeben.'); return; }
+      closeNewUebungModal();
+      apiPost('addUebung', payload);
+    }
+
+    function formatDateDE(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr;
+      const parts = isoStr.split('-');
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+  </script>
+</body>
+</html>
