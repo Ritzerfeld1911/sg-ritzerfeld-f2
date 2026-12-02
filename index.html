@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="SG F2 Team">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="Ritzerfeld.png">
+  <link rel="apple-touch-icon" href="Ritzerfeld.png">
   <title>SG Merkstein Ritzerfeld – F2 Team-App</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -26,6 +28,7 @@
 </head>
 <body class="pb-28">
 
+  <!-- VEREINS-HEADER MIT ECHTEM WAPPEN (Ritzerfeld.png) -->
   <header class="sg-hero text-white pt-4 pb-5 px-4 shadow-lg border-b-4 border-[#D4E600]">
     <div class="max-w-lg mx-auto space-y-3">
       <div class="flex items-center justify-between">
@@ -39,24 +42,8 @@
       </div>
 
       <div class="flex items-center gap-4 bg-[#0D1B2A]/90 backdrop-blur-md p-3.5 rounded-2xl border border-[#009FE3]/40 shadow-md">
-        <div class="w-16 h-16 rounded-2xl bg-[#0D1B2A] p-1 sg-glow border-2 border-[#D4E600] shrink-0 flex items-center justify-center">
-          <svg viewBox="0 0 220 220" class="w-full h-full">
-            <path d="M55,22 L110,8 L165,22 L165,115 C165,160 110,196 110,196 C110,196 55,160 55,115 L55,62 C68,62 74,52 74,40 C74,30 66,24 55,22 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="5.5"/>
-            <text x="142" y="45" text-anchor="middle" fill="#D4E600" font-size="22" font-weight="900" font-family="Arial">SG</text>
-            <circle cx="110" cy="64" r="24" fill="none" stroke="#D4E600" stroke-width="3.5"/>
-            <path d="M90,54 Q110,46 130,54 M88,66 Q110,58 132,66 M94,78 Q110,70 126,78 M102,42 L106,86 M118,42 L114,86" fill="none" stroke="#D4E600" stroke-width="2.5"/>
-            <path d="M16,108 L44,102 L44,126 L18,132 L26,120 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="3"/>
-            <path d="M204,108 L176,102 L176,126 L202,132 L194,120 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="3"/>
-            <path d="M40,96 Q110,82 180,96 L180,122 Q110,108 40,122 Z" fill="#0D1B2A" stroke="#D4E600" stroke-width="3.5"/>
-            <text x="110" y="111" text-anchor="middle" fill="#D4E600" font-size="11.5" font-weight="900" font-family="Arial" letter-spacing="0.5">MERKSTEIN RITZERFELD</text>
-            <text x="31" y="115" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">1911</text>
-            <text x="31" y="124" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">1919</text>
-            <text x="189" y="115" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">1927</text>
-            <text x="189" y="124" text-anchor="middle" fill="#D4E600" font-size="7.5" font-weight="800">2011</text>
-            <path d="M98,162 C96,150 98,136 105,129 L102,124 L109,127 C116,126 123,132 125,142 C126,149 123,157 121,162 Z" fill="none" stroke="#D4E600" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M105,134 L94,142 L97,147 L106,143" fill="none" stroke="#D4E600" stroke-width="2.5"/>
-            <polygon points="110,168 113,175 120,175 115,180 117,187 110,183 103,187 105,180 100,175 107,175" fill="none" stroke="#D4E600" stroke-width="2.2"/>
-          </svg>
+        <div class="w-16 h-16 rounded-2xl bg-white p-1 sg-glow border-2 border-[#D4E600] shrink-0 flex items-center justify-center overflow-hidden">
+          <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-full h-full object-contain" onerror="this.outerHTML='<span class=\'text-xs font-black text-[#0D1B2A]\'>SG</span>'">
         </div>
         <div class="flex-1 min-w-0">
           <h1 class="text-lg font-extrabold tracking-tight leading-tight text-white">SG Merkstein Ritzerfeld</h1>
@@ -71,9 +58,10 @@
   </header>
 
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <!-- 4 KACHELN -->
     <div class="grid grid-cols-4 gap-2">
       <button onclick="switchTab('termine')" id="tile-termine" class="tile-btn bg-[#009FE3] text-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border-2 border-[#D4E600] transition">
-        <span class="text-lg">📅</span><span class="text-[11px] font-extrabold">Termine</span>
+        <span class="text-lg">🏠</span><span class="text-[11px] font-extrabold">Start</span>
       </button>
       <button onclick="switchTab('kader')" id="tile-kader" class="tile-btn bg-[#0D1B2A] text-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border border-slate-700 transition">
         <span class="text-lg">👕</span><span class="text-[11px] font-extrabold">Spieltag</span>
@@ -86,17 +74,86 @@
       </button>
     </div>
 
+    <!-- TAB 1: STARTSEITE -->
     <section id="view-termine" class="space-y-4">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-[#009FE3] space-y-3">
+
+      <!-- 1. WER WIR SIND & UNSER ZIEL -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-[#009FE3] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0D1B2A] text-[#D4E600]">Willkommen bei der F2</span>
+          <span class="text-xs font-bold text-[#009FE3]">⚽ Jahrgang 2018</span>
+        </div>
+        <h2 class="text-base font-extrabold text-[#0D1B2A]">Wer wir sind & was unser Ziel ist</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Wir sind die <strong>F2-Junioren der SG Merkstein Ritzerfeld</strong> – eine begeisterte Truppe von über 20 fußballverrückten Kindern und einem engagierten Trainer- & Betreuerteam.
+        </p>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100 text-center">
+            <span class="text-base block">😄</span>
+            <p class="text-[11px] font-extrabold text-[#0D1B2A] mt-0.5">Spielfreude</p>
+            <p class="text-[10px] text-slate-500">Spaß am Ball ohne Druck</p>
+          </div>
+          <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100 text-center">
+            <span class="text-base block">⚽</span>
+            <p class="text-[11px] font-extrabold text-[#0D1B2A] mt-0.5">Viel Ballzeit</p>
+            <p class="text-[10px] text-slate-500">3 vs. 3 & viele Tore</p>
+          </div>
+          <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100 text-center">
+            <span class="text-base block">🤝</span>
+            <p class="text-[11px] font-extrabold text-[#0D1B2A] mt-0.5">Teamgeist</p>
+            <p class="text-[10px] text-slate-500">Alle Kinder nehmen teil</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. UNSER TRAINERTEAM (MIT FOTO-UPLOAD) -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-[#0D1B2A]">🧢 Unser Trainer- & Team-Stab</h2>
+            <p class="text-[11px] text-slate-500">Eure Ansprechpartner auf und neben dem Platz</p>
+          </div>
+          <span id="photoEditHint" class="hidden text-[10px] font-extrabold bg-[#D4E600] text-[#0D1B2A] px-2 py-0.5 rounded-full">📷 Foto-Upload aktiv</span>
+        </div>
+        <div id="trainerTeamGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        <input type="file" id="trainerPhotoInput" accept="image/*" class="hidden" onchange="handleTrainerPhotoSelected(event)">
+      </div>
+
+      <!-- 3. WAS WIR MIT DIESER APP ERREICHEN WOLLEN -->
+      <div class="bg-[#0D1B2A] text-white p-4 rounded-2xl shadow-md border-l-4 border-[#D4E600] space-y-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-[#D4E600]">📱 Warum diese Team-App?</h2>
+          <p class="text-xs text-sky-100 mt-1 leading-relaxed">
+            Damit keine Info mehr im WhatsApp-Chat untergeht und wir jedes Training & jedes 3vs3-Spielfest fair planen können:
+          </p>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-start gap-2">
+            <span class="bg-[#009FE3] text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <p class="text-slate-200"><strong>Schnelle Zu- & Absagen:</strong> Unten einmalig euer Kind mit eurer 4-stelligen PIN freischalten und per Klick melden.</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="bg-[#009FE3] text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <p class="text-slate-200"><strong>Kalender aufs Handy:</strong> Jeden Termin mit einem Klick direkt in euren Handy-Kalender übernehmen.</p>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="bg-[#009FE3] text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <p class="text-slate-200"><strong>Faire Spieltags-Teams & Auswertung:</strong> Voller Überblick über 3er-Teams und Teilnahme.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. ELTERN-ZUGANG -->
+      <div id="elternLoginAnchor" class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-[#009FE3] space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="w-8 h-8 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center text-sm font-extrabold">👪</span>
             <div>
-              <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B2A]">Eltern-Zugang</h2>
-              <p class="text-[11px] text-slate-500">Nur eigenes Kind mit persönlicher PIN steuerbar</p>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B2A]">Jetzt Zu- oder Absagen</h2>
+              <p class="text-[11px] text-slate-500">Kind auswählen & einmalig persönliche PIN eingeben</p>
             </div>
           </div>
-          <span id="parentAuthBadge" class="hidden text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">✓ Aktiv</span>
+          <span id="parentAuthBadge" class="hidden text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">✓ Freigeschaltet</span>
         </div>
 
         <select id="selectedChild" onchange="onChildSelectChange()" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]">
@@ -112,6 +169,7 @@
         </div>
       </div>
 
+      <!-- TRAINER EIGENE ZU-/ABSAGE -->
       <div id="trainerSelfFeedbackBox" class="hidden bg-[#0D1B2A] text-white p-4 rounded-2xl shadow-md border-2 border-[#D4E600] space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#D4E600]">🧢 Trainer Zu-/Absage melden</h3>
@@ -127,14 +185,39 @@
         </div>
       </div>
 
-      <div id="termineList" class="space-y-3"></div>
+      <!-- 5. MONATSKALENDER-ÜBERSICHT -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <button onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">‹</button>
+          <div class="text-center">
+            <h2 id="calMonthTitle" class="text-sm font-extrabold text-[#0D1B2A]">Kalender</h2>
+            <p class="text-[10px] text-slate-500">🔵 Training • 🟡 Spieltag / Turnier</p>
+          </div>
+          <button onclick="changeCalMonth(1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">›</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+          <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+        </div>
+        <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
+      </div>
 
+      <!-- 6. TERMINLISTE MIT HANDY-KALENDER-EXPORT -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">📅 Alle Termine & Rückmeldung</h2>
+          <button onclick="exportAllTermineICS()" class="text-[11px] font-extrabold text-[#009FE3] hover:underline">📥 Alle in Kalender</button>
+        </div>
+        <div id="termineList" class="space-y-3"></div>
+      </div>
+
+      <!-- PARTNER-LEISTE -->
       <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
         <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 text-center mb-2">Starke Partner an unserer Seite</p>
         <div id="miniSponsorList" class="flex flex-wrap justify-center gap-2"></div>
       </div>
     </section>
 
+    <!-- TAB 2: KADER, TEAM-EINTEILUNG & TEILNAHME-AUSWERTUNG -->
     <section id="view-kader" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex justify-between items-center">
@@ -175,8 +258,27 @@
 
         <div id="kaderList" class="divide-y divide-slate-100 pt-1"></div>
       </div>
+
+      <!-- TEILNAHME-AUSWERTUNG -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-t-4 border-[#009FE3] space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base text-[#0D1B2A]">📊 Teilnahme-Auswertung</h2>
+            <p class="text-[11px] text-slate-500">Anwesenheit bei Training & Spieltagen</p>
+          </div>
+          <select id="statsSortSelect" onchange="renderAttendanceStats()" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <option value="quote">Nach Quote</option>
+            <option value="training">Nach Trainings</option>
+            <option value="name">Nach Name</option>
+          </select>
+        </div>
+
+        <div id="statsSummaryCards" class="grid grid-cols-3 gap-2 text-center"></div>
+        <div id="attendanceStatsList" class="space-y-2 pt-1"></div>
+      </div>
     </section>
 
+    <!-- TAB 3: TRAININGSÜBUNGEN -->
     <section id="view-uebungen" class="hidden space-y-3">
       <div id="trainerUebungControls" class="hidden">
         <button onclick="openNewUebungModal()" class="w-full py-3 bg-[#0D1B2A] text-[#D4E600] font-extrabold rounded-2xl shadow-sm text-xs border-2 border-[#009FE3]">
@@ -186,6 +288,7 @@
       <div id="uebungenList" class="space-y-3"></div>
     </section>
 
+    <!-- TAB 4: SPONSOREN -->
     <section id="view-sponsoren" class="hidden space-y-3">
       <div class="bg-[#0D1B2A] text-white p-5 rounded-2xl shadow-md border-b-4 border-[#009FE3]">
         <h2 class="font-extrabold text-base text-[#D4E600]">Unsere F2-Partner & Sponsoren</h2>
@@ -206,10 +309,11 @@
     </div>
   </nav>
 
+  <!-- MODALS -->
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer-Bereich entsperren</h3>
-      <p class="text-xs text-slate-500">Trainer-PIN eingeben für Spieltags-Bestätigung, Team-Einteilung und Termine.</p>
+      <p class="text-xs text-slate-500">Trainer-PIN eingeben für Spieltags-Bestätigung, Team-Einteilung, Fotos und Termine.</p>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" class="w-full p-3 border border-slate-300 rounded-xl text-center text-lg font-extrabold tracking-[0.35em]">
       <div class="flex gap-2">
         <button onclick="toggleTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
@@ -266,7 +370,8 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwqHQMj6TaALYrdcUDrPPeUvC9IF6yxe73OCRqY6QS5Pl5xNa4NJqSRunRgG3r0BhS_/exec";
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v2';
+    const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v4';
     const MIN_SPIELER_PRO_TEAM = 3;
 
     let appData = {
@@ -276,6 +381,8 @@
     };
     let isTrainer = false;
     let currentTrainerPin = '';
+    let uploadingTrainerId = '';
+    let calViewDate = new Date();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -291,7 +398,6 @@
           renderAll();
         }
       } catch (e) {}
-
       syncFromServer();
     })();
 
@@ -317,6 +423,10 @@
         if (data && data.termine) {
           appData = data;
           localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(data));
+          if (data.termine.length && data.termine[0].Datum) {
+            const p = data.termine[0].Datum.split('-');
+            if (p.length === 3) calViewDate = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, 1);
+          }
           populateSelects();
           checkSavedChildAuth();
           renderAll();
@@ -459,10 +569,190 @@
     }
 
     function renderAll() {
+      renderTrainerTeam();
+      renderCalendar();
       renderTermine();
       renderKader();
+      renderAttendanceStats();
       renderUebungen();
       renderSponsoren();
+    }
+
+    // MONATSKALENDER
+    function changeCalMonth(delta) {
+      calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + delta, 1);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calDaysGrid');
+      const title = document.getElementById('calMonthTitle');
+      if (!grid || !title) return;
+
+      const year = calViewDate.getFullYear();
+      const month = calViewDate.getMonth();
+      title.textContent = `${MONTHS_FULL_DE[month]} ${year}`;
+      grid.innerHTML = '';
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const terminByDay = {};
+      appData.termine.forEach(t => {
+        if (!t.Datum) return;
+        const p = t.Datum.split('-');
+        if (parseInt(p[0], 10) === year && parseInt(p[1], 10) - 1 === month) {
+          const d = parseInt(p[2], 10);
+          if (!terminByDay[d]) terminByDay[d] = [];
+          terminByDay[d].push(t);
+        }
+      });
+
+      for (let i = 0; i < offset; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const events = terminByDay[d] || [];
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        if (events.length > 0) {
+          const isMatch = events.some(e => e.Typ.toLowerCase().includes('spiel') || e.Typ.toLowerCase().includes('turnier'));
+          cell.className = `py-2 rounded-xl text-xs font-black shadow-sm transition ${isMatch ? 'bg-[#FFDF00] text-[#0D1B2A]' : 'bg-[#009FE3] text-white'}`;
+          cell.onclick = () => {
+            const el = document.getElementById('termin_card_' + events[0].Termin_ID);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          };
+        } else {
+          cell.className = 'py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-50';
+        }
+        cell.textContent = d;
+        grid.appendChild(cell);
+      }
+    }
+
+    // HANDY-KALENDER EXPORT (.ICS)
+    function buildICSBlock(t) {
+      const cleanDate = (t.Datum || '').replace(/-/g, '');
+      const timeParts = (t.Uhrzeit || '17:00').split(':');
+      const startH = timeParts[0].padStart(2, '0');
+      const startM = (timeParts[1] || '00').padStart(2, '0');
+      const endH = String((parseInt(startH, 10) + 1) % 24).padStart(2, '0');
+      const dtStart = `${cleanDate}T${startH}${startM}00`;
+      const dtEnd = `${cleanDate}T${endH}${startM}00`;
+      const loc = [t.Treffpunkt, t.Gegner_Ort].filter(Boolean).join(' – ');
+      return [
+        'BEGIN:VEVENT',
+        `UID:${t.Termin_ID}@sg-merkstein-ritzerfeld-f2.de`,
+        `DTSTAMP:${cleanDate}T080000Z`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        `SUMMARY:SG F2: ${t.Titel}`,
+        `LOCATION:${loc}`,
+        `DESCRIPTION:${t.Typ} der F2-Junioren SG Merkstein Ritzerfeld (${loc})`,
+        'END:VEVENT'
+      ].join('\r\n');
+    }
+
+    function downloadICSFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSingleTerminICS(terminId) {
+      const t = appData.termine.find(x => x.Termin_ID === terminId);
+      if (!t) return;
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SG Merkstein Ritzerfeld F2//DE', buildICSBlock(t), 'END:VCALENDAR'].join('\r\n');
+      downloadICSFile(`SG_F2_${t.Datum}_${t.Termin_ID}.ics`, ics);
+    }
+
+    function exportAllTermineICS() {
+      if (!appData.termine.length) return;
+      const events = appData.termine.map(buildICSBlock).join('\r\n');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SG Merkstein Ritzerfeld F2//DE', events, 'END:VCALENDAR'].join('\r\n');
+      downloadICSFile('SG_Merkstein_Ritzerfeld_F2_Termine.ics', ics);
+    }
+
+    // TRAINERTEAM AUF DER STARTSEITE INKL. FOTO-UPLOAD
+    function renderTrainerTeam() {
+      const grid = document.getElementById('trainerTeamGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      appData.trainer.forEach(tr => {
+        const initials = (tr.Name || 'TR').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 p-3 rounded-2xl border border-slate-200/80 flex flex-col items-center text-center space-y-1.5';
+        card.innerHTML = `
+          <div class="w-16 h-16 rounded-full bg-[#0D1B2A] border-2 border-[#009FE3] overflow-hidden flex items-center justify-center shadow-sm">
+            ${tr.Foto_URL
+              ? `<img src="${tr.Foto_URL}" alt="${tr.Name}" class="w-full h-full object-cover">`
+              : `<span class="text-base font-black text-[#D4E600]">${initials}</span>`
+            }
+          </div>
+          <div>
+            <p class="text-xs font-extrabold text-[#0D1B2A] leading-tight">${tr.Name}</p>
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-[#0D1B2A] mt-0.5">${tr.Rolle || 'Trainer'}</span>
+          </div>
+          ${tr.Zugeordnetes_Kind && tr.Zugeordnetes_Kind !== '-' ? `<p class="text-[10px] text-slate-400">Papa/Mama von ${tr.Zugeordnetes_Kind}</p>` : ''}
+          ${isTrainer ? `
+            <button onclick="triggerTrainerPhotoUpload('${tr.Trainer_ID}')" class="mt-1 text-[10px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2.5 py-1 rounded-lg hover:bg-[#009FE3] hover:text-white transition">
+              📷 Foto ändern
+            </button>
+          ` : ''}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function triggerTrainerPhotoUpload(trainerId) {
+      uploadingTrainerId = trainerId;
+      const input = document.getElementById('trainerPhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handleTrainerPhotoSelected(event) {
+      const file = event.target.files[0];
+      if (!file || !uploadingTrainerId) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          const tr = appData.trainer.find(x => x.Trainer_ID === uploadingTrainerId);
+          if (tr) tr.Foto_URL = compressedDataUrl;
+          renderTrainerTeam();
+
+          apiPost('updateTrainerPhoto', {
+            trainerPin: currentTrainerPin,
+            trainerId: uploadingTrainerId,
+            photoDataUrl: compressedDataUrl
+          });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function getDateParts(isoStr) {
@@ -494,6 +784,7 @@
         const isMatchday = t.Typ.toLowerCase().includes('spiel') || t.Typ.toLowerCase().includes('turnier');
 
         const card = document.createElement('div');
+        card.id = 'termin_card_' + t.Termin_ID;
         card.className = 'bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3';
         card.innerHTML = `
           <div class="flex items-center gap-3.5">
@@ -503,13 +794,18 @@
             </div>
 
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${isMatchday ? 'bg-[#0D1B2A] text-[#D4E600]' : 'bg-sky-100 text-[#0D1B2A]'}">${t.Typ}</span>
-                <span class="text-[11px] font-bold text-emerald-600">✅ ${zusagen}</span>
-                <span class="text-[11px] font-semibold text-rose-500">❌ ${absagen}</span>
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md ${isMatchday ? 'bg-[#0D1B2A] text-[#D4E600]' : 'bg-sky-100 text-[#0D1B2A]'}">${t.Typ}</span>
+                  <span class="text-[11px] font-bold text-emerald-600">✅ ${zusagen}</span>
+                  <span class="text-[11px] font-semibold text-rose-500">❌ ${absagen}</span>
+                </div>
+                <button onclick="exportSingleTerminICS('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-slate-100 hover:bg-sky-100 text-[#0D1B2A] px-2 py-1 rounded-lg shrink-0">
+                  📅 Kalender
+                </button>
               </div>
               <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A] truncate mt-0.5">${t.Titel}</h3>
-              <p class="text-xs text-slate-500 truncate">⏰ ${t.Uhrzeit} Uhr • 📍 ${t.Gegner_Ort}</p>
+              <p class="text-xs text-slate-500 truncate">⏰ ${t.Uhrzeit} Uhr • 📍 ${t.Gegner_Ort || t.Treffpunkt}</p>
             </div>
           </div>
 
@@ -600,6 +896,68 @@
     function getTrainingAttendanceCount(spielerId) {
       const trainingIds = new Set(appData.termine.filter(t => t.Typ.toLowerCase() === 'training').map(t => t.Termin_ID));
       return appData.rueckmeldungen.filter(r => r.Spieler_ID === spielerId && r.Status === 'Zusage' && trainingIds.has(r.Termin_ID)).length;
+    }
+
+    // TEILNAHME-AUSWERTUNG
+    function renderAttendanceStats() {
+      const summaryEl = document.getElementById('statsSummaryCards');
+      const listEl = document.getElementById('attendanceStatsList');
+      if (!summaryEl || !listEl) return;
+
+      const trainingIds = new Set(appData.termine.filter(t => t.Typ.toLowerCase() === 'training').map(t => t.Termin_ID));
+      const matchIds = new Set(appData.termine.filter(t => !t.Typ.toLowerCase().includes('training')).map(t => t.Termin_ID));
+      const totalTrainings = trainingIds.size;
+      const totalMatches = matchIds.size;
+      const totalAll = appData.termine.length;
+
+      const rows = appData.spieler.map(s => {
+        const myYes = appData.rueckmeldungen.filter(r => r.Spieler_ID === s.Spieler_ID && r.Status === 'Zusage');
+        const trainCount = myYes.filter(r => trainingIds.has(r.Termin_ID)).length;
+        const matchCount = myYes.filter(r => matchIds.has(r.Termin_ID)).length;
+        const allCount = trainCount + matchCount;
+        const quote = totalAll > 0 ? Math.round((allCount / totalAll) * 100) : 0;
+        return { name: s.Name, trainCount, matchCount, allCount, quote };
+      });
+
+      const avgQuote = rows.length ? Math.round(rows.reduce((sum, r) => sum + r.quote, 0) / rows.length) : 0;
+
+      summaryEl.innerHTML = `
+        <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+          <p class="text-[10px] font-bold text-slate-500">Trainings</p>
+          <p class="text-base font-black text-[#0D1B2A]">${totalTrainings}</p>
+        </div>
+        <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-100">
+          <p class="text-[10px] font-bold text-slate-500">Spieltage</p>
+          <p class="text-base font-black text-[#0D1B2A]">${totalMatches}</p>
+        </div>
+        <div class="bg-[#0D1B2A] p-2.5 rounded-xl">
+          <p class="text-[10px] font-bold text-sky-200">Ø Beteiligung</p>
+          <p class="text-base font-black text-[#D4E600]">${avgQuote}%</p>
+        </div>
+      `;
+
+      const sortMode = document.getElementById('statsSortSelect').value;
+      rows.sort((a, b) => {
+        if (sortMode === 'name') return a.name.localeCompare(b.name, 'de');
+        if (sortMode === 'training') return b.trainCount - a.trainCount || b.quote - a.quote;
+        return b.quote - a.quote || b.trainCount - a.trainCount;
+      });
+
+      listEl.innerHTML = rows.map(r => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold text-[#0D1B2A]">${r.name}</span>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="text-slate-600">🏋️ ${r.trainCount}/${totalTrainings}</span>
+              <span class="text-slate-600">🏆 ${r.matchCount}/${totalMatches}</span>
+              <span class="font-black text-[#009FE3]">${r.quote}%</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-[#009FE3] rounded-full" style="width: ${r.quote}%"></div>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderKader() {
@@ -914,6 +1272,7 @@
     function updateTrainerUI() {
       const btn = document.getElementById('trainerBtn');
       btn.textContent = isTrainer ? '🔓 Coach aktiv' : '🔒 Trainer';
+      document.getElementById('photoEditHint').classList.toggle('hidden', !isTrainer);
       document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
       document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
       document.getElementById('trainerUebungControls').classList.toggle('hidden', !isTrainer);
