@@ -57,7 +57,8 @@
 
       <div class="flex items-center gap-4 bg-white/[0.06] backdrop-blur-md p-4 rounded-3xl border border-white/15 shadow-inner">
         <div class="w-16 h-16 rounded-2xl bg-white p-1.5 sg-glow ring-2 ring-[#D4E600]/80 shrink-0 flex items-center justify-center overflow-hidden">
-          <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-full h-full object-contain" onerror="this.outerHTML='<span class=\'text-xs font-extrabold text-[#0D1B2A]\'>SG</span>'">
+          <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+          <span class="hidden text-xs font-extrabold text-[#0D1B2A]">SG</span>
         </div>
         <div class="flex-1 min-w-0">
           <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#D4E600]">SV Union 1911 • Jugendabteilung</p>
@@ -77,7 +78,7 @@
       </button>
       <button onclick="switchTab('termine')" id="tile-termine" class="tile-btn bg-[#0D1B2A] text-slate-200 py-2.5 px-1 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border border-slate-800 transition-all">
         <i data-lucide="calendar-check" class="w-4 h-4"></i>
-        <span class="text-[10px] font-bold tracking-tight">Termine</span>
+        <span class="text-[10px] font-bold tracking-tight">Zu-/Absage</span>
       </button>
       <button onclick="switchTab('kader')" id="tile-kader" class="tile-btn bg-[#0D1B2A] text-slate-200 py-2.5 px-1 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 border border-slate-800 transition-all">
         <i data-lucide="shield" class="w-4 h-4"></i>
@@ -94,7 +95,7 @@
     </div>
 
     <!-- =========================================================
-         TAB 1: VERSCHLANKTE STARTSEITE
+         TAB 1: SCHLANKE STARTSEITE (NEWS, KURZ-INTRO, KALENDER, PARTNER)
          ========================================================= -->
     <section id="view-start" class="space-y-4">
 
@@ -102,9 +103,9 @@
       <div class="bg-[#0D1B2A] text-white p-4 rounded-3xl shadow-lg border border-[#009FE3]/40 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4E600] text-[#0D1B2A]">
-            <i data-lucide="megaphone" class="w-3 h-3"></i> Aktuelles & News
+            <i data-lucide="megaphone" class="w-3 h-3"></i> Neuigkeiten
           </span>
-          <span class="text-[10px] text-sky-300 font-semibold">Team-Info</span>
+          <span class="text-[10px] text-sky-300 font-semibold">F2 Aktuell</span>
         </div>
         <div class="space-y-2">
           <div class="bg-white/[0.07] p-3 rounded-2xl border border-white/10 flex items-start gap-3">
@@ -121,43 +122,32 @@
               <i data-lucide="graduation-cap" class="w-4 h-4"></i>
             </div>
             <div>
-              <p class="text-xs font-extrabold text-white">Qualifizierung im Trainerteam</p>
+              <p class="text-xs font-extrabold text-white">DFB-Basiscoach Ausbildung</p>
               <p class="text-[11px] text-slate-300 mt-0.5">3 unserer Trainer schließen aktuell ihre <strong>DFB-Ausbildung zum Basiscoach</strong> ab.</p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 2. KURZVORSTELLUNG, LEITGEDANKE & ZWECK DER APP -->
-      <div class="sg-card p-5 rounded-3xl space-y-3.5">
+      <!-- 2. KURZVORSTELLUNG, LEITGEDANKE & APP-ZWECK -->
+      <div class="sg-card p-4 rounded-3xl space-y-3">
         <div class="flex items-center justify-between">
           <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-100 text-[#0D1B2A]">
             <i data-lucide="compass" class="w-3 h-3 text-[#009FE3]"></i> Trainingsphilosophie Deutschland
           </span>
-          <span class="text-[11px] font-bold text-[#009FE3]">DFB-Leitgedanke</span>
+          <span class="text-[10px] font-bold text-[#009FE3]">Unser Leitgedanke</span>
         </div>
 
-        <div class="space-y-2">
-          <h2 class="text-base font-extrabold text-[#0D1B2A] tracking-tight">Unser Weg mit den Kindern</h2>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Als F2-Junioren der <strong>SG Merkstein Ritzerfeld</strong> trainieren wir nach der <strong>DFB-Trainingsphilosophie Deutschland</strong>: kleine Spielformen (wie 3 vs. 3), maximale Ballaktionen für jedes Kind, keine langen Warteschlangen und Begeisterung am Fußball ohne Leistungsdruck.
-          </p>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            <strong>Wofür diese App da ist:</strong> Hier findet ihr alle Termine kompakt an einem Ort, könnt euer Kind mit einem Tipp an- oder abmelden und behaltet Spieltags-Teams sowie Vereins-Neuigkeiten jederzeit im Blick.
-          </p>
-        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Wir sind die <strong>F2-Junioren der SG Merkstein Ritzerfeld</strong> und trainieren nach der <strong>DFB-Trainingsphilosophie Deutschland</strong>: kleine Spielformen (3 vs. 3), maximale Ballaktionen und Spielfreude für jedes Kind. Mit dieser App plant ihr Trainings- & Spieltagszusagen mit einem Klick.
+        </p>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="switchTab('termine')" class="py-2.5 px-3 bg-[#009FE3] hover:bg-[#0088c6] text-white rounded-2xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition">
-            <i data-lucide="calendar-check" class="w-4 h-4"></i> Zu- & Absagen
-          </button>
-          <button onclick="switchTab('team')" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-[#0D1B2A] rounded-2xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="book-open" class="w-4 h-4 text-[#009FE3]"></i> Leitbild & Trainer
-          </button>
-        </div>
+        <button onclick="switchTab('termine')" class="w-full py-2.5 px-3 bg-[#009FE3] hover:bg-[#0088c6] text-white rounded-2xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i> Direkt zu den Terminen & Zu-/Absagen
+        </button>
       </div>
 
-      <!-- 3. KOMPAKTER KALENDER -->
+      <!-- 3. KOMPAKTER MONATSKALENDER -->
       <div class="sg-card p-4 rounded-3xl space-y-2.5">
         <div class="flex items-center justify-between">
           <button onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#0D1B2A]">
@@ -181,36 +171,36 @@
       </div>
 
       <!-- 4. UNSERE SPONSOREN & AUSRÜSTER -->
-      <div class="sg-card p-5 rounded-3xl space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center">
-              <i data-lucide="handshake" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <h2 class="text-sm font-extrabold text-[#0D1B2A]">Unsere Partner & Ausrüster</h2>
-              <p class="text-[11px] text-slate-500">Herzlichen Dank für die tolle Ausstattung unserer F2</p>
-            </div>
+      <div class="sg-card p-4 rounded-3xl space-y-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-[#0D1B2A]">Unsere Partner & Sponsoren</h2>
+            <p class="text-[11px] text-slate-500">Vielen Dank für die Ausstattung unserer Mannschaft</p>
           </div>
         </div>
 
         <div class="space-y-2.5">
-          <!-- HK-QUALITY GMBH MIT LOGO -->
-          <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center gap-3.5">
-            <div class="w-20 h-14 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
-              <img src="hk-quality.png" alt="HK-Quality GmbH" class="w-full h-full object-contain" onerror="this.outerHTML='<span class=\'text-[11px] font-extrabold text-[#0D1B2A] text-center\'>HK-Quality</span>'">
+          <!-- HK-QUALITY GMBH -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3.5">
+            <div class="w-20 h-14 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+              <img src="hk-quality.png" alt="HK-Quality GmbH" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+              <span class="hidden text-[11px] font-extrabold text-[#0D1B2A] text-center leading-tight">HK-Quality<br>GmbH</span>
             </div>
             <div class="flex-1 min-w-0">
-              <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#009FE3]/15 text-[#009FE3]">Trikot- & Ausrüstungspartner</span>
+              <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-[#009FE3]/15 text-[#009FE3]">Ausrüstungspartner</span>
               <h3 class="text-xs font-extrabold text-[#0D1B2A] mt-0.5">HK-Quality GmbH</h3>
               <p class="text-[11px] text-slate-600 mt-0.5">Sponsoring der <strong>Regenjacken</strong> für Kinder & Trainer</p>
             </div>
           </div>
 
           <!-- FUSSBODENTECHNIK SCHMITT -->
-          <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center shrink-0">
-              <img src="schmitt.png" alt="Fußbodentechnik Schmitt" class="w-full h-full object-contain p-1 bg-white rounded-xl" onerror="this.outerHTML='<i data-lucide=\'award\' class=\'w-5 h-5\'></i>'">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center shrink-0 overflow-hidden">
+              <img src="schmitt.png" alt="Fußbodentechnik Schmitt" class="w-full h-full object-contain p-1 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+              <i data-lucide="shield" class="hidden w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="text-xs font-extrabold text-[#0D1B2A]">Fußbodentechnik Schmitt</h3>
@@ -219,9 +209,10 @@
           </div>
 
           <!-- ASSVARIO -->
-          <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-xl bg-[#0D1B2A] text-[#009FE3] flex items-center justify-center shrink-0">
-              <img src="assvario.png" alt="Assvario" class="w-full h-full object-contain p-1 bg-white rounded-xl" onerror="this.outerHTML='<i data-lucide=\'shield-check\' class=\'w-5 h-5\'></i>'">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-[#0D1B2A] text-[#009FE3] flex items-center justify-center shrink-0 overflow-hidden">
+              <img src="assvario.png" alt="Assvario" class="w-full h-full object-contain p-1 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+              <i data-lucide="sparkles" class="hidden w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="text-xs font-extrabold text-[#0D1B2A]">Assvario</h3>
@@ -233,10 +224,9 @@
     </section>
 
     <!-- =========================================================
-         TAB 2: TERMINE & RÜCKMELDUNGEN (AUSGELAGERT)
+         TAB 2: EIGENER REITER FÜR AN- & ABMELDUNG (TERMINE)
          ========================================================= -->
     <section id="view-termine" class="hidden space-y-4">
-      <!-- ELTERN-ZUGANG -->
       <div id="elternLoginAnchor" class="sg-card p-5 rounded-3xl border-l-4 border-l-[#009FE3] space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
@@ -244,8 +234,8 @@
               <i data-lucide="key-round" class="w-4 h-4"></i>
             </span>
             <div>
-              <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B2A]">Eltern-Rückmeldung</h2>
-              <p class="text-[11px] text-slate-500">Kind wählen & einmalig persönliche PIN eingeben</p>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B2A]">An- & Abmeldung (Eltern)</h2>
+              <p class="text-[11px] text-slate-500">Kind auswählen & einmalig persönliche PIN eingeben</p>
             </div>
           </div>
           <span id="parentAuthBadge" class="hidden inline-flex items-center gap-1 text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">
@@ -292,7 +282,7 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <h2 class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">
-            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#009FE3]"></i> Alle Termine & Spieltage
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#009FE3]"></i> Termine & Rückmeldung
           </h2>
           <button onclick="exportAllTermineICS()" class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#009FE3] hover:underline">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Alle in Kalender
@@ -303,7 +293,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 3: SPIELTAGS-KADER, TEAMS & TEILNAHME-AUSWERTUNG
+         TAB 3: SPIELTAGS-KADER & EXKLUSIVE AUSWERTUNG (NUR MAIK & MARKUS)
          ========================================================= -->
     <section id="view-kader" class="hidden space-y-4">
       <div class="sg-card p-5 rounded-3xl space-y-3.5">
@@ -352,16 +342,19 @@
         <div id="kaderList" class="divide-y divide-slate-100 pt-1"></div>
       </div>
 
-      <!-- TEILNAHME-AUSWERTUNG -->
-      <div class="sg-card p-5 rounded-3xl border-t-4 border-t-[#009FE3] space-y-3.5">
+      <!-- EXKLUSIVE ANWESENHEITS-AUSWERTUNG (NUR FÜR MAIK & MARKUS SICHTBAR) -->
+      <div id="headTrainerStatsSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-3.5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-[#009FE3]/10 text-[#009FE3] flex items-center justify-center">
+            <div class="w-8 h-8 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center">
               <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
             </div>
             <div>
-              <h2 class="font-extrabold text-base text-[#0D1B2A]">Teilnahme-Auswertung</h2>
-              <p class="text-[11px] text-slate-500">Anwesenheit bei Training & Spieltagen</p>
+              <div class="flex items-center gap-1.5">
+                <h2 class="font-extrabold text-sm text-[#0D1B2A]">Anwesenheits-Auswertung</h2>
+                <span class="text-[9px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-full">Maik & Markus</span>
+              </div>
+              <p class="text-[11px] text-slate-500">Exklusive Statistik zu Training & Spieltagen</p>
             </div>
           </div>
           <select id="statsSortSelect" onchange="renderAttendanceStats()" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
@@ -380,7 +373,6 @@
          TAB 4: LEITBILD, SAISONKONZEPT & TRAINERTEAM
          ========================================================= -->
     <section id="view-team" class="hidden space-y-4">
-      <!-- UNSERE PHILOSOPHIE & TEAMREGELN -->
       <div class="sg-card p-5 rounded-3xl space-y-3.5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-[#0D1B2A] text-[#D4E600] flex items-center justify-center">
@@ -477,7 +469,7 @@
       </button>
       <button onclick="switchTab('termine')" id="nav-termine" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
         <i data-lucide="calendar-check" class="w-5 h-5"></i>
-        <span class="text-[10px]">Termine</span>
+        <span class="text-[10px]">Zu-/Absage</span>
       </button>
       <button onclick="switchTab('kader')" id="nav-kader" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
         <i data-lucide="shield" class="w-5 h-5"></i>
@@ -498,7 +490,7 @@
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer-Bereich entsperren</h3>
-      <p class="text-xs text-slate-500">Trainer-PIN eingeben für Spieltags-Bestätigung, Team-Einteilung, Fotos und Termine.</p>
+      <p class="text-xs text-slate-500">Trainer-PIN eingeben (Maik & Markus nutzen ihre persönliche Admin-PIN für die Anwesenheits-Auswertung).</p>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" class="w-full p-3 border border-slate-300 rounded-xl text-center text-lg font-extrabold tracking-[0.35em]">
       <div class="flex gap-2">
         <button onclick="toggleTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
@@ -556,7 +548,7 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbwqHQMj6TaALYrdcUDrPPeUvC9IF6yxe73OCRqY6QS5Pl5xNa4NJqSRunRgG3r0BhS_/exec";
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v6';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v7';
     const MIN_SPIELER_PRO_TEAM = 3;
 
     let appData = {
@@ -565,6 +557,7 @@
       uebungen: [], sponsoren: [], maxKinderProTrainer: 7
     };
     let isTrainer = false;
+    let isHeadTrainer = false; // Nur true für Maik & Markus (PIN 191102)
     let currentTrainerPin = '';
     let uploadingTrainerId = '';
     let calViewDate = new Date();
@@ -763,7 +756,7 @@
       renderCalendar();
       renderTermine();
       renderKader();
-      renderAttendanceStats();
+      if (isHeadTrainer) renderAttendanceStats();
       renderTrainerTeam();
       renderUebungen();
       refreshIcons();
@@ -809,7 +802,7 @@
         cell.type = 'button';
         if (events.length > 0) {
           const isSpecial = events.some(e => !e.Typ.toLowerCase().includes('training'));
-          cell.className = `py-2 rounded-xl text-xs font-extrabold shadow-xs transition ${isSpecial ? 'bg-[#FFDF00] text-[#0D1B2A]' : 'bg-[#009FE3] text-white'}`;
+          cell.className = `py-2 rounded-xl text-xs font-extrabold transition ${isSpecial ? 'bg-[#FFDF00] text-[#0D1B2A]' : 'bg-[#009FE3] text-white'}`;
           cell.onclick = () => {
             switchTab('termine');
             setTimeout(() => {
@@ -980,7 +973,7 @@
         card.className = 'sg-card p-4 rounded-3xl space-y-3';
         card.innerHTML = `
           <div class="flex items-center gap-3.5">
-            <div class="w-14 h-16 rounded-2xl ${isSpecial ? 'bg-[#FFDF00] text-[#0D1B2A]' : 'bg-[#009FE3] text-white'} flex flex-col items-center justify-center shrink-0 shadow-xs">
+            <div class="w-14 h-16 rounded-2xl ${isSpecial ? 'bg-[#FFDF00] text-[#0D1B2A]' : 'bg-[#009FE3] text-white'} flex flex-col items-center justify-center shrink-0">
               <span class="text-[10px] font-extrabold tracking-wider opacity-90">${dp.month}</span>
               <span class="text-xl font-extrabold leading-none mt-0.5">${dp.day}</span>
             </div>
@@ -1030,10 +1023,10 @@
             <div class="pt-2.5 border-t border-slate-100 space-y-2">
               <input type="text" id="kommentar_${t.Termin_ID}" value="${myStatusObj ? myStatusObj.Kommentar : ''}" placeholder="Notiz (z.B. kommt 5 Min. später / helfe am Feld)" class="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50">
               <div class="grid grid-cols-2 gap-2">
-                <button onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="py-2.5 rounded-xl text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
+                <button onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="py-2.5 rounded-xl text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
                   <i data-lucide="check" class="w-4 h-4"></i> Zusagen
                 </button>
-                <button onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="py-2.5 rounded-xl text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 ${myStatus === 'Absage' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'}">
+                <button onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="py-2.5 rounded-xl text-xs font-extrabold transition inline-flex items-center justify-center gap-1.5 ${myStatus === 'Absage' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'}">
                   <i data-lucide="x" class="w-4 h-4"></i> Absagen
                 </button>
               </div>
@@ -1104,7 +1097,9 @@
       return appData.rueckmeldungen.filter(r => r.Spieler_ID === spielerId && r.Status === 'Zusage' && trainingIds.has(r.Termin_ID)).length;
     }
 
+    // NUR FÜR MAIK & MARKUS (isHeadTrainer === true)
     function renderAttendanceStats() {
+      if (!isHeadTrainer) return;
       const summaryEl = document.getElementById('statsSummaryCards');
       const listEl = document.getElementById('attendanceStatsList');
       if (!summaryEl || !listEl) return;
@@ -1247,7 +1242,7 @@
           <div>
             <div class="flex items-center gap-1.5">
               <p class="text-sm font-bold text-[#0D1B2A]">${s.Name}</p>
-              <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold">${trainCount}x Training</span>
+              ${isHeadTrainer ? `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold">${trainCount}x Training</span>` : ''}
             </div>
             ${rueck && rueck.Kommentar ? `<p class="text-xs text-slate-500 mt-0.5">Notiz: ${rueck.Kommentar}</p>` : ''}
             <div class="flex flex-wrap gap-1 mt-1">
@@ -1435,7 +1430,13 @@
     }
 
     function toggleTrainerModal() {
-      if (isTrainer) { isTrainer = false; currentTrainerPin = ''; updateTrainerUI(); return; }
+      if (isTrainer) {
+        isTrainer = false;
+        isHeadTrainer = false;
+        currentTrainerPin = '';
+        updateTrainerUI();
+        return;
+      }
       document.getElementById('pinModal').classList.toggle('hidden');
       document.getElementById('pinInput').value = '';
     }
@@ -1445,6 +1446,7 @@
       const res = await apiPost('checkTrainerPin', { pin: pin });
       if (res.valid) {
         isTrainer = true;
+        isHeadTrainer = (res.role === 'head');
         currentTrainerPin = pin;
         document.getElementById('pinModal').classList.add('hidden');
         updateTrainerUI();
@@ -1455,9 +1457,15 @@
 
     function updateTrainerUI() {
       const btn = document.getElementById('trainerBtn');
-      btn.innerHTML = isTrainer
-        ? `<i data-lucide="unlock" class="w-3.5 h-3.5 text-[#D4E600]"></i><span>Coach aktiv</span>`
-        : `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Trainer</span>`;
+      if (isHeadTrainer) {
+        btn.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#D4E600]"></i><span>Admin (Maik/Markus)</span>`;
+      } else if (isTrainer) {
+        btn.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5 text-[#D4E600]"></i><span>Coach aktiv</span>`;
+      } else {
+        btn.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Trainer</span>`;
+      }
+
+      document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('photoEditHint').classList.toggle('hidden', !isTrainer);
       document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
       document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
