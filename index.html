@@ -1198,14 +1198,22 @@
     function exportSingleTerminICS(terminId) {
       const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
       if (!t) return;
-      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SG Merkstein Ritzerfeld F2//DE', buildICSBlock(t), 'END:VCALENDAR'].join('\r\n');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SG Merkstein Ritzerfeld F2//DE', 'X-WR-CALNAME:SG Merkstein F2', 'CALSCALE:GREGORIAN', buildICSBlock(t), 'END:VCALENDAR'].join('\r\n');
       downloadICSFile(`SG_F2_${t.Datum}_${t.Termin_ID}.ics`, ics);
     }
 
     function exportAllTermineICS() {
       if (!(appData.termine || []).length) return;
       const events = appData.termine.map(buildICSBlock).join('\r\n');
-      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SG Merkstein Ritzerfeld F2//DE', events, 'END:VCALENDAR'].join('\r\n');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//SG Merkstein Ritzerfeld F2//DE',
+        'X-WR-CALNAME:SG Merkstein F2',
+        'CALSCALE:GREGORIAN',
+        events,
+        'END:VCALENDAR'
+      ].join('\r\n');
       downloadICSFile('SG_Merkstein_Ritzerfeld_F2_Termine.ics', ics);
     }
 
