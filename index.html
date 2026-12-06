@@ -1434,7 +1434,7 @@
             <td class="py-1.5 px-1 text-center">
               <select onchange="saveSpielerGearField('${s.Spieler_ID}', 'kleidergroesse', this.value)" class="p-1 border border-slate-200 rounded-lg bg-slate-50 text-[11px] font-bold text-[#0D1B2A]">
                 <option value="" ${!gr ? 'selected' : ''}>-</option>
-                ${['110', '116', '122', '128', '134', '140', '146'].map(sz => `<option value="${sz}" ${gr === sz ? 'selected' : ''}>${sz}</option>`).join('')}
+                ${[${['110', '116', '122', '128', '134', '140', '146', '152', '158', '164'].map(sz => `<option value="${sz}" ${gr === sz ? 'selected' : ''}>${sz}</option>`).join('')}].map(sz => `<option value="${sz}" ${gr === sz ? 'selected' : ''}>${sz}</option>`).join('')}
               </select>
             </td>
             <td class="py-1.5 px-1 text-center">
