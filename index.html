@@ -677,57 +677,30 @@
     const MIN_SPIELER_PRO_TEAM = 3;
 
     const DEFAULT_VEREINE = [
-      // Heim & Trainingsstandorte
-      { Verein_ID: 'V01', Vereinsname: 'SG Merkstein Ritzerfeld (Heim)', Anlage: 'Sportanlage Marie-Juchacz-Straße', Adresse: 'Marie-Juchacz-Straße, 52134 Herzogenrath', Platzart: 'Kunstrasen', Hinweis: 'Heimspielstätte • Parkplätze direkt an der Anlage prüfen' },
-      { Verein_ID: 'V02', Vereinsname: 'Concordia Merkstein (Rasenplatz)', Anlage: 'Sportanlage An der Waidmühl (Rasen)', Adresse: 'An der Waidmühl, 52134 Herzogenrath', Platzart: 'Rasen', Hinweis: 'SG Concordia Merkstein • Parkplätze an der Waidmühl prüfen' },
-      { Verein_ID: 'V03', Vereinsname: 'Concordia Merkstein / Sporthalle Waidmühl', Anlage: 'Sporthalle An der Waidmühl', Adresse: 'An der Waidmühl, 52134 Herzogenrath', Platzart: 'Halle', Hinweis: 'SG Concordia Merkstein • Hallenschuhe (helle Sohle)' },
-
-      // Herzogenrath
-      { Verein_ID: 'V04', Vereinsname: 'Kohlscheider BC', Anlage: 'Sportanlage Kohlscheid', Adresse: '52134 Herzogenrath', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V05', Vereinsname: 'JFV Herzogenrath', Anlage: 'Sportanlage Herzogenrath', Adresse: '52134 Herzogenrath', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V06', Vereinsname: 'FC Emir-Sultan-Spor', Anlage: 'Sportanlage Merkstein/Herzogenrath', Adresse: '52134 Herzogenrath', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V07', Vereinsname: 'Spvgg Straß', Anlage: 'Sportplatz Straß', Adresse: '52134 Herzogenrath', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V08', Vereinsname: 'FSG Merkstein', Anlage: 'Sportanlage Merkstein', Adresse: '52134 Herzogenrath', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-
-      // Alsdorf
-      { Verein_ID: 'V09', Vereinsname: 'SV Alemannia 1916 Mariadorf', Anlage: 'Sportanlage Mariadorf', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V10', Vereinsname: 'SV Blau-Weiß Alsdorf', Anlage: 'Sportanlage Alsdorf', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V11', Vereinsname: 'SpVg Glück Auf Ofden', Anlage: 'Sportplatz Ofden', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V12', Vereinsname: 'SC Kellersberg', Anlage: 'Sportplatz Kellersberg', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V13', Vereinsname: 'SV GW Broicher Siedlung', Anlage: 'Sportplatz Broicher Siedlung', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V14', Vereinsname: 'VfL Eintracht Warden', Anlage: 'Sportplatz Warden', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V15', Vereinsname: 'Hoengener Sportverein', Anlage: 'Sportanlage Hoengen', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V16', Vereinsname: 'SV Hertha Mariadorf', Anlage: 'Sportanlage Mariadorf', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V17', Vereinsname: '1. Jugend Fußball Club Alsdorf', Anlage: 'Sportanlage Alsdorf', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V18', Vereinsname: 'VfB Alsdorf', Anlage: 'Sportanlage Alsdorf', Adresse: '52477 Alsdorf', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-
-      // Eschweiler
-      { Verein_ID: 'V19', Vereinsname: 'SC 1912 Berger-Preuß', Anlage: 'Sportanlage Berger-Preuß', Adresse: '52222 / 52249 Eschweiler', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V20', Vereinsname: 'FV Eschweiler 1929', Anlage: 'Sportanlage Eschweiler', Adresse: '52249 Eschweiler', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V21', Vereinsname: 'FC Rhenania Eschweiler', Anlage: 'Sportanlage Rhenania Eschweiler', Adresse: '52249 Eschweiler', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V22', Vereinsname: 'FC Eschweiler 2020', Anlage: 'Sportanlage Eschweiler', Adresse: '52249 Eschweiler', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V23', Vereinsname: 'Grün-Weiß Eschweiler', Anlage: 'Sportanlage Eschweiler', Adresse: '52249 Eschweiler', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V24', Vereinsname: 'FC Germania 07 Dürwiß', Anlage: 'Sportplatz Dürwiß', Adresse: '52249 Eschweiler', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-
-      // Aachen
-      { Verein_ID: 'V25', Vereinsname: 'Alemannia Aachen', Anlage: 'Sportanlage Aachen', Adresse: '52070 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V26', Vereinsname: 'SV 1914 Eilendorf', Anlage: 'Sportanlage Eilendorf', Adresse: '52080 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V27', Vereinsname: 'DJK Arminia Eilendorf', Anlage: 'Sportanlage Arminia Eilendorf', Adresse: '52080 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V28', Vereinsname: 'DJK FV Haaren', Anlage: 'Sportanlage Haaren', Adresse: '52080 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V29', Vereinsname: 'Borussia Brand 08', Anlage: 'Sportanlage Brand', Adresse: '52078 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V30', Vereinsname: 'DJK Rasensport Brand', Anlage: 'Sportanlage Brand', Adresse: '52078 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V31', Vereinsname: 'VfB 08 Aachen', Anlage: 'Sportanlage Aachen', Adresse: '52070 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V32', Vereinsname: 'VfR Aachen-Forst', Anlage: 'Sportplatz Forst', Adresse: '52078 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V33', Vereinsname: 'DJK Westwacht Aachen', Anlage: 'Sportanlage Westwacht', Adresse: '52072 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V34', Vereinsname: 'FC Inde Hahn', Anlage: 'Sportplatz Hahn', Adresse: '52076 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V35', Vereinsname: 'Rhenania Richterich', Anlage: 'Sportplatz Richterich', Adresse: '52072 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V36', Vereinsname: 'TSV Hertha Walheim', Anlage: 'Sportplatz Walheim', Adresse: '52076 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V37', Vereinsname: 'FC Walheim 2018', Anlage: 'Sportplatz Walheim', Adresse: '52076 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V38', Vereinsname: 'ASV Schwarz-Rot 06', Anlage: 'Sportanlage Aachen', Adresse: '52070 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V39', Vereinsname: 'FV Vaalserquartier', Anlage: 'Sportplatz Vaalserquartier', Adresse: '52074 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V40', Vereinsname: 'Grün-Weiß Aquisgrana Aachen', Anlage: 'Sportplatz Laurensberg', Adresse: '52072 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V41', Vereinsname: 'Eisenbahner SV Aachen', Anlage: 'Sportanlage Aachen', Adresse: '52064 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' },
-      { Verein_ID: 'V42', Vereinsname: 'Burtscheider TV', Anlage: 'Sportanlage Burtscheid', Adresse: '52066 Aachen', Platzart: 'Kunstrasen', Hinweis: 'Parkplatzinfo ergänzen' }
+      {
+        Verein_ID: 'V01',
+        Vereinsname: 'SG Merkstein Ritzerfeld (Heim)',
+        Anlage: 'Sportanlage Marie-Juchacz-Straße',
+        Adresse: 'Marie-Juchacz-Straße, 52134 Herzogenrath',
+        Platzart: 'Kunstrasen',
+        Hinweis: 'Heimspielstätte'
+      },
+      {
+        Verein_ID: 'V02',
+        Vereinsname: 'Concordia Merkstein (Rasenplatz)',
+        Anlage: 'Sportanlage An der Waidmühl (Rasen)',
+        Adresse: 'An der Waidmühl, 52134 Herzogenrath',
+        Platzart: 'Rasen',
+        Hinweis: 'Spielgemeinschaft Concordia Merkstein'
+      },
+      {
+        Verein_ID: 'V03',
+        Vereinsname: 'Concordia Merkstein / Sporthalle Waidmühl',
+        Anlage: 'Sporthalle An der Waidmühl',
+        Adresse: 'An der Waidmühl, 52134 Herzogenrath',
+        Platzart: 'Halle',
+        Hinweis: 'Spielgemeinschaft / Hallenschuhe (helle Sohle)'
+      }
     ];
 
     let appData = {
