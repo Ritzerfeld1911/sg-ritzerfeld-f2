@@ -151,7 +151,6 @@
 
     <!-- TAB 1: STARTSEITE -->
     <section id="view-start" class="space-y-4">
-      <!-- PUSH-BENACHRICHTIGUNGEN KARTE -->
       <div id="pushBannerCard" class="sg-card p-4 rounded-3xl border-l-4 border-l-[#D4E600] flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-[#0D1B2A] flex items-center justify-center shrink-0">
@@ -188,7 +187,7 @@
               </svg>
             </div>
             <div>
-              <p class="text-xs font-extrabold text-white">Weihnachtsfeier am 12.12.</p>
+              <p class="text-xs font-extrabold text-white">Weihnachtsfeier am 11.12.</p>
               <p class="text-[11px] text-slate-300 mt-0.5">Gemeinsamer Jahresabschluss in der <strong>Sporthalle An der Waidmühl</strong>.</p>
             </div>
           </div>
@@ -452,7 +451,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: LEITBILD & TRAINERTEAM -->
+    <!-- TAB 4: LEITBILD, TRAINERTEAM, AUSRÜSTUNG & MANNSCHAFTSKASSE -->
     <section id="view-team" class="hidden space-y-4">
       <div class="sg-card p-5 rounded-3xl space-y-3.5">
         <div class="flex items-center gap-3">
@@ -517,6 +516,80 @@
         <div id="trainerTeamGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         <input type="file" id="trainerPhotoInput" accept="image/*" class="hidden" onchange="handleTrainerPhotoSelected(event)">
       </div>
+
+      <!-- NUR FÜR TRAINER: GRÖSSEN, AUSRÜSTUNG & MANNSCHAFTSKASSE -->
+      <div id="trainerEquipmentKasseSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#009FE3] space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-sm font-extrabold text-[#0D1B2A]">Ausrüstung & Mannschaftskasse</h2>
+              <span class="text-[9px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-full">Trainer-Bereich</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Kleidergrößen, Jacken-Ausgabe & Kassenbuch</p>
+          </div>
+        </div>
+
+        <!-- Sub-Reiter -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
+          <button type="button" id="subtab-gear" onclick="switchGearKasseTab('gear')" class="py-2 rounded-xl text-xs font-extrabold bg-[#0D1B2A] text-[#D4E600] shadow-xs transition">
+            Größen & Ausrüstung
+          </button>
+          <button type="button" id="subtab-kasse" onclick="switchGearKasseTab('kasse')" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">
+            Mannschaftskasse
+          </button>
+        </div>
+
+        <!-- REITER 1: GRÖSSEN & AUSRÜSTUNG TABELLE -->
+        <div id="panel-gear" class="space-y-3">
+          <div id="gearSizeSummary" class="flex flex-wrap gap-1.5 text-[10px]"></div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#0D1B2A] text-white text-[10px] uppercase tracking-wider">
+                  <th class="py-2.5 px-2.5 font-extrabold">Spieler</th>
+                  <th class="py-2.5 px-1.5 font-extrabold text-center">Größe</th>
+                  <th class="py-2.5 px-1.5 font-extrabold text-center">Nr.</th>
+                  <th class="py-2.5 px-1.5 font-extrabold text-center" title="Regenjacke">Regen</th>
+                  <th class="py-2.5 px-1.5 font-extrabold text-center" title="Winterjacke">Winter</th>
+                  <th class="py-2.5 px-1.5 font-extrabold text-center" title="Handschuhe">Hand.</th>
+                </tr>
+              </thead>
+              <tbody id="gearTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+          <p class="text-[10px] text-slate-400">Tipp: Größe/Nummer direkt ändern oder auf die Häkchen tippen – speichert sofort ins Google Sheet.</p>
+        </div>
+
+        <!-- REITER 2: MANNSCHAFTSKASSE -->
+        <div id="panel-kasse" class="hidden space-y-3">
+          <div class="bg-gradient-to-r from-[#0D1B2A] to-[#1E3A5F] text-white p-4 rounded-2xl flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-sky-200">Aktueller Kassenstand</p>
+              <p id="kasseSaldoText" class="text-2xl font-extrabold text-[#D4E600] mt-0.5">0,00 €</p>
+            </div>
+            <button type="button" onclick="openNewKasseModal()" class="px-3.5 py-2.5 bg-[#D4E600] hover:opacity-90 text-[#0D1B2A] rounded-xl text-xs font-extrabold shadow-sm">
+              + Buchung
+            </button>
+          </div>
+
+          <div id="kasseSummaryMini" class="grid grid-cols-2 gap-2 text-center"></div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-[#0D1B2A] text-[10px] uppercase tracking-wider border-b border-slate-200">
+                  <th class="py-2 px-2.5 font-extrabold">Datum</th>
+                  <th class="py-2 px-2 font-extrabold">Zweck</th>
+                  <th class="py-2 px-2.5 font-extrabold text-right">Betrag</th>
+                  <th class="py-2 px-1.5 font-extrabold text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="kasseTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 5: ÜBUNGEN -->
@@ -574,7 +647,7 @@
     </div>
   </nav>
 
-  <!-- MODALS -->
+  <!-- MODAL: TRAINER PIN -->
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer-Bereich entsperren</h3>
@@ -583,6 +656,26 @@
       <div class="flex gap-2">
         <button type="button" onclick="toggleTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
         <button type="button" onclick="verifyPin()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Freischalten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEUE KASSENBUCHUNG -->
+  <div id="newKasseModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#D4E600]">
+      <h3 class="font-extrabold text-lg text-[#0D1B2A]">Kassenbuchung erfassen</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="kTyp" class="w-full p-2.5 border rounded-xl text-xs font-bold bg-slate-50">
+          <option value="Einnahme">+ Einnahme</option>
+          <option value="Ausgabe">- Ausgabe</option>
+        </select>
+        <input type="date" id="kDatum" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
+      </div>
+      <input type="text" id="kBeschreibung" placeholder="Zweck (z.B. Elternbeitrag / Startgeld)" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
+      <input type="number" step="0.01" min="0.01" id="kBetrag" placeholder="Betrag in € (z.B. 25.00)" class="w-full p-2.5 border rounded-xl text-xs font-extrabold">
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeNewKasseModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
+        <button type="button" onclick="submitNewKasse()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Speichern</button>
       </div>
     </div>
   </div>
@@ -643,6 +736,7 @@
     </div>
   </div>
 
+  <!-- MODAL: NEUE ÜBUNG -->
   <div id="newUebungModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Neue Trainingsübung</h3>
@@ -673,10 +767,9 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v12';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v13';
     const MIN_SPIELER_PRO_TEAM = 3;
 
-    // PIN-Zuordnung aller Trainer (Maik = 2026 Admin, Markus = 1911 Admin)
     const TRAINER_PIN_CONFIG = {
       '2026': { name: 'Maik', role: 'head', matchNames: ['maik'] },
       '1911': { name: 'Markus', role: 'head', matchNames: ['markus'] },
@@ -717,7 +810,7 @@
     let appData = {
       spieler: [], trainer: [], termine: [], vereine: [],
       rueckmeldungen: [], trainerRueckmeldungen: [],
-      uebungen: [], sponsoren: [], maxKinderProTrainer: 7
+      uebungen: [], sponsoren: [], kasse: [], maxKinderProTrainer: 7
     };
     let isTrainer = false;
     let isHeadTrainer = false;
@@ -729,7 +822,6 @@
     let oneSignalReady = false;
     let oneSignalErrorMsg = "";
 
-    // ONESIGNAL INITIALISIERUNG
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     if (ONESIGNAL_APP_ID) {
       OneSignalDeferred.push(async function(OneSignal) {
@@ -793,7 +885,7 @@
       }
 
       if (!window.OneSignal || !oneSignalReady) {
-        alert("OneSignal SDK Status:\n• Script geladen: " + Boolean(window.OneSignal) + "\n• Bereit: " + oneSignalReady + "\n\nFalls 'Script geladen: false' steht, blockiert ein Adblocker oder das WLAN cdn.onesignal.com.");
+        alert("OneSignal SDK Status:\n• Script geladen: " + Boolean(window.OneSignal) + "\n• Bereit: " + oneSignalReady);
         return;
       }
 
@@ -1091,6 +1183,10 @@
       renderKader();
       if (isHeadTrainer) renderAttendanceStats();
       renderTrainerTeam();
+      if (isTrainer) {
+        renderGearTable();
+        renderKasseTable();
+      }
       renderUebungen();
     }
 
@@ -1288,6 +1384,215 @@
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    // NEU: SUB-REITER & TABELLEN FÜR GRÖSSEN / AUSRÜSTUNG / KASSE
+    function switchGearKasseTab(sub) {
+      const btnGear = document.getElementById('subtab-gear');
+      const btnKasse = document.getElementById('subtab-kasse');
+      const panelGear = document.getElementById('panel-gear');
+      const panelKasse = document.getElementById('panel-kasse');
+
+      if (sub === 'gear') {
+        btnGear.className = 'py-2 rounded-xl text-xs font-extrabold bg-[#0D1B2A] text-[#D4E600] shadow-xs transition';
+        btnKasse.className = 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+        panelGear.classList.remove('hidden');
+        panelKasse.classList.add('hidden');
+      } else {
+        btnKasse.className = 'py-2 rounded-xl text-xs font-extrabold bg-[#0D1B2A] text-[#D4E600] shadow-xs transition';
+        btnGear.className = 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+        panelKasse.classList.remove('hidden');
+        panelGear.classList.add('hidden');
+      }
+    }
+
+    function isGearChecked(val) {
+      const v = String(val || '').trim().toLowerCase();
+      return v === 'ja' || v === 'true' || v === '1' || v === '✓';
+    }
+
+    function renderGearTable() {
+      const tbody = document.getElementById('gearTableBody');
+      const summaryEl = document.getElementById('gearSizeSummary');
+      if (!tbody || !summaryEl) return;
+
+      const list = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
+      const sizeCounts = {};
+
+      tbody.innerHTML = list.map(s => {
+        const gr = String(s.Kleidergroesse || '').trim();
+        const nr = String(s.Trikot_Nr || '').trim();
+        const reg = isGearChecked(s.Regenjacke);
+        const win = isGearChecked(s.Winterjacke);
+        const han = isGearChecked(s.Handschuhe);
+
+        if (gr) sizeCounts[gr] = (sizeCounts[gr] || 0) + 1;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-2.5 font-bold text-[#0D1B2A] whitespace-nowrap">${s.Name}</td>
+            <td class="py-1.5 px-1 text-center">
+              <select onchange="saveSpielerGearField('${s.Spieler_ID}', 'kleidergroesse', this.value)" class="p-1 border border-slate-200 rounded-lg bg-slate-50 text-[11px] font-bold text-[#0D1B2A]">
+                <option value="" ${!gr ? 'selected' : ''}>-</option>
+                ${['110', '116', '122', '128', '134', '140', '146'].map(sz => `<option value="${sz}" ${gr === sz ? 'selected' : ''}>${sz}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-1.5 px-1 text-center">
+              <input type="text" maxlength="3" value="${nr}" placeholder="-" onchange="saveSpielerGearField('${s.Spieler_ID}', 'trikotNr', this.value)" class="w-10 p-1 border border-slate-200 rounded-lg bg-slate-50 text-center text-[11px] font-bold text-[#0D1B2A]">
+            </td>
+            <td class="py-1.5 px-1 text-center">
+              <button type="button" onclick="toggleSpielerGearBool('${s.Spieler_ID}', 'regenjacke', ${!reg})" class="w-7 h-7 rounded-lg font-extrabold text-xs transition ${reg ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">
+                ${reg ? '✓' : '–'}
+              </button>
+            </td>
+            <td class="py-1.5 px-1 text-center">
+              <button type="button" onclick="toggleSpielerGearBool('${s.Spieler_ID}', 'winterjacke', ${!win})" class="w-7 h-7 rounded-lg font-extrabold text-xs transition ${win ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">
+                ${win ? '✓' : '–'}
+              </button>
+            </td>
+            <td class="py-1.5 px-1 text-center">
+              <button type="button" onclick="toggleSpielerGearBool('${s.Spieler_ID}', 'handschuhe', ${!han})" class="w-7 h-7 rounded-lg font-extrabold text-xs transition ${han ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">
+                ${han ? '✓' : '–'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const entries = Object.entries(sizeCounts).sort((a, b) => a[0].localeCompare(b[0]));
+      summaryEl.innerHTML = entries.length
+        ? entries.map(([sz, cnt]) => `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-[#0D1B2A] font-extrabold">${cnt}× Gr. ${sz}</span>`).join('')
+        : `<span class="text-slate-400 font-medium">Noch keine Kleidergrößen hinterlegt</span>`;
+    }
+
+    function saveSpielerGearField(spielerId, fieldKey, value) {
+      const sp = (appData.spieler || []).find(s => s.Spieler_ID === spielerId);
+      if (sp) {
+        if (fieldKey === 'kleidergroesse') sp.Kleidergroesse = value;
+        if (fieldKey === 'trikotNr') sp.Trikot_Nr = value;
+      }
+      renderGearTable();
+      const payload = { trainerPin: currentTrainerPin, spielerId: spielerId };
+      payload[fieldKey] = value;
+      apiPost('updateSpielerAusruestung', payload);
+    }
+
+    function toggleSpielerGearBool(spielerId, fieldKey, nextBool) {
+      const valStr = nextBool ? 'Ja' : 'Offen';
+      const sp = (appData.spieler || []).find(s => s.Spieler_ID === spielerId);
+      if (sp) {
+        if (fieldKey === 'regenjacke') sp.Regenjacke = valStr;
+        if (fieldKey === 'winterjacke') sp.Winterjacke = valStr;
+        if (fieldKey === 'handschuhe') sp.Handschuhe = valStr;
+      }
+      renderGearTable();
+      const payload = { trainerPin: currentTrainerPin, spielerId: spielerId };
+      payload[fieldKey] = valStr;
+      apiPost('updateSpielerAusruestung', payload);
+    }
+
+    function formatEuroDE(num) {
+      return num.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function renderKasseTable() {
+      const tbody = document.getElementById('kasseTableBody');
+      const saldoEl = document.getElementById('kasseSaldoText');
+      const miniEl = document.getElementById('kasseSummaryMini');
+      if (!tbody || !saldoEl || !miniEl) return;
+
+      const items = appData.kasse || [];
+      let saldo = 0;
+      let einnahmen = 0;
+      let ausgaben = 0;
+
+      items.forEach(item => {
+        const val = parseFloat(String(item.Betrag || '0').replace(',', '.')) || 0;
+        saldo += val;
+        if (val >= 0) einnahmen += val;
+        else ausgaben += Math.abs(val);
+      });
+
+      saldoEl.textContent = formatEuroDE(saldo);
+      saldoEl.className = `text-2xl font-extrabold mt-0.5 ${saldo >= 0 ? 'text-[#D4E600]' : 'text-rose-400'}`;
+
+      miniEl.innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200/70 p-2 rounded-xl">
+          <p class="text-[10px] font-bold text-emerald-700">Einnahmen gesamt</p>
+          <p class="text-xs font-extrabold text-emerald-900">+ ${formatEuroDE(einnahmen)}</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-200/70 p-2 rounded-xl">
+          <p class="text-[10px] font-bold text-rose-700">Ausgaben gesamt</p>
+          <p class="text-xs font-extrabold text-rose-900">- ${formatEuroDE(ausgaben)}</p>
+        </div>
+      `;
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-xs text-slate-400">Noch keine Buchungen vorhanden.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => {
+        const val = parseFloat(String(item.Betrag || '0').replace(',', '.')) || 0;
+        const isPlus = val >= 0;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-2.5 text-[11px] font-semibold text-slate-500 whitespace-nowrap">${formatDateDE(item.Datum)}</td>
+            <td class="py-2.5 px-2">
+              <p class="font-bold text-[#0D1B2A] leading-tight">${item.Beschreibung || ''}</p>
+              ${item.Erfasst_Von ? `<p class="text-[10px] text-slate-400">von ${item.Erfasst_Von}</p>` : ''}
+            </td>
+            <td class="py-2.5 px-2.5 text-right font-extrabold whitespace-nowrap ${isPlus ? 'text-emerald-700' : 'text-rose-600'}">
+              ${isPlus ? '+' : ''}${formatEuroDE(val)}
+            </td>
+            <td class="py-2.5 px-1.5 text-center">
+              <button type="button" onclick="deleteKasseRow('${item.Buchung_ID}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1" title="Löschen">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openNewKasseModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('kTyp').value = 'Einnahme';
+      document.getElementById('kDatum').value = today;
+      document.getElementById('kBeschreibung').value = '';
+      document.getElementById('kBetrag').value = '';
+      document.getElementById('newKasseModal').classList.remove('hidden');
+    }
+
+    function closeNewKasseModal() {
+      document.getElementById('newKasseModal').classList.add('hidden');
+    }
+
+    function submitNewKasse() {
+      const typ = document.getElementById('kTyp').value;
+      const datum = document.getElementById('kDatum').value;
+      const beschreibung = document.getElementById('kBeschreibung').value.trim();
+      const betrag = document.getElementById('kBetrag').value.trim();
+
+      if (!beschreibung || !betrag || parseFloat(betrag) <= 0) {
+        alert('Bitte Zweck und einen Betrag größer 0 angeben.');
+        return;
+      }
+
+      closeNewKasseModal();
+      apiPost('addKassenBuchung', {
+        trainerPin: currentTrainerPin,
+        typ: typ,
+        datum: datum,
+        beschreibung: beschreibung,
+        betrag: betrag
+      });
+    }
+
+    function deleteKasseRow(buchungId) {
+      if (!confirm('Diese Kassenbuchung wirklich löschen?')) return;
+      apiPost('deleteKassenBuchung', {
+        trainerPin: currentTrainerPin,
+        buchungId: buchungId
+      });
     }
 
     function getDateParts(isoStr) {
@@ -1859,6 +2164,7 @@
 
       populateTrainerSelfSelect();
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('trainerEquipmentKasseSection').classList.toggle('hidden', !isTrainer);
       document.getElementById('photoEditHint').classList.toggle('hidden', !isTrainer);
       document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
       document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
