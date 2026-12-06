@@ -696,12 +696,14 @@
     let uploadingTrainerId = '';
     let calViewDate = new Date();
 
-    // ONESIGNAL INITIALISIERUNG
+    // ONESIGNAL INITIALISIERUNG (mit GitHub-Pages-Unterordner /sg-ritzerfeld-f2/)
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     if (ONESIGNAL_APP_ID) {
       OneSignalDeferred.push(async function(OneSignal) {
         await OneSignal.init({
           appId: ONESIGNAL_APP_ID,
+          serviceWorkerPath: "/sg-ritzerfeld-f2/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "/sg-ritzerfeld-f2/" },
           allowLocalhostAsSecureOrigin: true
         });
         updatePushBannerUI();
