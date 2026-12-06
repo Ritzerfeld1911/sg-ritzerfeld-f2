@@ -15,6 +15,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- OneSignal Web Push SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -149,6 +151,25 @@
 
     <!-- TAB 1: STARTSEITE -->
     <section id="view-start" class="space-y-4">
+      <!-- PUSH-BENACHRICHTIGUNGEN KARTE -->
+      <div id="pushBannerCard" class="sg-card p-4 rounded-3xl border-l-4 border-l-[#D4E600] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-[#0D1B2A] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="#D4E600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p id="pushBannerTitle" class="text-xs font-extrabold text-[#0D1B2A]">Push-Mitteilungen</p>
+            <p id="pushBannerDesc" class="text-[11px] text-slate-500 leading-snug">Sofort-Info bei neuen Spieltagen & Terminen</p>
+          </div>
+        </div>
+        <button type="button" id="pushEnableBtn" onclick="requestPushPermission()" class="px-3.5 py-2 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white rounded-xl text-xs font-extrabold shrink-0 transition">
+          Aktivieren
+        </button>
+      </div>
+
       <div class="bg-[#0D1B2A] text-white p-4 rounded-3xl shadow-lg border border-[#009FE3]/40 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4E600] text-[#0D1B2A]">
@@ -610,6 +631,11 @@
       </label>
       <input type="text" id="tNewVereinName" placeholder="Vereinsname für Liste (z.B. SV Baesweiler)" class="hidden w-full p-2.5 border border-[#009FE3]/50 rounded-xl text-xs bg-sky-50/40">
 
+      <label class="flex items-center gap-2 text-[11px] text-[#0D1B2A] font-bold pt-1 cursor-pointer bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+        <input type="checkbox" id="tSendPushCheck" checked class="rounded accent-[#009FE3]">
+        <span>Push-Benachrichtigung an alle Eltern senden</span>
+      </label>
+
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeNewTerminModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
         <button type="button" onclick="submitNewTermin()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Speichern</button>
@@ -643,9 +669,11 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwqHQMj6TaALYrdcUDrPPeUvC9IF6yxe73OCRqY6QS5Pl5xNa4NJqSRunRgG3r0BhS_/exec";
+    const ONESIGNAL_APP_ID = "0b8a3732-f3dd-48f0-af2e-fcc676e98580";
+
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v10';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v11';
     const MIN_SPIELER_PRO_TEAM = 3;
 
     const DEFAULT_VEREINE = [
@@ -668,11 +696,47 @@
     let uploadingTrainerId = '';
     let calViewDate = new Date();
 
-    // Alte Service Worker bereinigen, damit nichts hängen bleibt
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        regs.forEach(r => r.unregister());
-      }).catch(() => {});
+    // ONESIGNAL INITIALISIERUNG
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    if (ONESIGNAL_APP_ID) {
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          allowLocalhostAsSecureOrigin: true
+        });
+        updatePushBannerUI();
+        OneSignal.User.PushSubscription.addEventListener("change", updatePushBannerUI);
+      });
+    }
+
+    function updatePushBannerUI() {
+      const btn = document.getElementById('pushEnableBtn');
+      const title = document.getElementById('pushBannerTitle');
+      const desc = document.getElementById('pushBannerDesc');
+      if (!btn || !window.OneSignal) return;
+
+      const optedIn = window.OneSignal.User?.PushSubscription?.optedIn;
+      if (optedIn) {
+        title.textContent = "Push-Mitteilungen aktiv ✓";
+        desc.textContent = "Du erhältst Infos zu neuen Spieltagen direkt aufs Handy";
+        btn.textContent = "Aktiv";
+        btn.className = "px-3.5 py-2 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-extrabold shrink-0";
+      }
+    }
+
+    async function requestPushPermission() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (isIOS && !isStandalone) {
+        alert("Auf dem iPhone bitte zuerst unten auf das Teilen-Symbol (Viereck mit Pfeil nach oben) tippen und 'Zum Home-Bildschirm' wählen. Danach die App vom Home-Bildschirm öffnen und Push aktivieren.");
+        return;
+      }
+
+      if (window.OneSignal) {
+        await window.OneSignal.Slidedown.promptPush();
+        updatePushBannerUI();
+      }
     }
 
     function toggleNewVereinInput() {
@@ -1624,6 +1688,7 @@
       document.getElementById('tSaveVereinCheck').checked = false;
       document.getElementById('tNewVereinName').classList.add('hidden');
       document.getElementById('tNewVereinName').value = '';
+      document.getElementById('tSendPushCheck').checked = true;
       document.getElementById('newTerminModal').classList.remove('hidden');
     }
     function closeNewTerminModal() { document.getElementById('newTerminModal').classList.add('hidden'); }
@@ -1643,7 +1708,8 @@
         gegnerOrt: document.getElementById('tOrt').value,
         platzart: document.getElementById('tPlatzart').value,
         vereinsname: saveAsVerein && newVereinName ? newVereinName : (vObj ? vObj.Vereinsname : ''),
-        saveAsVerein: saveAsVerein && Boolean(newVereinName)
+        saveAsVerein: saveAsVerein && Boolean(newVereinName),
+        sendPush: document.getElementById('tSendPushCheck').checked
       };
       if (!payload.datum || !payload.titel) { alert('Bitte Datum und Titel angeben.'); return; }
       closeNewTerminModal();
@@ -1673,7 +1739,6 @@
       return `${parts[2]}.${parts[1]}.${parts[0]}`;
     }
 
-    // Initialisierung nach vollständigem Laden des DOM
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const cached = localStorage.getItem(CACHE_STORAGE_KEY);
