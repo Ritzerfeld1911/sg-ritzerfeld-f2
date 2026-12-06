@@ -359,10 +359,10 @@
       <div id="trainerSelfFeedbackBox" class="hidden bg-[#0D1B2A] text-white p-5 rounded-3xl shadow-lg border border-[#D4E600]/60 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#D4E600]">Trainer Zu-/Absage melden</h3>
-          <span class="text-[10px] bg-[#009FE3] text-white px-2.5 py-0.5 rounded-full font-extrabold">Coach-Modus</span>
+          <span id="trainerSelfModeBadge" class="text-[10px] bg-[#009FE3] text-white px-2.5 py-0.5 rounded-full font-extrabold">Nur eigener Eintrag</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <select id="trainerSelectWho" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"></select>
+          <select id="trainerSelectWho" disabled class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white opacity-90 cursor-not-allowed"></select>
           <select id="trainerSelectTermin" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"></select>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -578,7 +578,7 @@
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer-Bereich entsperren</h3>
-      <p class="text-xs text-slate-500">Trainer-PIN eingeben (Maik & Markus nutzen ihre persönliche Admin-PIN für die Anwesenheits-Auswertung).</p>
+      <p class="text-xs text-slate-500">Persönliche Trainer-PIN eingeben. Nach dem Login kannst du dich ausschließlich selbst als Trainer eintragen.</p>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" class="w-full p-3 border border-slate-300 rounded-xl text-center text-lg font-extrabold tracking-[0.35em]">
       <div class="flex gap-2">
         <button type="button" onclick="toggleTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
@@ -594,7 +594,7 @@
 
       <div class="grid grid-cols-2 gap-2">
         <input type="date" id="tDatum" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
-        <input type="time" id="tUhrzeit" value="17:00" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
+        <input type="text" id="tUhrzeit" value="17:00-18:00" placeholder="17:00-18:00" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
       </div>
 
       <select id="tTyp" onchange="filterVereinSelectByTyp()" class="w-full p-2.5 border rounded-xl text-xs font-bold bg-slate-50">
@@ -612,8 +612,8 @@
         <div id="tVereinInfoBox" class="hidden text-[11px] bg-white p-2.5 rounded-xl border border-slate-200 space-y-0.5 text-slate-700"></div>
       </div>
 
-      <input type="text" id="tTitel" placeholder="Titel (z.B. Spieltag beim VfR Übach)" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
-      <input type="text" id="tTreffpunkt" placeholder="Treffpunkt (z.B. 09:30 Uhr vor Ort)" class="w-full p-2.5 border rounded-xl text-xs">
+      <input type="text" id="tTitel" placeholder="Titel (z.B. Training Ritzerfeld)" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
+      <input type="text" id="tTreffpunkt" placeholder="Treffpunkt (z.B. 16:45 Uhr vor Ort)" class="w-full p-2.5 border rounded-xl text-xs">
 
       <div class="grid grid-cols-3 gap-2">
         <input type="text" id="tOrt" placeholder="Vollständige Adresse" class="col-span-2 w-full p-2.5 border rounded-xl text-xs">
@@ -629,7 +629,7 @@
         <input type="checkbox" id="tSaveVereinCheck" onchange="toggleNewVereinInput()" class="rounded accent-[#009FE3]">
         <span>Diesen Verein & Platz dauerhaft in der Vereinsliste speichern</span>
       </label>
-      <input type="text" id="tNewVereinName" placeholder="Vereinsname für Liste (z.B. SV Baesweiler)" class="hidden w-full p-2.5 border border-[#009FE3]/50 rounded-xl text-xs bg-sky-50/40">
+      <input type="text" id="tNewVereinName" placeholder="Vereinsname für Liste" class="hidden w-full p-2.5 border border-[#009FE3]/50 rounded-xl text-xs bg-sky-50/40">
 
       <label class="flex items-center gap-2 text-[11px] text-[#0D1B2A] font-bold pt-1 cursor-pointer bg-amber-50 p-2.5 rounded-xl border border-amber-200">
         <input type="checkbox" id="tSendPushCheck" checked class="rounded accent-[#009FE3]">
@@ -673,8 +673,19 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v11';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v12';
     const MIN_SPIELER_PRO_TEAM = 3;
+
+    // PIN-Zuordnung aller Trainer (Maik = 2026 Admin, Markus = 1911 Admin)
+    const TRAINER_PIN_CONFIG = {
+      '2026': { name: 'Maik', role: 'head', matchNames: ['maik'] },
+      '1911': { name: 'Markus', role: 'head', matchNames: ['markus'] },
+      '1001': { name: 'Ali', role: 'coach', matchNames: ['ali'] },
+      '1002': { name: 'Carsten', role: 'coach', matchNames: ['carsten'] },
+      '1003': { name: 'Christoph', role: 'coach', matchNames: ['christoph'] },
+      '1004': { name: 'Andy', role: 'coach', matchNames: ['andy'] },
+      '1005': { name: 'Christin', role: 'coach', matchNames: ['christin'] }
+    };
 
     const DEFAULT_VEREINE = [
       {
@@ -683,7 +694,7 @@
         Anlage: 'Sportanlage Marie-Juchacz-Straße',
         Adresse: 'Marie-Juchacz-Straße, 52134 Herzogenrath',
         Platzart: 'Kunstrasen',
-        Hinweis: 'Heimspielstätte'
+        Hinweis: 'Heimspielstätte • Mittwochs 17:00-18:00 Training'
       },
       {
         Verein_ID: 'V02',
@@ -699,7 +710,7 @@
         Anlage: 'Sporthalle An der Waidmühl',
         Adresse: 'An der Waidmühl, 52134 Herzogenrath',
         Platzart: 'Halle',
-        Hinweis: 'Spielgemeinschaft / Hallenschuhe (helle Sohle)'
+        Hinweis: 'Spielgemeinschaft • Freitags 17:00-18:00 Halle • Hallenschuhe (helle Sohle)'
       }
     ];
 
@@ -711,6 +722,8 @@
     let isTrainer = false;
     let isHeadTrainer = false;
     let currentTrainerPin = '';
+    let currentTrainerId = '';
+    let currentTrainerName = '';
     let uploadingTrainerId = '';
     let calViewDate = new Date();
     let oneSignalReady = false;
@@ -917,6 +930,59 @@
       return Boolean(getSavedPins()[spielerId]);
     }
 
+    function resolveTrainerIdentity(pin, serverRes) {
+      const cleanPin = String(pin || '').trim();
+      const cfg = TRAINER_PIN_CONFIG[cleanPin] || null;
+      const list = appData.trainer || [];
+
+      let matched = null;
+      if (serverRes && serverRes.trainerId) {
+        matched = list.find(t => String(t.Trainer_ID) === String(serverRes.trainerId));
+      }
+      if (!matched && serverRes && serverRes.trainerName) {
+        const target = String(serverRes.trainerName).toLowerCase();
+        matched = list.find(t => (t.Name || '').toLowerCase().includes(target));
+      }
+      if (!matched && cfg) {
+        matched = list.find(t => {
+          const n = (t.Name || '').toLowerCase();
+          return cfg.matchNames.some(k => n.includes(k));
+        });
+      }
+
+      const id = matched ? matched.Trainer_ID : (serverRes?.trainerId || `TRAINER_${cleanPin}`);
+      const name = matched ? matched.Name : (serverRes?.trainerName || cfg?.name || `Trainer (${cleanPin})`);
+      const role = (serverRes?.role === 'head' || cfg?.role === 'head' || cleanPin === '2026' || cleanPin === '1911')
+        ? 'head'
+        : 'coach';
+
+      return { id, name, role };
+    }
+
+    function populateTrainerSelfSelect() {
+      const trainerWho = document.getElementById('trainerSelectWho');
+      const badge = document.getElementById('trainerSelfModeBadge');
+      if (!trainerWho) return;
+
+      trainerWho.innerHTML = '';
+      if (!isTrainer) {
+        trainerWho.disabled = true;
+        return;
+      }
+
+      const matched = (appData.trainer || []).find(t => String(t.Trainer_ID) === String(currentTrainerId));
+      const opt = document.createElement('option');
+      opt.value = currentTrainerId;
+      opt.textContent = matched ? `${matched.Name} (${matched.Rolle || 'Trainer'})` : currentTrainerName;
+      opt.selected = true;
+      trainerWho.appendChild(opt);
+      trainerWho.disabled = true;
+
+      if (badge) {
+        badge.textContent = `${currentTrainerName} • Nur eigener Eintrag`;
+      }
+    }
+
     function populateSelects() {
       const childSelect = document.getElementById('selectedChild');
       const savedChild = localStorage.getItem('sg_f2_selected_child') || '';
@@ -948,15 +1014,7 @@
         trainerTermin.appendChild(opt2);
       });
 
-      const trainerWho = document.getElementById('trainerSelectWho');
-      trainerWho.innerHTML = '';
-      (appData.trainer || []).forEach(tr => {
-        const opt = document.createElement('option');
-        opt.value = tr.Trainer_ID;
-        opt.textContent = `${tr.Name} (${tr.Rolle})`;
-        trainerWho.appendChild(opt);
-      });
-
+      populateTrainerSelfSelect();
       filterVereinSelectByTyp();
     }
 
@@ -972,7 +1030,7 @@
       document.getElementById('tOrt').value = v.Adresse || '';
       if (v.Platzart) document.getElementById('tPlatzart').value = v.Platzart;
       const titelInput = document.getElementById('tTitel');
-      if (!titelInput.value) titelInput.value = `Spieltag – ${v.Vereinsname}`;
+      if (!titelInput.value) titelInput.value = v.Vereinsname;
 
       infoBox.classList.remove('hidden');
       infoBox.innerHTML = `
@@ -1092,12 +1150,26 @@
 
     function buildICSBlock(t) {
       const cleanDate = (t.Datum || '').replace(/-/g, '');
-      const timeParts = (t.Uhrzeit || '17:00').split(':');
-      const startH = timeParts[0].padStart(2, '0');
-      const startM = (timeParts[1] || '00').padStart(2, '0');
-      const endH = String((parseInt(startH, 10) + 1) % 24).padStart(2, '0');
+      const rawRange = (t.Uhrzeit || '17:00-18:00').trim();
+      const rangeParts = rawRange.split('-').map(s => s.trim()).filter(Boolean);
+
+      const startClock = rangeParts[0] || '17:00';
+      const startParts = startClock.split(':');
+      const startH = (startParts[0] || '17').padStart(2, '0');
+      const startM = (startParts[1] || '00').padStart(2, '0');
+
+      let endH, endM;
+      if (rangeParts[1]) {
+        const endParts = rangeParts[1].split(':');
+        endH = (endParts[0] || String((parseInt(startH, 10) + 1) % 24)).padStart(2, '0');
+        endM = (endParts[1] || startM).padStart(2, '0');
+      } else {
+        endH = String((parseInt(startH, 10) + 1) % 24).padStart(2, '0');
+        endM = startM;
+      }
+
       const dtStart = `${cleanDate}T${startH}${startM}00`;
-      const dtEnd = `${cleanDate}T${endH}${startM}00`;
+      const dtEnd = `${cleanDate}T${endH}${endM}00`;
       return [
         'BEGIN:VEVENT',
         `UID:${t.Termin_ID}@sg-merkstein-ritzerfeld-f2.de`,
@@ -1106,7 +1178,7 @@
         `DTEND:${dtEnd}`,
         `SUMMARY:SG F2: ${t.Titel}`,
         `LOCATION:${t.Gegner_Ort || t.Treffpunkt || ''}`,
-        `DESCRIPTION:${t.Typ}${t.Platzart ? ' (' + t.Platzart + ')' : ''} – Treffpunkt: ${t.Treffpunkt || ''}`,
+        `DESCRIPTION:${t.Typ}${t.Platzart ? ' (' + t.Platzart + ')' : ''} – Zeit: ${rawRange} – Treffpunkt: ${t.Treffpunkt || ''}`,
         'END:VEVENT'
       ].join('\r\n');
     }
@@ -1360,19 +1432,32 @@
     }
 
     function submitTrainerAvailability(status) {
-      const trainerId = document.getElementById('trainerSelectWho').value;
+      if (!isTrainer || !currentTrainerId) return;
       const terminId = document.getElementById('trainerSelectTermin').value;
-      const trObj = appData.trainer.find(t => t.Trainer_ID === trainerId);
-      if (!trObj) return;
+      const trainerId = currentTrainerId;
+      const trainerName = currentTrainerName;
 
-      const idx = appData.trainerRueckmeldungen.findIndex(x => x.Termin_ID === terminId && x.Trainer_ID === trainerId);
-      if (idx >= 0) appData.trainerRueckmeldungen[idx].Status = status;
-      else appData.trainerRueckmeldungen.push({ Termin_ID: terminId, Trainer_ID: trainerId, Trainer_Name: trObj.Name, Status: status });
+      const idx = appData.trainerRueckmeldungen.findIndex(x => x.Termin_ID === terminId && String(x.Trainer_ID) === String(trainerId));
+      if (idx >= 0) {
+        appData.trainerRueckmeldungen[idx].Status = status;
+        appData.trainerRueckmeldungen[idx].Trainer_Name = trainerName;
+      } else {
+        appData.trainerRueckmeldungen.push({
+          Termin_ID: terminId,
+          Trainer_ID: trainerId,
+          Trainer_Name: trainerName,
+          Status: status
+        });
+      }
       renderAll();
 
       apiPost('saveTrainerRueckmeldung', {
-        trainerPin: currentTrainerPin, terminId: terminId,
-        trainerId: trainerId, trainerName: trObj.Name, status: status, kommentar: ''
+        trainerPin: currentTrainerPin,
+        terminId: terminId,
+        trainerId: trainerId,
+        trainerName: trainerName,
+        status: status,
+        kommentar: ''
       });
     }
 
@@ -1716,6 +1801,8 @@
         isTrainer = false;
         isHeadTrainer = false;
         currentTrainerPin = '';
+        currentTrainerId = '';
+        currentTrainerName = '';
         updateTrainerUI();
         return;
       }
@@ -1725,12 +1812,27 @@
 
     async function verifyPin() {
       const pin = document.getElementById('pinInput').value.trim();
-      const res = await apiPost('checkTrainerPin', { pin: pin });
-      if (res.valid) {
+      if (!pin) return;
+
+      let res = null;
+      try {
+        res = await apiPost('checkTrainerPin', { pin: pin });
+      } catch (e) {
+        return;
+      }
+
+      const localCfg = TRAINER_PIN_CONFIG[pin] || null;
+      const sheetPinMatch = (appData.trainer || []).some(t => String(t.PIN || t.Pin || '') === String(pin));
+
+      if (res?.valid || localCfg || sheetPinMatch) {
+        const identity = resolveTrainerIdentity(pin, res);
         isTrainer = true;
-        isHeadTrainer = (res.role === 'head');
+        isHeadTrainer = (identity.role === 'head');
         currentTrainerPin = pin;
+        currentTrainerId = identity.id;
+        currentTrainerName = identity.name;
         document.getElementById('pinModal').classList.add('hidden');
+        populateTrainerSelfSelect();
         updateTrainerUI();
       } else {
         alert('Falsche Trainer-PIN!');
@@ -1740,13 +1842,14 @@
     function updateTrainerUI() {
       const btn = document.getElementById('trainerBtn');
       if (isHeadTrainer) {
-        btn.innerHTML = `<span class="text-[#D4E600]">★</span><span>Admin (Maik/Markus)</span>`;
+        btn.innerHTML = `<span class="text-[#D4E600]">★</span><span>${currentTrainerName} (Admin)</span>`;
       } else if (isTrainer) {
-        btn.innerHTML = `<span class="text-[#D4E600]">✓</span><span>Coach aktiv</span>`;
+        btn.innerHTML = `<span class="text-[#D4E600]">✓</span><span>${currentTrainerName}</span>`;
       } else {
         btn.innerHTML = `<span>Trainer</span>`;
       }
 
+      populateTrainerSelfSelect();
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('photoEditHint').classList.toggle('hidden', !isTrainer);
       document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
@@ -1761,8 +1864,9 @@
     function openNewTerminModal() {
       document.getElementById('tVereinSelect').value = '';
       document.getElementById('tVereinInfoBox').classList.add('hidden');
+      document.getElementById('tUhrzeit').value = '17:00-18:00';
       document.getElementById('tTitel').value = '';
-      document.getElementById('tTreffpunkt').value = '';
+      document.getElementById('tTreffpunkt').value = '16:45 Uhr vor Ort';
       document.getElementById('tOrt').value = '';
       document.getElementById('tSaveVereinCheck').checked = false;
       document.getElementById('tNewVereinName').classList.add('hidden');
