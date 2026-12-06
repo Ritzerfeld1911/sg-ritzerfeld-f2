@@ -484,7 +484,7 @@
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">3. Vertrauen & Respekt</p>
-            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
+            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünktlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-[#009FE3]/25 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">4. Wo ihr Eltern uns unterstützen könnt</p>
@@ -696,6 +696,7 @@
     let uploadingTrainerId = '';
     let calViewDate = new Date();
     let oneSignalReady = false;
+    let oneSignalErrorMsg = "";
 
     // ONESIGNAL INITIALISIERUNG
     window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -712,6 +713,7 @@
           updatePushBannerUI();
           OneSignal.User.PushSubscription.addEventListener("change", updatePushBannerUI);
         } catch (err) {
+          oneSignalErrorMsg = err?.message || String(err);
           console.error("OneSignal Init Fehler:", err);
         }
       });
@@ -754,8 +756,13 @@
         return;
       }
 
+      if (oneSignalErrorMsg) {
+        alert("OneSignal-Konfigurationsfehler:\n" + oneSignalErrorMsg);
+        return;
+      }
+
       if (!window.OneSignal || !oneSignalReady) {
-        alert("Push-Dienst wird noch geladen – bitte 3 Sekunden warten und nochmal tippen (oder Seite neu laden).");
+        alert("OneSignal SDK Status:\n• Script geladen: " + Boolean(window.OneSignal) + "\n• Bereit: " + oneSignalReady + "\n\nFalls 'Script geladen: false' steht, blockiert ein Adblocker oder das WLAN cdn.onesignal.com.");
         return;
       }
 
