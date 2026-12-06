@@ -484,7 +484,7 @@
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">3. Vertrauen & Respekt</p>
-            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünktlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
+            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-[#009FE3]/25 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">4. Wo ihr Eltern uns unterstützen könnt</p>
@@ -695,19 +695,25 @@
     let currentTrainerPin = '';
     let uploadingTrainerId = '';
     let calViewDate = new Date();
+    let oneSignalReady = false;
 
-    // ONESIGNAL INITIALISIERUNG (mit GitHub-Pages-Unterordner /sg-ritzerfeld-f2/)
+    // ONESIGNAL INITIALISIERUNG
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     if (ONESIGNAL_APP_ID) {
       OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.init({
-          appId: ONESIGNAL_APP_ID,
-          serviceWorkerPath: "/sg-ritzerfeld-f2/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "/sg-ritzerfeld-f2/" },
-          allowLocalhostAsSecureOrigin: true
-        });
-        updatePushBannerUI();
-        OneSignal.User.PushSubscription.addEventListener("change", updatePushBannerUI);
+        try {
+          await OneSignal.init({
+            appId: ONESIGNAL_APP_ID,
+            serviceWorkerPath: "/sg-ritzerfeld-f2/OneSignalSDKWorker.js",
+            serviceWorkerParam: { scope: "/sg-ritzerfeld-f2/" },
+            allowLocalhostAsSecureOrigin: true
+          });
+          oneSignalReady = true;
+          updatePushBannerUI();
+          OneSignal.User.PushSubscription.addEventListener("change", updatePushBannerUI);
+        } catch (err) {
+          console.error("OneSignal Init Fehler:", err);
+        }
       });
     }
 
@@ -718,15 +724,23 @@
       if (!btn || !window.OneSignal) return;
 
       const optedIn = window.OneSignal.User?.PushSubscription?.optedIn;
+      const perm = typeof Notification !== 'undefined' ? Notification.permission : 'default';
+
       if (optedIn) {
         title.textContent = "Push-Mitteilungen aktiv ✓";
         desc.textContent = "Du erhältst Infos zu neuen Spieltagen direkt aufs Handy";
         btn.textContent = "Aktiv";
         btn.className = "px-3.5 py-2 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-extrabold shrink-0";
+      } else if (perm === 'denied') {
+        title.textContent = "Mitteilungen blockiert";
+        desc.textContent = "Bitte in den Browser-/Handy-Einstellungen erlauben";
+        btn.textContent = "Blockiert";
+        btn.className = "px-3.5 py-2 bg-rose-100 text-rose-800 rounded-xl text-xs font-extrabold shrink-0";
       }
     }
 
     async function requestPushPermission() {
+      const btn = document.getElementById('pushEnableBtn');
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
@@ -735,9 +749,29 @@
         return;
       }
 
-      if (window.OneSignal) {
-        await window.OneSignal.Slidedown.promptPush();
+      if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+        alert("Benachrichtigungen sind im Browser blockiert. Tippe oben in der Adresszeile auf das Schloss-/Einstellungs-Symbol und setze 'Benachrichtigungen' auf 'Zulassen'.");
+        return;
+      }
+
+      if (!window.OneSignal || !oneSignalReady) {
+        alert("Push-Dienst wird noch geladen – bitte 3 Sekunden warten und nochmal tippen (oder Seite neu laden).");
+        return;
+      }
+
+      try {
+        btn.textContent = "Lädt...";
+        await window.OneSignal.Notifications.requestPermission();
+        if (window.OneSignal.User?.PushSubscription?.optedIn === false && Notification.permission === 'granted') {
+          await window.OneSignal.User.PushSubscription.optIn();
+        }
         updatePushBannerUI();
+      } catch (err) {
+        alert("Fehler beim Aktivieren: " + (err?.message || err));
+      } finally {
+        if (!window.OneSignal.User?.PushSubscription?.optedIn) {
+          btn.textContent = "Aktivieren";
+        }
       }
     }
 
