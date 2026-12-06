@@ -767,7 +767,7 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v13';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v14';
     const MIN_SPIELER_PRO_TEAM = 3;
 
     const TRAINER_PIN_CONFIG = {
@@ -1386,7 +1386,7 @@
       reader.readAsDataURL(file);
     }
 
-    // NEU: SUB-REITER & TABELLEN FÜR GRÖSSEN / AUSRÜSTUNG / KASSE
+    // SUB-REITER & TABELLEN FÜR GRÖSSEN / AUSRÜSTUNG / KASSE
     function switchGearKasseTab(sub) {
       const btnGear = document.getElementById('subtab-gear');
       const btnKasse = document.getElementById('subtab-kasse');
@@ -1418,6 +1418,7 @@
 
       const list = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
       const sizeCounts = {};
+      const alleGroessen = ['110', '116', '122', '128', '134', '140', '146', '152', '158', '164'];
 
       tbody.innerHTML = list.map(s => {
         const gr = String(s.Kleidergroesse || '').trim();
@@ -1434,7 +1435,7 @@
             <td class="py-1.5 px-1 text-center">
               <select onchange="saveSpielerGearField('${s.Spieler_ID}', 'kleidergroesse', this.value)" class="p-1 border border-slate-200 rounded-lg bg-slate-50 text-[11px] font-bold text-[#0D1B2A]">
                 <option value="" ${!gr ? 'selected' : ''}>-</option>
-                ${[${['110', '116', '122', '128', '134', '140', '146', '152', '158', '164'].map(sz => `<option value="${sz}" ${gr === sz ? 'selected' : ''}>${sz}</option>`).join('')}].map(sz => `<option value="${sz}" ${gr === sz ? 'selected' : ''}>${sz}</option>`).join('')}
+                ${alleGroessen.map(sz => `<option value="${sz}" ${gr === sz ? 'selected' : ''}>${sz}</option>`).join('')}
               </select>
             </td>
             <td class="py-1.5 px-1 text-center">
