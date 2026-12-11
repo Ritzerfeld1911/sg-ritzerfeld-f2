@@ -515,7 +515,7 @@
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">3. Vertrauen & Respekt</p>
-            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünktlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
+            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-[#009FE3]/25 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">4. Wo ihr Eltern uns unterstützen könnt</p>
@@ -934,7 +934,7 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v21';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v22';
     const MIN_SPIELER_PRO_TEAM = 3;
 
     const DEFAULT_TEAM_AUSRUESTUNG = [
@@ -975,6 +975,7 @@
       'janez jensterle': '2019-11-03',
       'lunk, timo': '2019-07-26',
       'timo lunk': '2019-07-26',
+      'timo': '2019-07-26',
       'lütkes, matti': '2019-03-11',
       'matti lütkes': '2019-03-11',
       'mahmutovic, hasan': '2020-01-18',
@@ -1108,6 +1109,25 @@
     let scoutingStandFilter = 'ALL';
     let pendingGearOverrides = {};
 
+    function ensureRequiredPlayersInApp() {
+      if (!Array.isArray(appData.spieler)) appData.spieler = [];
+      const hasTimo = appData.spieler.some(s => String(s.Name || '').toLowerCase().includes('timo'));
+      if (!hasTimo) {
+        appData.spieler.push({
+          Spieler_ID: 'SP_TIMO_LUNK',
+          Name: 'Timo Lunk',
+          Eltern_PIN: '1111',
+          Geburtstag: '2019-07-26',
+          Kleidergroesse: '',
+          Trikot_Nr: '',
+          Regenjacke: '',
+          Winterjacke: '',
+          Handschuhe: '',
+          Trainingsanzug: ''
+        });
+      }
+    }
+
     function applyPendingGearOverrides() {
       Object.entries(pendingGearOverrides).forEach(([spId, fields]) => {
         const sp = (appData.spieler || []).find(s => String(s.Spieler_ID) === String(spId));
@@ -1123,6 +1143,7 @@
     }
 
     function enrichSpielerBirthdays() {
+      ensureRequiredPlayersInApp();
       (appData.spieler || []).forEach(s => {
         const existing = normalizeBirthdayToISO(s.Geburtstag);
         if (existing) {
@@ -1150,7 +1171,7 @@
         const dA = String(a.Datum || '9999-12-31');
         const dB = String(b.Datum || '9999-12-31');
         if (dA !== dB) return dA.localeCompare(dB);
-        return String(a.Uhrzeit || '').localeCompare(String(b.Uhrzeit || ''));
+        return String(a.Uhrzeit || "").localeCompare(String(b.Uhrzeit || ""));
       });
     }
 
@@ -1401,6 +1422,7 @@
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
+          ensureRequiredPlayersInApp();
           applyPendingGearOverrides();
           enrichSpielerBirthdays();
           sortTermineChronologically();
@@ -1436,6 +1458,7 @@
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
+          ensureRequiredPlayersInApp();
           applyPendingGearOverrides();
           enrichSpielerBirthdays();
           sortTermineChronologically();
@@ -1527,11 +1550,14 @@
     }
 
     function populateSelects() {
+      ensureRequiredPlayersInApp();
       sortTermineChronologically();
       const childSelect = document.getElementById('selectedChild');
       const savedChild = localStorage.getItem('sg_f2_selected_child') || '';
       childSelect.innerHTML = '<option value="">-- Mein Kind auswählen --</option>';
-      (appData.spieler || []).forEach(s => {
+
+      const sortedSpieler = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
+      sortedSpieler.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s.Spieler_ID;
         opt.textContent = s.Name;
@@ -2551,7 +2577,8 @@
 
       const list = document.getElementById('kaderList');
       list.innerHTML = '';
-      (appData.spieler || []).forEach(s => {
+      const sortedSpieler = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
+      sortedSpieler.forEach(s => {
         const entry = tRueck.find(r => r.Spieler_ID === s.Spieler_ID);
         const status = entry ? entry.Status : 'Offen';
         const kaderStatus = entry ? entry.Kader_Status : '';
@@ -3033,7 +3060,6 @@
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('addTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
 
-      // Separate Abschnitte für Ausrüstung & Mannschaftskasse
       const equipSec = document.getElementById('trainerEquipmentSection');
       const kasseSec = document.getElementById('trainerKasseSection');
       const kasseBadge = document.getElementById('kasseRoleBadge');
@@ -3237,6 +3263,7 @@
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
+          ensureRequiredPlayersInApp();
           enrichSpielerBirthdays();
           sortTermineChronologically();
         }
