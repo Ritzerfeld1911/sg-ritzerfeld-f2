@@ -104,7 +104,6 @@
   <main class="max-w-lg mx-auto px-4 -mt-3 space-y-4">
     <!-- OPTION B: EINZEILIGE, HORIZONTAL WISCHBARE PILL-LEISTE (NEWS AN PUNKT 1) -->
     <div id="topTileGrid" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 snap-x snap-mandatory">
-      <!-- EIGENER MENÜPUNKT: NEWS & FOTOS (PUNKT 1) -->
       <button type="button" onclick="switchTab('news')" id="tile-news" class="tile-btn shrink-0 snap-start bg-[#0D1B2A] text-slate-200 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-slate-800 transition-all">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
           <rect x="3" y="4" width="18" height="16" rx="3" fill="url(#gradLime)"/>
@@ -156,7 +155,6 @@
         <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Übungen</span>
       </button>
 
-      <!-- EIGENER MENÜPUNKT: MANNSCHAFTSKASSE (NUR FÜR TRAINER & KASSIERERIN) -->
       <button type="button" onclick="switchTab('kasse')" id="tile-kasse" class="hidden tile-btn shrink-0 snap-start bg-[#0D1B2A] text-amber-300 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-amber-400/50 transition-all">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
           <rect x="3" y="6" width="18" height="13" rx="3" fill="url(#gradGold)"/>
@@ -165,7 +163,6 @@
         <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Kasse</span>
       </button>
 
-      <!-- EXKLUSIVER ADMIN-MENÜPUNKT: NUR FÜR MAIK & MARKUS SICHTBAR -->
       <button type="button" onclick="switchTab('scouting')" id="tile-scouting" class="hidden tile-btn shrink-0 snap-start bg-[#0D1B2A] text-[#D4E600] py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-[#D4E600]/60 transition-all">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
           <path d="M9 11l3 3L22 4" stroke="#D4E600" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -195,7 +192,6 @@
         </button>
       </div>
 
-      <!-- GEBURTSTAGS-HIGHLIGHTS AUF DER STARTSEITE (NUR SICHTBAR WENN GEBURTSTAGE ANSTEHEN) -->
       <div id="birthdayNewsContainer" class="hidden space-y-2"></div>
 
       <div class="sg-card p-4 rounded-3xl space-y-3">
@@ -243,7 +239,6 @@
         <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
       </div>
 
-      <!-- PARTNER & SPONSOREN: HK-QUALITY ALS ERSTER SPONSOR -->
       <div class="sg-card p-4 rounded-3xl space-y-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] flex items-center justify-center shrink-0 icon-badge">
@@ -259,7 +254,6 @@
         </div>
 
         <div class="space-y-2.5">
-          <!-- 1. SPONSOR: HK-QUALITY GMBH -->
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-sky-50/40 border border-slate-200/90 flex items-center gap-3.5">
             <div class="w-24 h-16 rounded-2xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
               <img src="hk-quality.png" alt="HK-Quality GmbH" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
@@ -278,7 +272,6 @@
             </div>
           </div>
 
-          <!-- 2. SPONSOR: KAUFLAND -->
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-rose-50/40 border border-slate-200/90 flex items-center gap-3.5">
             <div class="w-16 h-16 rounded-2xl bg-[#E10915] flex items-center justify-center shrink-0 overflow-hidden icon-badge">
               <img src="kaufland.png" alt="Kaufland" class="w-full h-full object-contain p-1.5 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
@@ -294,7 +287,6 @@
             </div>
           </div>
 
-          <!-- 3. SPONSOR: FUSSBODENTECHNIK SCHMITT -->
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-amber-50/30 border border-slate-200/90 flex items-center gap-3.5">
             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] flex items-center justify-center shrink-0 overflow-hidden icon-badge">
               <img src="schmitt.png" alt="Fußbodentechnik Schmitt" class="w-full h-full object-contain p-1.5 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
@@ -312,7 +304,6 @@
             </div>
           </div>
 
-          <!-- 4. SPONSOR: ASSVARIO -->
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-emerald-50/30 border border-slate-200/90 flex items-center gap-3.5">
             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] flex items-center justify-center shrink-0 overflow-hidden icon-badge">
               <img src="assvario.png" alt="Assvario" class="w-full h-full object-contain p-1.5 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
@@ -331,7 +322,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: EIGENER MENÜPUNKT "TEAM-NEWS & FOTOS" -->
+    <!-- TAB 2: TEAM-NEWS & FOTOS -->
     <section id="view-news" class="hidden space-y-4">
       <div class="sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-3.5">
         <div class="flex items-center justify-between gap-2">
@@ -357,7 +348,6 @@
         </div>
       </div>
 
-      <!-- VOLLSTÄNDIGE NEWS-KARTEN-LISTE -->
       <div id="teamNewsFullList" class="space-y-3"></div>
     </section>
 
@@ -417,7 +407,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: SPIELTAG & TEAM-MANAGEMENT (INKL. DIREKTER ADMIN ZU-/ABSAGE PRO KIND) -->
+    <!-- TAB 4: SPIELTAG & TEAM-MANAGEMENT -->
     <section id="view-kader" class="hidden space-y-4">
       <div class="sg-card p-5 rounded-3xl space-y-3.5">
         <div class="flex justify-between items-center">
@@ -453,21 +443,24 @@
               <button type="button" onclick="clearAllTeamAssignments()" class="py-2 px-2 bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 rounded-xl text-[10px] font-extrabold">Teams leeren</button>
               <button type="button" onclick="copyTeamsWhatsApp()" class="py-2 px-2 bg-[#FFDF00] text-[#0D1B2A] rounded-xl text-[11px] font-extrabold">WhatsApp</button>
             </div>
-            <p class="text-[10px] text-slate-300">Kinder direkt hinzufügen/entfernen oder unten <strong>Team 1 / Team 2 / Team 3</strong> wählen.</p>
+            <p class="text-[10px] text-slate-300">Kinder & Trainer direkt zuordnen/entfernen oder <strong>Team 1 / Team 2 / Team 3</strong> wählen.</p>
           </div>
         </div>
 
         <div id="teamGroupsPreview" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
 
         <div>
-          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Trainer-Verfügbarkeit:</p>
+          <div class="flex items-center justify-between mb-1.5">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Trainer-Verfügbarkeit & Teams:</p>
+            <button type="button" id="kaderAddTrainerBtn" onclick="openNewTrainerModal()" class="hidden text-[10px] font-extrabold bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white px-2.5 py-1 rounded-lg transition">+ Trainer</button>
+          </div>
           <div id="terminTrainerBadges" class="flex flex-wrap gap-1.5"></div>
+          <div id="kaderTrainerManageList" class="hidden mt-2 space-y-2"></div>
         </div>
 
         <div id="kaderList" class="divide-y divide-slate-100 pt-1"></div>
       </div>
 
-      <!-- NUR FÜR ADMINS (MAIK & MARKUS): ANWESENHEIT -->
       <div id="headTrainerStatsSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-3.5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -566,7 +559,6 @@
         <input type="file" id="trainerPhotoInput" accept="image/*" class="hidden" onchange="handleTrainerPhotoSelected(event)">
       </div>
 
-      <!-- AUSRÜSTUNG (TEAM-AUSRÜSTUNG + SPIELER-AUSRÜSTUNG & GEBURTSTAGE) -->
       <div id="trainerEquipmentSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#009FE3] space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
@@ -633,7 +625,7 @@
       <div id="uebungenList" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 7: EIGENER MENÜPUNKT "MANNSCHAFTSKASSE" -->
+    <!-- TAB 7: MANNSCHAFTSKASSE -->
     <section id="view-kasse" class="hidden space-y-4">
       <div class="sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-4">
         <div class="flex items-center justify-between">
@@ -686,7 +678,7 @@
       </div>
     </section>
 
-    <!-- TAB 8: EXKLUSIVER ADMIN-MENÜPUNKT "SCOUTING" (NUR MAIK & MARKUS) -->
+    <!-- TAB 8: SCOUTING -->
     <section id="view-scouting" class="hidden space-y-4">
       <div class="sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-4">
         <div class="flex items-center justify-between gap-2">
@@ -809,7 +801,7 @@
     </div>
   </nav>
 
-  <!-- MODAL: NEUE TEAM-NEWS MIT FOTO-UPLOAD & BILDVORSCHAU -->
+  <!-- MODAL: NEUE TEAM-NEWS -->
   <div id="newNewsModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40 overflow-y-auto">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#D4E600] my-6">
       <div class="flex items-center justify-between">
@@ -818,10 +810,8 @@
       </div>
 
       <input type="text" id="nTitel" placeholder="Überschrift (z.B. Toller Turniersieg in Herzogenrath!)" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs font-bold text-[#0D1B2A]">
-
       <textarea id="nText" rows="3" placeholder="Kurzer Text für Eltern & Mannschaft..." class="w-full p-2.5 border border-slate-300 rounded-xl text-xs leading-relaxed"></textarea>
 
-      <!-- FOTO-UPLOAD FELD MIT AUTOMATISCHER KOMPRIMIERUNG -->
       <div class="bg-slate-50 p-3 rounded-2xl border border-dashed border-[#009FE3]/60 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-extrabold text-[#0D1B2A]">Foto anhängen (optional)</span>
@@ -859,7 +849,7 @@
     </div>
   </div>
 
-  <!-- MODAL: VOLLBILD-FOTOANSICHT FÜR NEWS -->
+  <!-- MODAL: VOLLBILD-FOTOANSICHT -->
   <div id="newsLightboxModal" onclick="closeNewsLightbox()" class="hidden fixed inset-0 bg-[#0D1B2A]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 z-50">
     <div class="max-w-lg w-full space-y-2.5" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between text-white">
@@ -909,6 +899,12 @@
         <option value="Torwart-Trainer">Torwart-Trainer</option>
         <option value="Betreuer">Betreuer</option>
         <option value="Kassiererin">Kassiererin</option>
+      </select>
+      <select id="trTeam" class="w-full p-2.5 border rounded-xl text-xs font-bold bg-slate-50">
+        <option value="">Team offen</option>
+        <option value="Team 1">Team 1</option>
+        <option value="Team 2">Team 2</option>
+        <option value="Team 3">Team 3</option>
       </select>
       <input type="text" id="trKind" placeholder="Zugeordnetes Kind (optional, z.B. Ben)" class="w-full p-2.5 border rounded-xl text-xs">
       <input type="text" id="trNewPin" inputmode="numeric" maxlength="4" placeholder="4-stellige Login-PIN (z.B. 1007)" class="w-full p-2.5 border rounded-xl text-xs font-extrabold tracking-widest">
@@ -1026,7 +1022,7 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v26';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v27';
     const HIDDEN_DEFAULT_NEWS_KEY = 'sg_f2_hidden_default_news_v1';
     const MIN_SPIELER_PRO_TEAM = 3;
 
@@ -1226,7 +1222,7 @@
     let pendingFeedbackOverrides = {};
 
     // =========================================================================
-    // TEAM-NEWS (EIGENER REITER + STARTSEITEN-VORSCHAU + LÖSCHEN + FOTO-UPLOAD)
+    // TEAM-NEWS
     // =========================================================================
     function getHiddenDefaultNewsIds() {
       try { return JSON.parse(localStorage.getItem(HIDDEN_DEFAULT_NEWS_KEY) || '[]'); }
@@ -1310,8 +1306,6 @@
 
     function renderTeamNews() {
       const allNews = getAllVisibleNews();
-
-      // Vollständige Liste im eigenen Menüpunkt "News" (inkl. Foto & Löschen-Button für Admins)
       const fullEl = document.getElementById('teamNewsFullList');
       if (!fullEl) return;
 
@@ -1455,35 +1449,33 @@
         return;
       }
 
-      const todayIso = new Date().toISOString().slice(0, 10);
+      const newsId = 'NW_' + Date.now();
       const photoData = pendingNewsPhotoDataUrl || '';
 
       closeNewNewsModal();
 
       if (!Array.isArray(appData.news)) appData.news = [];
       appData.news.unshift({
-        News_ID: 'TMP_NEWS_' + Date.now(),
-        Datum: todayIso,
+        News_ID: newsId,
+        Icon: 'news',
         Titel: titel,
         Text: text,
+        Bild_URL: photoData,
         Foto_URL: photoData,
+        Aktualisiert_Am: new Date().toISOString(),
         Erstellt_Von: currentTrainerName || 'Trainer'
       });
       try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
       renderTeamNews();
 
-      apiPost('addNews', {
+      apiPost('saveNews', {
         trainerPin: currentTrainerPin,
-        datum: todayIso,
+        newsId: newsId,
+        icon: 'news',
         titel: titel,
         text: text,
         photoDataUrl: photoData,
-        erstelltVon: currentTrainerName || 'Trainer',
         sendPush: sendPush
-      }).then(res => {
-        if (sendPush && res && res.pushStatus && !res.pushStatus.sent) {
-          alert('News wurde gespeichert, aber Push konnte nicht zugestellt werden:\n' + (res.pushStatus.raw || res.pushStatus.info || 'Unbekannter Fehler'));
-        }
       });
     }
 
@@ -1849,6 +1841,7 @@
         if (data && data.termine) {
           appData = data;
           if (!Array.isArray(appData.news)) appData.news = [];
+          if (!Array.isArray(appData.trainer)) appData.trainer = [];
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
@@ -1887,6 +1880,7 @@
         if (json.data) {
           appData = json.data;
           if (!Array.isArray(appData.news)) appData.news = [];
+          if (!Array.isArray(appData.trainer)) appData.trainer = [];
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
@@ -2232,6 +2226,9 @@
       downloadICSFile('SG_Merkstein_Ritzerfeld_F2_Termine.ics', ics);
     }
 
+    // =========================================================================
+    // TRAINER-STAB, HINZUFÜGEN, LÖSCHEN & TEAM-ZUORDNUNG
+    // =========================================================================
     function renderTrainerTeam() {
       const grid = document.getElementById('trainerTeamGrid');
       if (!grid) return;
@@ -2239,24 +2236,33 @@
 
       (appData.trainer || []).forEach(tr => {
         const initials = (tr.Name || 'TR').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const teamBadge = tr.Team ? `<span class="inline-block text-[9px] font-extrabold px-2 py-0.5 rounded-md bg-[#0D1B2A] text-[#D4E600]">${escapeHtml(tr.Team)}</span>` : '';
         const card = document.createElement('div');
         card.className = 'bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/70 flex flex-col items-center text-center space-y-2';
         card.innerHTML = `
           <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] ring-2 ring-[#009FE3] overflow-hidden flex items-center justify-center shadow-sm">
             ${tr.Foto_URL
-              ? `<img src="${tr.Foto_URL}" alt="${tr.Name}" class="w-full h-full object-cover">`
+              ? `<img src="${tr.Foto_URL}" alt="${escapeHtml(tr.Name)}" class="w-full h-full object-cover">`
               : `<span class="text-sm font-extrabold text-[#D4E600]">${initials}</span>`
             }
           </div>
           <div>
-            <p class="text-xs font-extrabold text-[#0D1B2A] leading-tight">${tr.Name}</p>
-            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#009FE3]/10 text-[#0284C7] mt-1">${tr.Rolle || 'Trainer'}</span>
+            <p class="text-xs font-extrabold text-[#0D1B2A] leading-tight">${escapeHtml(tr.Name)}</p>
+            <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#009FE3]/10 text-[#0284C7] mt-1">${escapeHtml(tr.Rolle || 'Trainer')}</span>
           </div>
-          ${tr.Zugeordnetes_Kind && tr.Zugeordnetes_Kind !== '-' ? `<p class="text-[10px] text-slate-400">Papa/Mama von ${tr.Zugeordnetes_Kind}</p>` : ''}
+          ${teamBadge}
+          ${tr.Zugeordnetes_Kind && tr.Zugeordnetes_Kind !== '-' ? `<p class="text-[10px] text-slate-400">Papa/Mama von ${escapeHtml(tr.Zugeordnetes_Kind)}</p>` : ''}
           ${isTrainer ? `
-            <button type="button" onclick="triggerTrainerPhotoUpload('${tr.Trainer_ID}')" class="mt-1 text-[10px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2.5 py-1 rounded-lg hover:bg-[#009FE3] hover:text-white transition">
-              Foto ändern
-            </button>
+            <div class="flex flex-wrap items-center justify-center gap-1 pt-0.5">
+              <button type="button" onclick="triggerTrainerPhotoUpload('${tr.Trainer_ID}')" class="text-[10px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2.5 py-1 rounded-lg hover:bg-[#009FE3] hover:text-white transition">
+                Foto ändern
+              </button>
+              ${isHeadTrainer ? `
+                <button type="button" onclick="deleteTrainerItem('${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}')" class="text-[10px] font-extrabold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white px-2 py-1 rounded-lg border border-rose-200 transition" title="Trainer entfernen">
+                  ✕
+                </button>
+              ` : ''}
+            </div>
           ` : ''}
         `;
         grid.appendChild(card);
@@ -2264,8 +2270,10 @@
     }
 
     function openNewTrainerModal() {
+      if (!isHeadTrainer) return;
       document.getElementById('trName').value = '';
       document.getElementById('trRolle').value = 'Co-Trainer';
+      document.getElementById('trTeam').value = '';
       document.getElementById('trKind').value = '';
       document.getElementById('trNewPin').value = '';
       document.getElementById('newTrainerModal').classList.remove('hidden');
@@ -2276,8 +2284,10 @@
     }
 
     function submitNewTrainer() {
+      if (!isHeadTrainer) return;
       const name = document.getElementById('trName').value.trim();
       const rolle = document.getElementById('trRolle').value;
+      const team = document.getElementById('trTeam').value;
       const kind = document.getElementById('trKind').value.trim() || '-';
       const newPin = document.getElementById('trNewPin').value.trim();
 
@@ -2285,13 +2295,94 @@
         alert('Bitte Vorname und eine 4-stellige Login-PIN (nur Zahlen) eingeben.');
         return;
       }
+
+      const trainerId = 'TR_' + Date.now();
       closeNewTrainerModal();
+
+      if (!Array.isArray(appData.trainer)) appData.trainer = [];
+      appData.trainer.push({
+        Trainer_ID: trainerId,
+        Name: name,
+        Rolle: rolle,
+        Team: team,
+        Zugeordnetes_Kind: kind,
+        PIN: newPin,
+        Foto_URL: ''
+      });
+      try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      renderAll();
+
       apiPost('addTrainer', {
         trainerPin: currentTrainerPin,
+        trainerId: trainerId,
         name: name,
         rolle: rolle,
+        team: team,
         kind: kind,
         newPin: newPin
+      });
+    }
+
+    function deleteTrainerItem(trainerId, trainerName) {
+      if (!isHeadTrainer) return;
+      const label = trainerName ? `${trainerName}` : 'diesen Trainer';
+      if (!confirm(`Möchtest du Trainer „${label}“ wirklich entfernen?`)) return;
+
+      appData.trainer = (appData.trainer || []).filter(t => String(t.Trainer_ID) !== String(trainerId));
+      appData.trainerRueckmeldungen = (appData.trainerRueckmeldungen || []).filter(tr => String(tr.Trainer_ID) !== String(trainerId));
+      try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      renderAll();
+
+      apiPost('deleteTrainer', {
+        trainerPin: currentTrainerPin,
+        trainerId: trainerId,
+        trainerName: trainerName || ''
+      });
+    }
+
+    function setTrainerTeam(trainerId, teamName) {
+      if (!isTrainer) return;
+      const tr = (appData.trainer || []).find(t => String(t.Trainer_ID) === String(trainerId));
+      if (tr) {
+        tr.Team = teamName || '';
+      }
+      try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      renderAll();
+
+      apiPost('updateTrainerTeam', {
+        trainerPin: currentTrainerPin,
+        trainerId: trainerId,
+        team: teamName || ''
+      });
+    }
+
+    function setTrainerTerminStatus(terminId, trainerId, trainerName, status) {
+      if (!isTrainer) return;
+      if (!Array.isArray(appData.trainerRueckmeldungen)) appData.trainerRueckmeldungen = [];
+      const idx = appData.trainerRueckmeldungen.findIndex(
+        x => String(x.Termin_ID) === String(terminId) && String(x.Trainer_ID) === String(trainerId)
+      );
+      if (idx >= 0) {
+        appData.trainerRueckmeldungen[idx].Status = status;
+        appData.trainerRueckmeldungen[idx].Trainer_Name = trainerName;
+      } else {
+        appData.trainerRueckmeldungen.push({
+          Termin_ID: terminId,
+          Trainer_ID: trainerId,
+          Trainer_Name: trainerName,
+          Status: status
+        });
+      }
+      try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      renderAll();
+
+      apiPost('saveTrainerRueckmeldung', {
+        trainerPin: currentTrainerPin,
+        terminId: terminId,
+        trainerId: trainerId,
+        trainerName: trainerName,
+        status: status,
+        kommentar: ''
       });
     }
 
@@ -2338,7 +2429,7 @@
     }
 
     // =========================================================================
-    // TEAM-AUSRÜSTUNG (INVENTAR) & SPIELER-AUSRÜSTUNG
+    // TEAM-AUSRÜSTUNG & SPIELER-AUSRÜSTUNG
     // =========================================================================
     function renderTeamGearList() {
       const container = document.getElementById('teamGearList');
@@ -2353,8 +2444,8 @@
         return `
           <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-xs font-extrabold text-[#0D1B2A] truncate">${item.Bezeichnung}</p>
-              ${item.Details ? `<p class="text-[10px] text-slate-500 truncate">${item.Details}</p>` : ''}
+              <p class="text-xs font-extrabold text-[#0D1B2A] truncate">${escapeHtml(item.Bezeichnung)}</p>
+              ${item.Details ? `<p class="text-[10px] text-slate-500 truncate">${escapeHtml(item.Details)}</p>` : ''}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${isTrainer ? `
@@ -2457,7 +2548,7 @@
 
         return `
           <tr class="hover:bg-slate-50">
-            <td class="py-2 px-2.5 font-bold text-[#0D1B2A] whitespace-nowrap">${s.Name}</td>
+            <td class="py-2 px-2.5 font-bold text-[#0D1B2A] whitespace-nowrap">${escapeHtml(s.Name)}</td>
             <td class="py-1.5 px-1 text-center">
               <input type="date" value="${gebIso}" onchange="saveSpielerGearField('${s.Spieler_ID}', 'geburtstag', this.value)" class="p-1 border border-slate-200 rounded-lg bg-slate-50 text-[10px] font-bold text-[#0D1B2A]">
             </td>
@@ -2468,7 +2559,7 @@
               </select>
             </td>
             <td class="py-1.5 px-1 text-center">
-              <input type="text" maxlength="3" value="${nr}" placeholder="-" onchange="saveSpielerGearField('${s.Spieler_ID}', 'trikotNr', this.value)" class="w-10 p-1 border border-slate-200 rounded-lg bg-slate-50 text-center text-[11px] font-bold text-[#0D1B2A]">
+              <input type="text" maxlength="3" value="${escapeHtml(nr)}" placeholder="-" onchange="saveSpielerGearField('${s.Spieler_ID}', 'trikotNr', this.value)" class="w-10 p-1 border border-slate-200 rounded-lg bg-slate-50 text-center text-[11px] font-bold text-[#0D1B2A]">
             </td>
             <td class="py-1.5 px-1 text-center">
               <button type="button" onclick="toggleSpielerGearBool('${s.Spieler_ID}', 'regenjacke', ${!reg})" class="w-7 h-7 rounded-lg font-extrabold text-xs transition ${reg ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}">
@@ -2553,7 +2644,7 @@
     }
 
     // =========================================================================
-    // MANNSCHAFTSKASSE (EIGENER REITER)
+    // MANNSCHAFTSKASSE
     // =========================================================================
     function canEditKasse() {
       return isHeadTrainer || isKassiererin;
@@ -2613,8 +2704,8 @@
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-2.5 text-[11px] font-semibold text-slate-500 whitespace-nowrap">${formatDateDE(item.Datum)}</td>
             <td class="py-2.5 px-2">
-              <p class="font-bold text-[#0D1B2A] leading-tight">${item.Beschreibung || ''}</p>
-              ${item.Erfasst_Von ? `<p class="text-[10px] text-slate-400">von ${item.Erfasst_Von}</p>` : ''}
+              <p class="font-bold text-[#0D1B2A] leading-tight">${escapeHtml(item.Beschreibung || '')}</p>
+              ${item.Erfasst_Von ? `<p class="text-[10px] text-slate-400">von ${escapeHtml(item.Erfasst_Von)}</p>` : ''}
             </td>
             <td class="py-2.5 px-2.5 text-right font-extrabold whitespace-nowrap ${isPlus ? 'text-emerald-700' : 'text-rose-600'}">
               ${isPlus ? '+' : ''}${formatEuroDE(val)}
@@ -2742,12 +2833,12 @@
                   ` : ''}
                 </div>
               </div>
-              <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A] truncate mt-1">${t.Titel}</h3>
+              <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A] truncate mt-1">${escapeHtml(t.Titel)}</h3>
               <div class="text-xs text-slate-500 mt-0.5 space-y-0.5">
-                <p><strong>${t.Uhrzeit} Uhr</strong> ${t.Treffpunkt ? `• Treffpunkt: ${t.Treffpunkt}` : ''}</p>
+                <p><strong>${escapeHtml(t.Uhrzeit)} Uhr</strong> ${t.Treffpunkt ? `• Treffpunkt: ${escapeHtml(t.Treffpunkt)}` : ''}</p>
                 ${adresse ? `
                   <div class="flex items-center justify-between gap-2">
-                    <span class="truncate">${adresse}</span>
+                    <span class="truncate">${escapeHtml(adresse)}</span>
                     <a href="${mapsUrl}" target="_blank" rel="noopener" class="text-[10px] font-extrabold text-[#0284C7] hover:underline shrink-0">Route ↗</a>
                   </div>
                 ` : ''}
@@ -2757,7 +2848,7 @@
 
           <div class="bg-slate-50 px-3 py-2 rounded-xl flex items-center justify-between text-[11px] border border-slate-100">
             <span class="text-slate-600 font-semibold">
-              Coaches (${trZusagen.length}): <strong class="text-[#0D1B2A]">${trZusagen.length ? trZusagen.map(x => x.Trainer_Name).join(', ') : 'Offen'}</strong>
+              Coaches (${trZusagen.length}): <strong class="text-[#0D1B2A]">${trZusagen.length ? trZusagen.map(x => escapeHtml(x.Trainer_Name)).join(', ') : 'Offen'}</strong>
             </span>
             ${isSpecial && trZusagen.length > 0 ? `<span class="font-extrabold text-[#0284C7]">max. ${trZusagen.length * appData.maxKinderProTrainer} Kinder</span>` : ''}
           </div>
@@ -2769,13 +2860,13 @@
               'bg-slate-100 text-slate-700'
             }">
               <span>${myKaderStatus === 'Bestätigt' ? 'Teilnahme bestätigt!' : myKaderStatus === 'Warteliste' ? 'Warteliste' : 'Kader in Planung'}</span>
-              ${myTeam ? `<span class="bg-[#0D1B2A] text-[#D4E600] px-2.5 py-0.5 rounded-lg text-[11px]">${myTeam}</span>` : ''}
+              ${myTeam ? `<span class="bg-[#0D1B2A] text-[#D4E600] px-2.5 py-0.5 rounded-lg text-[11px]">${escapeHtml(myTeam)}</span>` : ''}
             </div>
           ` : ''}
 
           ${unlocked ? `
             <div class="pt-2.5 border-t border-slate-100 space-y-2">
-              <input type="text" id="kommentar_${t.Termin_ID}" value="${myStatusObj ? myStatusObj.Kommentar : ''}" placeholder="Notiz (z.B. kommt 5 Min. später / helfe am Feld)" class="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50">
+              <input type="text" id="kommentar_${t.Termin_ID}" value="${escapeHtml(myStatusObj ? myStatusObj.Kommentar : '')}" placeholder="Notiz (z.B. kommt 5 Min. später / helfe am Feld)" class="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50">
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
                   ✓ Zusagen
@@ -2983,7 +3074,7 @@
         return `
           <div class="bg-slate-50/90 p-2.5 rounded-2xl border border-slate-200/60 space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-extrabold text-[#0D1B2A]">${r.name}</span>
+              <span class="font-extrabold text-[#0D1B2A]">${escapeHtml(r.name)}</span>
               <div class="flex items-center gap-2 text-[11px]">
                 <span class="text-slate-500 font-semibold">Tr: <strong>${r.trainCount}/${totalTrainings}</strong></span>
                 <span class="text-slate-500 font-semibold">Sp: <strong>${r.matchCount}/${totalMatches}</strong></span>
@@ -3027,36 +3118,93 @@
       (appData.trainer || []).forEach(tr => {
         const stObj = trRueck.find(x => String(x.Trainer_ID) === String(tr.Trainer_ID));
         const st = stObj ? stObj.Status : 'Offen';
+        const trTeamLabel = tr.Team ? ` • ${tr.Team}` : '';
         const span = document.createElement('span');
         span.className = `text-[11px] px-2.5 py-1 rounded-full font-bold ${
           st === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
           st === 'Absage' ? 'bg-rose-100 text-rose-800' :
           'bg-slate-100 text-slate-600'
         }`;
-        span.textContent = `${tr.Name}: ${st === 'Zusage' ? '✓' : st === 'Absage' ? '✕' : '?'}`;
+        span.textContent = `${tr.Name}: ${st === 'Zusage' ? '✓' : st === 'Absage' ? '✕' : '?'}${trTeamLabel}`;
         trContainer.appendChild(span);
       });
 
-      const teams = { 'Team 1': [], 'Team 2': [], 'Team 3': [] };
+      // Trainer-Team- & Verwaltungsliste für eingeloggte Trainer / Admins
+      const kaderTrList = document.getElementById('kaderTrainerManageList');
+      if (kaderTrList) {
+        kaderTrList.classList.toggle('hidden', !isTrainer);
+        if (isTrainer) {
+          kaderTrList.innerHTML = (appData.trainer || []).map(tr => {
+            const stObj = trRueck.find(x => String(x.Trainer_ID) === String(tr.Trainer_ID));
+            const st = stObj ? stObj.Status : 'Offen';
+            const trTeam = String(tr.Team || '').trim();
+            return `
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-[#0D1B2A]">${escapeHtml(tr.Name)} <span class="text-[10px] font-semibold text-slate-400">(${escapeHtml(tr.Rolle || 'Trainer')})</span></p>
+                  <p class="text-[10px] font-bold ${st === 'Zusage' ? 'text-emerald-700' : st === 'Absage' ? 'text-rose-600' : 'text-slate-500'}">
+                    Status: ${st === 'Zusage' ? '✓ Dabei' : st === 'Absage' ? '✕ Kann nicht' : '? Offen'}
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', '${st === 'Zusage' ? 'Absage' : 'Zusage'}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${st === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A]'}">
+                    ${st === 'Zusage' ? '✓ Dabei' : '+ Dabei'}
+                  </button>
+                  <select onchange="setTrainerTeam('${tr.Trainer_ID}', this.value)" class="text-[11px] font-extrabold bg-white border border-slate-200 rounded-lg px-2 py-1 text-[#0D1B2A]">
+                    <option value="" ${!trTeam ? 'selected' : ''}>Team offen</option>
+                    <option value="Team 1" ${trTeam === 'Team 1' ? 'selected' : ''}>Team 1</option>
+                    <option value="Team 2" ${trTeam === 'Team 2' ? 'selected' : ''}>Team 2</option>
+                    <option value="Team 3" ${trTeam === 'Team 3' ? 'selected' : ''}>Team 3</option>
+                  </select>
+                  ${isHeadTrainer ? `
+                    <button type="button" onclick="deleteTrainerItem('${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-extrabold border border-rose-200 transition" title="Trainer entfernen">
+                      ✕
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Team-Boxen oben: Kinder + Trainer pro Team zusammenführen
+      const teams = {
+        'Team 1': { players: [], coaches: [] },
+        'Team 2': { players: [], coaches: [] },
+        'Team 3': { players: [], coaches: [] }
+      };
+
       kinderZusagen.forEach(k => {
-        if (teams[k.Spieltag_Team]) teams[k.Spieltag_Team].push(k.Spieler_Name);
+        if (teams[k.Spieltag_Team]) teams[k.Spieltag_Team].players.push(k.Spieler_Name);
       });
+
+      (appData.trainer || []).forEach(tr => {
+        const tName = String(tr.Team || '').trim();
+        if (teams[tName]) {
+          teams[tName].coaches.push(tr.Name);
+        }
+      });
+
       const preview = document.getElementById('teamGroupsPreview');
-      const hasTeams = Object.values(teams).some(arr => arr.length > 0);
+      const hasTeams = Object.values(teams).some(g => g.players.length > 0 || g.coaches.length > 0);
       preview.classList.toggle('hidden', !hasTeams);
       if (hasTeams) {
-        preview.innerHTML = Object.entries(teams).filter(([_, arr]) => arr.length > 0).map(([teamName, names]) => {
-          const tooSmall = names.length < MIN_SPIELER_PRO_TEAM;
-          return `
-            <div class="${tooSmall ? 'bg-amber-950 border-amber-400' : 'bg-[#0D1B2A] border-[#009FE3]'} text-white p-3 rounded-2xl border">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-[#D4E600]">${teamName} (${names.length})</span>
-                ${tooSmall ? `<span class="text-[9px] font-extrabold bg-amber-400 text-[#0D1B2A] px-1.5 py-0.5 rounded">Min. 3!</span>` : ''}
+        preview.innerHTML = Object.entries(teams)
+          .filter(([_, g]) => g.players.length > 0 || g.coaches.length > 0)
+          .map(([teamName, g]) => {
+            const tooSmall = g.players.length > 0 && g.players.length < MIN_SPIELER_PRO_TEAM;
+            return `
+              <div class="${tooSmall ? 'bg-amber-950 border-amber-400' : 'bg-[#0D1B2A] border-[#009FE3]'} text-white p-3 rounded-2xl border space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-[#D4E600]">${teamName} (${g.players.length})</span>
+                  ${tooSmall ? `<span class="text-[9px] font-extrabold bg-amber-400 text-[#0D1B2A] px-1.5 py-0.5 rounded">Min. 3!</span>` : ''}
+                </div>
+                ${g.coaches.length ? `<p class="text-[10px] font-extrabold text-sky-300">Trainer: ${g.coaches.map(escapeHtml).join(', ')}</p>` : ''}
+                <p class="text-[11px] text-slate-200">${g.players.length ? g.players.map(escapeHtml).join(', ') : 'Noch keine Kinder'}</p>
               </div>
-              <p class="text-[11px] text-slate-200 mt-1">${names.join(', ')}</p>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
       }
 
       const list = document.getElementById('kaderList');
@@ -3076,16 +3224,16 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <p class="text-sm font-extrabold text-[#0D1B2A]">${s.Name}</p>
+                <p class="text-sm font-extrabold text-[#0D1B2A]">${escapeHtml(s.Name)}</p>
                 ${isHeadTrainer ? getStandBadge(stand) : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
                 ${isHeadTrainer ? `<span class="text-[10px] text-slate-400 font-semibold">${trainCount}× Training</span>` : ''}
-                ${entry?.Kommentar ? `<span class="text-[10px] text-[#0284C7] font-semibold">• „${entry.Kommentar}“</span>` : ''}
+                ${entry?.Kommentar ? `<span class="text-[10px] text-[#0284C7] font-semibold">• „${escapeHtml(entry.Kommentar)}“</span>` : ''}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${team ? `<span class="text-[10px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-md">${team}</span>` : ''}
+              ${team ? `<span class="text-[10px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-md">${escapeHtml(team)}</span>` : ''}
               <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
                 status === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
                 status === 'Absage' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500'
@@ -3263,7 +3411,7 @@
     }
 
     // =========================================================================
-    // EXKLUSIVER ADMIN-MENÜPUNKT "SCOUTING" (NUR MAIK & MARKUS)
+    // SCOUTING
     // =========================================================================
     function toggleScoutingLegend() {
       const box = document.getElementById('scoutingLegendBox');
@@ -3336,12 +3484,12 @@
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-extrabold text-[#0D1B2A]">${sp.Name}</span>
+                    <span class="text-sm font-extrabold text-[#0D1B2A]">${escapeHtml(sp.Name)}</span>
                     ${gebLabel ? `<span class="text-[10px] font-semibold text-slate-400">(*${gebLabel})</span>` : ''}
                   </div>
                   <div class="flex items-center gap-1.5 mt-0.5">
                     <span class="text-[10px] font-extrabold text-[#0284C7]">Ø ${avg ? avg + ' / 3.0' : '–'} (${ratedCount}/16)</span>
-                    ${typ ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${typ}</span>` : ''}
+                    ${typ ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(typ)}</span>` : ''}
                   </div>
                 </div>
 
@@ -3413,7 +3561,7 @@
 
                 <div class="bg-white p-3 rounded-2xl border border-slate-200 space-y-1.5">
                   <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Interne Trainer-Notiz (nur Maik & Markus)</label>
-                  <textarea rows="2" onchange="saveScoutingNotiz('${sp.Spieler_ID}', this.value)" placeholder="Beobachtungen, Entwicklungsziele, Jahrgangshinweis..." class="w-full p-2 text-xs border border-slate-200 rounded-xl bg-slate-50">${sp.Scouting_Notiz || ''}</textarea>
+                  <textarea rows="2" onchange="saveScoutingNotiz('${sp.Spieler_ID}', this.value)" placeholder="Beobachtungen, Entwicklungsziele, Jahrgangshinweis..." class="w-full p-2 text-xs border border-slate-200 rounded-xl bg-slate-50">${escapeHtml(sp.Scouting_Notiz || '')}</textarea>
                 </div>
               </div>
             ` : ''}
@@ -3473,12 +3621,12 @@
         card.className = 'sg-card p-5 rounded-3xl space-y-2';
         card.innerHTML = `
           <div class="flex justify-between items-center">
-            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md bg-sky-100 text-[#0D1B2A]">${u.Kategorie}</span>
-            <span class="text-xs text-slate-400 font-semibold">${u.Dauer_Min} Min. • ${u.Spieleranzahl} Spieler</span>
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md bg-sky-100 text-[#0D1B2A]">${escapeHtml(u.Kategorie)}</span>
+            <span class="text-xs text-slate-400 font-semibold">${escapeHtml(u.Dauer_Min)} Min. • ${escapeHtml(u.Spieleranzahl)} Spieler</span>
           </div>
-          <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A]">${u.Titel}</h3>
-          <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${u.Beschreibung}</p>
-          <p class="text-[11px] font-bold text-[#009FE3] pt-1">Material: ${u.Material}</p>
+          <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A]">${escapeHtml(u.Titel)}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(u.Beschreibung)}</p>
+          <p class="text-[11px] font-bold text-[#009FE3] pt-1">Material: ${escapeHtml(u.Material)}</p>
         `;
         container.appendChild(card);
       });
@@ -3533,7 +3681,6 @@
         btn.classList.remove('bg-[#D4E600]', 'text-[#0D1B2A]');
       }
 
-      const topGrid = document.getElementById('topTileGrid');
       const bottomGrid = document.getElementById('bottomNavGrid');
       const tileKasse = document.getElementById('tile-kasse');
       const navKasse = document.getElementById('nav-kasse');
@@ -3561,6 +3708,8 @@
       document.getElementById('trainerNominierungTools').classList.toggle('hidden', !isTrainer);
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('addTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
+      const kaderAddTrainerBtn = document.getElementById('kaderAddTrainerBtn');
+      if (kaderAddTrainerBtn) kaderAddTrainerBtn.classList.toggle('hidden', !isHeadTrainer);
 
       const btnAddNewsTab = document.getElementById('btnAddNewsTab');
       const newsTrainerHint = document.getElementById('newsTrainerHint');
@@ -3765,36 +3914,34 @@
         if (cached) {
           appData = JSON.parse(cached);
           if (!Array.isArray(appData.news)) appData.news = [];
+          if (!Array.isArray(appData.trainer)) appData.trainer = [];
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
           ensureRequiredPlayersInApp();
+          applyPendingGearOverrides();
+          applyPendingFeedbackOverrides();
           enrichSpielerBirthdays();
           sortTermineChronologically();
         }
       } catch (e) {}
 
-      const savedTrainerPin = localStorage.getItem('sg_f2_trainer_pin');
-      if (savedTrainerPin) {
-        const localAuth = resolveTrainerIdentity(savedTrainerPin);
+      const savedPin = localStorage.getItem('sg_f2_trainer_pin');
+      if (savedPin) {
+        const localAuth = resolveTrainerIdentity(savedPin);
         const savedRole = localStorage.getItem('sg_f2_trainer_role') || (localAuth ? localAuth.role : 'coach');
+        currentTrainerPin = savedPin;
         isKassiererin = (savedRole === 'kasse');
         isTrainer = !isKassiererin;
         isHeadTrainer = (savedRole === 'head');
-        currentTrainerPin = savedTrainerPin;
-        currentTrainerId = localStorage.getItem('sg_f2_trainer_id') || (localAuth ? localAuth.id : `T_${savedTrainerPin}`);
+        currentTrainerId = localStorage.getItem('sg_f2_trainer_id') || (localAuth ? localAuth.id : `T_${savedPin}`);
         currentTrainerName = localStorage.getItem('sg_f2_trainer_name') || (localAuth ? localAuth.name : 'Trainer');
-        applyAdminUIState();
       }
 
-      renderTeamNews();
-
-      if (appData.termine && appData.termine.length) {
-        populateSelects();
-        checkSavedChildAuth();
-        renderAll();
-      }
-
+      applyAdminUIState();
+      populateSelects();
+      checkSavedChildAuth();
+      renderAll();
       syncFromServer();
     });
   </script>
