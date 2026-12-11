@@ -184,45 +184,24 @@
         </button>
       </div>
 
+      <!-- TEAM-NEWS MIT FOTO-UPLOAD FÜR TRAINER -->
       <div class="bg-[#0D1B2A] text-white p-4 rounded-3xl shadow-lg border border-[#009FE3]/40 space-y-2.5">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4E600] text-[#0D1B2A]">
             <span class="w-1.5 h-1.5 rounded-full bg-[#0D1B2A]"></span> Aktuelle Neuigkeiten
           </span>
-          <span class="text-[10px] text-sky-300 font-semibold">F2 Team-News</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnAddNews" onclick="openNewNewsModal()" class="hidden inline-flex items-center gap-1 text-[10px] font-extrabold bg-[#009FE3] hover:bg-sky-400 text-white px-2.5 py-1 rounded-full shadow-xs transition">
+              + News / Foto
+            </button>
+            <span class="text-[10px] text-sky-300 font-semibold">F2 Team-News</span>
+          </div>
         </div>
 
         <div id="birthdayNewsContainer" class="space-y-2"></div>
 
-        <div class="space-y-2">
-          <div class="bg-white/[0.07] p-3 rounded-2xl border border-white/10 flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center shrink-0 icon-badge">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2.5L6.5 10.5h3.2L5.5 16.5h13l-4.2-6h3.2L12 2.5z" fill="#0D1B2A"/>
-                <rect x="10.5" y="16.5" width="3" height="4" rx="1" fill="#0D1B2A"/>
-                <circle cx="12" cy="2.5" r="1.5" fill="#ffffff"/>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-white">Weihnachtsfeier am 11.12.</p>
-              <p class="text-[11px] text-slate-300 mt-0.5">Gemeinsamer Jahresabschluss in der <strong>Sporthalle An der Waidmühl</strong>.</p>
-            </div>
-          </div>
-
-          <div class="bg-white/[0.07] p-3 rounded-2xl border border-white/10 flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#38BDF8] to-[#0284C7] flex items-center justify-center shrink-0 icon-badge">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                <path d="M12 3L2 8l10 5 10-5-10-5z" fill="#ffffff"/>
-                <path d="M6 10.5v5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5" stroke="#D4E600" stroke-width="2" stroke-linecap="round"/>
-                <path d="M21 8.5v6" stroke="#D4E600" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-white">DFB-Basiscoach Ausbildung</p>
-              <p class="text-[11px] text-slate-300 mt-0.5">3 unserer Trainer schließen aktuell ihre <strong>DFB-Ausbildung zum Basiscoach</strong> ab.</p>
-            </div>
-          </div>
-        </div>
+        <!-- DYNAMISCHE NEWS-LISTE (INCL. FOTOS AUS GOOGLE DRIVE) -->
+        <div id="teamNewsList" class="space-y-2.5"></div>
       </div>
 
       <div class="sg-card p-4 rounded-3xl space-y-3">
@@ -527,7 +506,7 @@
           </div>
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">3. Vertrauen & Respekt</p>
-            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
+            <p class="text-slate-600 leading-relaxed">Wir bitten euch Eltern um Vertrauen bei Gruppeneinteilungen – wir fördern jedes Kind nach seinen individuellen Fähigkeiten. Pünktlichkeit, Begrüßung und Verabschiedung sind Pflicht. Bei Regelverstößen nutzen wir eine 5-minütige Auszeit; grobes Fehlverhalten (Schlagen/Beschimpfen) führt zum Trainingsabbruch.</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-[#009FE3]/25 space-y-1">
             <p class="font-extrabold text-[#0D1B2A]">4. Wo ihr Eltern uns unterstützen könnt</p>
@@ -799,6 +778,69 @@
     </div>
   </nav>
 
+  <!-- MODAL: NEUE TEAM-NEWS MIT FOTO-UPLOAD & BILDVORSCHAU -->
+  <div id="newNewsModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40 overflow-y-auto">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#D4E600] my-6">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-lg text-[#0D1B2A]">Neue Team-News erstellen</h3>
+        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-[#0284C7]">Startseite</span>
+      </div>
+
+      <input type="text" id="nTitel" placeholder="Überschrift (z.B. Toller Turniersieg in Herzogenrath!)" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs font-bold text-[#0D1B2A]">
+
+      <textarea id="nText" rows="3" placeholder="Kurzer Text für Eltern & Mannschaft..." class="w-full p-2.5 border border-slate-300 rounded-xl text-xs leading-relaxed"></textarea>
+
+      <!-- FOTO-UPLOAD FELD MIT AUTOMATISCHER KOMPRIMIERUNG -->
+      <div class="bg-slate-50 p-3 rounded-2xl border border-dashed border-[#009FE3]/60 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-[#0D1B2A]">Foto anhängen (optional)</span>
+          <span id="nPhotoInfo" class="text-[10px] font-semibold text-slate-400">Automatisch komprimiert</span>
+        </div>
+
+        <input type="file" id="nPhotoInput" accept="image/*" class="hidden" onchange="handleNewsPhotoSelected(event)">
+
+        <div id="nPhotoPreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+          <img id="nPhotoPreviewImg" src="" alt="Vorschau" class="w-full max-h-48 object-cover">
+          <button type="button" onclick="clearNewsPhoto()" class="absolute top-2 right-2 bg-[#0D1B2A]/85 hover:bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow">
+            ✕ Foto entfernen
+          </button>
+        </div>
+
+        <button type="button" id="nPhotoSelectBtn" onclick="document.getElementById('nPhotoInput').click()" class="w-full py-2.5 px-3 bg-white hover:bg-sky-50 border border-slate-300 rounded-xl text-xs font-extrabold text-[#0D1B2A] flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 text-[#009FE3]" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2"/>
+            <circle cx="8.5" cy="10" r="1.5" fill="currentColor"/>
+            <path d="M4 17l5-4.5 3.5 3 3-2.5L20 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Foto aus Galerie / Kamera wählen</span>
+        </button>
+      </div>
+
+      <label class="flex items-center gap-2 text-[11px] text-[#0D1B2A] font-bold cursor-pointer bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+        <input type="checkbox" id="nSendPushCheck" class="rounded accent-[#009FE3]">
+        <span>Push-Benachrichtigung an alle Eltern senden</span>
+      </label>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeNewNewsModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
+        <button type="button" id="btnSubmitNews" onclick="submitNewNews()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Veröffentlichen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VOLLBILD-FOTOANSICHT FÜR NEWS -->
+  <div id="newsLightboxModal" onclick="closeNewsLightbox()" class="hidden fixed inset-0 bg-[#0D1B2A]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 z-50">
+    <div class="max-w-lg w-full space-y-2.5" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between text-white">
+        <p id="lightboxTitle" class="text-xs font-extrabold truncate pr-3"></p>
+        <button type="button" onclick="closeNewsLightbox()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-extrabold shrink-0">✕ Schließen</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden border border-white/15 bg-black flex items-center justify-center">
+        <img id="lightboxImg" src="" alt="Team-News Foto" class="max-h-[75vh] w-auto object-contain">
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: TRAINER / KASSIERERIN PIN -->
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
@@ -953,8 +995,29 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v24';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v25';
     const MIN_SPIELER_PRO_TEAM = 3;
+
+    const DEFAULT_NEWS = [
+      {
+        News_ID: 'NEWS_DEF_1',
+        Datum: '2026-12-11',
+        Titel: 'Weihnachtsfeier am 11.12.',
+        Text: 'Gemeinsamer Jahresabschluss in der Sporthalle An der Waidmühl.',
+        Foto_URL: '',
+        Icon: 'tree',
+        IsDefault: true
+      },
+      {
+        News_ID: 'NEWS_DEF_2',
+        Datum: '2026-11-15',
+        Titel: 'DFB-Basiscoach Ausbildung',
+        Text: '3 unserer Trainer schließen aktuell ihre DFB-Ausbildung zum Basiscoach ab.',
+        Foto_URL: '',
+        Icon: 'coach',
+        IsDefault: true
+      }
+    ];
 
     const DEFAULT_TEAM_AUSRUESTUNG = [
       { Item_ID: 'TA_1', Bezeichnung: 'Trinkflaschen', Menge: 12, Details: 'Mannschaftssatz' },
@@ -1111,7 +1174,7 @@
     let appData = {
       spieler: [], trainer: [], termine: [], vereine: [],
       rueckmeldungen: [], trainerRueckmeldungen: [],
-      uebungen: [], sponsoren: [], kasse: [],
+      uebungen: [], sponsoren: [], kasse: [], news: [],
       teamAusruestung: [...DEFAULT_TEAM_AUSRUESTUNG],
       maxKinderProTrainer: 7
     };
@@ -1122,12 +1185,268 @@
     let currentTrainerId = '';
     let currentTrainerName = '';
     let uploadingTrainerId = '';
+    let pendingNewsPhotoDataUrl = '';
     let calViewDate = new Date();
     let oneSignalReady = false;
     let expandedScoutIds = new Set();
     let scoutingStandFilter = 'ALL';
     let pendingGearOverrides = {};
     let pendingFeedbackOverrides = {};
+
+    // =========================================================================
+    // TEAM-NEWS & FOTO-UPLOAD (INCL. KOMPRIMIERUNG & DRIVE-URL-AUFBEREITUNG)
+    // =========================================================================
+    function normalizeDriveImageUrl(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!url) return '';
+      if (url.startsWith('data:image/')) return url;
+
+      // Falls Google Drive einen Link wie /file/d/<ID>/view oder ?id=<ID> liefert,
+      // wandeln wir ihn direkt in eine einbettbare Bild-URL um:
+      const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (fileMatch && fileMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${fileMatch[1]}=w1200`;
+      }
+      const idMatch = url.match(/[?&]id=([^&]+)/);
+      if (url.includes('drive.google.com') && idMatch && idMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${idMatch[1]}=w1200`;
+      }
+      return url;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderTeamNews() {
+      const container = document.getElementById('teamNewsList');
+      if (!container) return;
+
+      const serverNews = Array.isArray(appData.news) ? appData.news : [];
+      const combined = [...serverNews, ...DEFAULT_NEWS];
+
+      container.innerHTML = combined.map(item => {
+        const imgUrl = normalizeDriveImageUrl(item.Foto_URL || item.Bild_URL || '');
+        const titleSafe = escapeHtml(item.Titel || 'Team-Info');
+        const textSafe = escapeHtml(item.Text || item.Beschreibung || '');
+        const dateLabel = item.Datum ? formatDateDE(item.Datum) : '';
+        const authorLabel = item.Erstellt_Von ? ` • ${escapeHtml(item.Erstellt_Von)}` : '';
+        const canDelete = isTrainer && !item.IsDefault && item.News_ID;
+
+        let badgeSvg = `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6-4.3-4.2 6-.9L12 2.5z" fill="#0D1B2A"/>
+          </svg>
+        `;
+        let badgeGrad = 'from-[#D4E600] to-lime-400';
+
+        if (item.Icon === 'tree') {
+          badgeGrad = 'from-amber-300 to-amber-500';
+          badgeSvg = `
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.5L6.5 10.5h3.2L5.5 16.5h13l-4.2-6h3.2L12 2.5z" fill="#0D1B2A"/>
+              <rect x="10.5" y="16.5" width="3" height="4" rx="1" fill="#0D1B2A"/>
+              <circle cx="12" cy="2.5" r="1.5" fill="#ffffff"/>
+            </svg>
+          `;
+        } else if (item.Icon === 'coach') {
+          badgeGrad = 'from-[#38BDF8] to-[#0284C7]';
+          badgeSvg = `
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L2 8l10 5 10-5-10-5z" fill="#ffffff"/>
+              <path d="M6 10.5v5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5" stroke="#D4E600" stroke-width="2" stroke-linecap="round"/>
+              <path d="M21 8.5v6" stroke="#D4E600" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          `;
+        }
+
+        return `
+          <div class="bg-white/[0.07] p-3 rounded-2xl border border-white/10 space-y-2.5">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${badgeGrad} flex items-center justify-center shrink-0 icon-badge mt-0.5">
+                ${badgeSvg}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-xs font-extrabold text-white leading-snug">${titleSafe}</p>
+                  ${canDelete ? `
+                    <button type="button" onclick="deleteNewsItem('${item.News_ID}')" class="text-[10px] font-extrabold text-rose-300 hover:text-rose-200 bg-rose-500/20 px-2 py-0.5 rounded-lg shrink-0" title="News löschen">
+                      ✕
+                    </button>
+                  ` : ''}
+                </div>
+                <p class="text-[11px] text-slate-300 mt-0.5 whitespace-pre-line leading-relaxed">${textSafe}</p>
+                ${(dateLabel || authorLabel) && !item.IsDefault ? `
+                  <p class="text-[10px] text-sky-300/85 font-semibold mt-1">${dateLabel}${authorLabel}</p>
+                ` : ''}
+              </div>
+            </div>
+
+            ${imgUrl ? `
+              <div onclick="openNewsLightbox('${imgUrl.replace(/'/g, "\\'")}', '${titleSafe.replace(/'/g, "\\'")}')" class="relative rounded-xl overflow-hidden border border-white/15 bg-slate-900 cursor-pointer group">
+                <img src="${imgUrl}" alt="${titleSafe}" loading="lazy" class="w-full max-h-56 object-cover group-hover:scale-[1.01] transition-transform" onerror="this.parentElement.style.display='none'">
+                <span class="absolute bottom-2 right-2 bg-[#0D1B2A]/80 text-[#D4E600] text-[10px] font-extrabold px-2 py-0.5 rounded-md backdrop-blur-xs">
+                  Vergrößern ↗
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNewNewsModal() {
+      if (!isTrainer) return;
+      document.getElementById('nTitel').value = '';
+      document.getElementById('nText').value = '';
+      document.getElementById('nSendPushCheck').checked = false;
+      clearNewsPhoto();
+      document.getElementById('newNewsModal').classList.remove('hidden');
+    }
+
+    function closeNewNewsModal() {
+      document.getElementById('newNewsModal').classList.add('hidden');
+    }
+
+    function clearNewsPhoto() {
+      pendingNewsPhotoDataUrl = '';
+      const inp = document.getElementById('nPhotoInput');
+      const wrap = document.getElementById('nPhotoPreviewWrap');
+      const img = document.getElementById('nPhotoPreviewImg');
+      const info = document.getElementById('nPhotoInfo');
+      const btn = document.getElementById('nPhotoSelectBtn');
+      if (inp) inp.value = '';
+      if (img) img.src = '';
+      if (wrap) wrap.classList.add('hidden');
+      if (info) info.textContent = 'Automatisch komprimiert';
+      if (btn) btn.querySelector('span').textContent = 'Foto aus Galerie / Kamera wählen';
+    }
+
+    function handleNewsPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const info = document.getElementById('nPhotoInfo');
+      if (info) info.textContent = 'Wird verkleinert...';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 1200;
+          let targetW = img.width;
+          let targetH = img.height;
+
+          if (targetW > maxDim || targetH > maxDim) {
+            if (targetW >= targetH) {
+              targetH = Math.round((targetH * maxDim) / targetW);
+              targetW = maxDim;
+            } else {
+              targetW = Math.round((targetW * maxDim) / targetH);
+              targetH = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          pendingNewsPhotoDataUrl = compressedDataUrl;
+
+          const approxKB = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
+          if (info) info.textContent = `Bereit (${targetW}×${targetH}px • ~${approxKB} KB)`;
+
+          const previewImg = document.getElementById('nPhotoPreviewImg');
+          const previewWrap = document.getElementById('nPhotoPreviewWrap');
+          const selectBtn = document.getElementById('nPhotoSelectBtn');
+          if (previewImg) previewImg.src = compressedDataUrl;
+          if (previewWrap) previewWrap.classList.remove('hidden');
+          if (selectBtn) selectBtn.querySelector('span').textContent = 'Anderes Foto wählen';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitNewNews() {
+      if (!isTrainer) return;
+      const titel = document.getElementById('nTitel').value.trim();
+      const text = document.getElementById('nText').value.trim();
+      const sendPush = document.getElementById('nSendPushCheck').checked;
+
+      if (!titel || !text) {
+        alert('Bitte Überschrift und Text eingeben.');
+        return;
+      }
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const photoData = pendingNewsPhotoDataUrl || '';
+
+      closeNewNewsModal();
+
+      if (!Array.isArray(appData.news)) appData.news = [];
+      appData.news.unshift({
+        News_ID: 'TMP_NEWS_' + Date.now(),
+        Datum: todayIso,
+        Titel: titel,
+        Text: text,
+        Foto_URL: photoData,
+        Erstellt_Von: currentTrainerName || 'Trainer'
+      });
+      renderTeamNews();
+
+      apiPost('addNews', {
+        trainerPin: currentTrainerPin,
+        datum: todayIso,
+        titel: titel,
+        text: text,
+        photoDataUrl: photoData,
+        erstelltVon: currentTrainerName || 'Trainer',
+        sendPush: sendPush
+      }).then(res => {
+        if (sendPush && res && res.pushStatus && !res.pushStatus.sent) {
+          alert('News wurde gespeichert, aber Push konnte nicht zugestellt werden:\n' + (res.pushStatus.raw || res.pushStatus.info || 'Unbekannter Fehler'));
+        }
+      });
+    }
+
+    function deleteNewsItem(newsId) {
+      if (!isTrainer || !newsId) return;
+      if (!confirm('Diese Neuigkeit wirklich löschen?')) return;
+
+      appData.news = (appData.news || []).filter(n => String(n.News_ID) !== String(newsId));
+      renderTeamNews();
+
+      apiPost('deleteNews', {
+        trainerPin: currentTrainerPin,
+        newsId: newsId
+      });
+    }
+
+    function openNewsLightbox(imgUrl, title) {
+      const modal = document.getElementById('newsLightboxModal');
+      const img = document.getElementById('lightboxImg');
+      const titleEl = document.getElementById('lightboxTitle');
+      if (!modal || !img) return;
+      img.src = imgUrl;
+      if (titleEl) titleEl.textContent = title || 'Team-News';
+      modal.classList.remove('hidden');
+    }
+
+    function closeNewsLightbox() {
+      const modal = document.getElementById('newsLightboxModal');
+      const img = document.getElementById('lightboxImg');
+      if (modal) modal.classList.add('hidden');
+      if (img) img.src = '';
+    }
 
     function ensureRequiredPlayersInApp() {
       if (!Array.isArray(appData.spieler)) appData.spieler = [];
@@ -1453,6 +1772,7 @@
         const data = await res.json();
         if (data && data.termine) {
           appData = data;
+          if (!Array.isArray(appData.news)) appData.news = [];
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
@@ -1490,6 +1810,7 @@
         if (onComplete) onComplete(json);
         if (json.data) {
           appData = json.data;
+          if (!Array.isArray(appData.news)) appData.news = [];
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
@@ -1695,6 +2016,7 @@
       enrichSpielerBirthdays();
       sortTermineChronologically();
       renderBirthdayNews();
+      renderTeamNews();
       renderCalendar();
       renderTermine();
       renderKader();
@@ -3163,6 +3485,9 @@
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('addTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
 
+      const btnAddNews = document.getElementById('btnAddNews');
+      if (btnAddNews) btnAddNews.classList.toggle('hidden', !isTrainer);
+
       const equipSec = document.getElementById('trainerEquipmentSection');
       const kasseBadge = document.getElementById('kasseRoleBadge');
       const btnAddTeamGear = document.getElementById('btnAddTeamGear');
@@ -3360,6 +3685,7 @@
         const cached = localStorage.getItem(CACHE_STORAGE_KEY);
         if (cached) {
           appData = JSON.parse(cached);
+          if (!Array.isArray(appData.news)) appData.news = [];
           if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
             appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
           }
@@ -3381,6 +3707,8 @@
         currentTrainerName = localStorage.getItem('sg_f2_trainer_name') || (localAuth ? localAuth.name : 'Trainer');
         applyAdminUIState();
       }
+
+      renderTeamNews();
 
       if (appData.termine && appData.termine.length) {
         populateSelects();
