@@ -953,7 +953,7 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v23';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v24';
     const MIN_SPIELER_PRO_TEAM = 3;
 
     const DEFAULT_TEAM_AUSRUESTUNG = [
@@ -1127,6 +1127,7 @@
     let expandedScoutIds = new Set();
     let scoutingStandFilter = 'ALL';
     let pendingGearOverrides = {};
+    let pendingFeedbackOverrides = {};
 
     function ensureRequiredPlayersInApp() {
       if (!Array.isArray(appData.spieler)) appData.spieler = [];
@@ -1158,6 +1159,20 @@
         if (fields.winterjacke !== undefined) sp.Winterjacke = fields.winterjacke;
         if (fields.handschuhe !== undefined) sp.Handschuhe = fields.handschuhe;
         if (fields.trainingsanzug !== undefined) sp.Trainingsanzug = fields.trainingsanzug;
+      });
+    }
+
+    function applyPendingFeedbackOverrides() {
+      if (!Array.isArray(appData.rueckmeldungen)) appData.rueckmeldungen = [];
+      Object.entries(pendingFeedbackOverrides).forEach(([key, ov]) => {
+        const idx = appData.rueckmeldungen.findIndex(
+          r => String(r.Termin_ID) === String(ov.Termin_ID) && String(r.Spieler_ID) === String(ov.Spieler_ID)
+        );
+        if (idx >= 0) {
+          appData.rueckmeldungen[idx] = { ...appData.rueckmeldungen[idx], ...ov };
+        } else {
+          appData.rueckmeldungen.push({ ...ov });
+        }
       });
     }
 
@@ -1443,6 +1458,7 @@
           }
           ensureRequiredPlayersInApp();
           applyPendingGearOverrides();
+          applyPendingFeedbackOverrides();
           enrichSpielerBirthdays();
           sortTermineChronologically();
           try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
@@ -1479,6 +1495,7 @@
           }
           ensureRequiredPlayersInApp();
           applyPendingGearOverrides();
+          applyPendingFeedbackOverrides();
           enrichSpielerBirthdays();
           sortTermineChronologically();
           try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
@@ -2380,28 +2397,32 @@
       });
     }
 
-    function applyOptimisticFeedback(terminId, spielerId, spielerName, status, kommentar) {
-      const idx = appData.rueckmeldungen.findIndex(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
+    function applyOptimisticFeedback(terminId, spielerId, spielerName, status, kommentar, explicitKaderStatus) {
+      const nextKader = explicitKaderStatus || (status === 'Zusage' ? (isTrainer ? 'Bestätigt' : 'Wartet auf Bestätigung') : 'Nicht dabei');
+      const idx = appData.rueckmeldungen.findIndex(r => String(r.Termin_ID) === String(terminId) && String(r.Spieler_ID) === String(spielerId));
+      let updatedObj;
       if (idx >= 0) {
         appData.rueckmeldungen[idx].Status = status;
         if (kommentar !== undefined) appData.rueckmeldungen[idx].Kommentar = kommentar;
+        appData.rueckmeldungen[idx].Kader_Status = nextKader;
         if (status === 'Absage') {
-          appData.rueckmeldungen[idx].Kader_Status = 'Nicht dabei';
           appData.rueckmeldungen[idx].Spieltag_Team = '';
-        } else if (!appData.rueckmeldungen[idx].Kader_Status || appData.rueckmeldungen[idx].Kader_Status === 'Nicht dabei') {
-          appData.rueckmeldungen[idx].Kader_Status = isTrainer ? 'Bestätigt' : 'Wartet auf Bestätigung';
         }
+        updatedObj = { ...appData.rueckmeldungen[idx] };
       } else {
-        appData.rueckmeldungen.push({
+        updatedObj = {
           Termin_ID: terminId,
           Spieler_ID: spielerId,
           Spieler_Name: spielerName,
           Status: status,
           Kommentar: kommentar || '',
-          Kader_Status: status === 'Zusage' ? (isTrainer ? 'Bestätigt' : 'Wartet auf Bestätigung') : 'Nicht dabei',
+          Kader_Status: nextKader,
           Spieltag_Team: ''
-        });
+        };
+        appData.rueckmeldungen.push(updatedObj);
       }
+      pendingFeedbackOverrides[`${terminId}_${spielerId}`] = updatedObj;
+      try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
       renderAll();
     }
 
@@ -2419,6 +2440,8 @@
         gemeldetVon: isTrainer ? currentTrainerName : 'Eltern',
         isTrainer: isTrainer,
         authPin: isTrainer ? currentTrainerPin : pins[spielerId]
+      }, () => {
+        delete pendingFeedbackOverrides[`${terminId}_${spielerId}`];
       });
     }
 
@@ -2428,28 +2451,32 @@
       const spielerObj = (appData.spieler || []).find(s => String(s.Spieler_ID) === String(spielerId));
       if (!spielerObj) return;
 
-      const existing = (appData.rueckmeldungen || []).find(r => r.Termin_ID === terminId && String(r.Spieler_ID) === String(spielerId));
+      const existing = (appData.rueckmeldungen || []).find(r => String(r.Termin_ID) === String(terminId) && String(r.Spieler_ID) === String(spielerId));
       const keepKommentar = existing ? (existing.Kommentar || '') : '';
+      const nextKaderStatus = newStatus === 'Zusage' ? 'Bestätigt' : 'Nicht dabei';
 
-      applyOptimisticFeedback(terminId, spielerId, spielerObj.Name, newStatus, keepKommentar);
+      applyOptimisticFeedback(terminId, spielerId, spielerObj.Name, newStatus, keepKommentar, nextKaderStatus);
 
       apiPost('saveRueckmeldung', {
         terminId: terminId,
         spielerId: spielerId,
         spielerName: spielerObj.Name,
         status: newStatus,
+        kaderStatus: nextKaderStatus,
         kommentar: keepKommentar,
         gemeldetVon: currentTrainerName || 'Admin',
         isTrainer: true,
         authPin: currentTrainerPin
-      }).then(() => {
-        if (newStatus === 'Zusage') {
-          apiPost('updateKaderAndTeam', {
-            trainerPin: currentTrainerPin,
-            terminId: terminId,
-            spielerId: spielerId,
-            kaderStatus: 'Bestätigt'
-          });
+      }, (res) => {
+        if (res && res.data && Array.isArray(res.data.rueckmeldungen)) {
+          const srvIdx = res.data.rueckmeldungen.findIndex(
+            r => String(r.Termin_ID) === String(terminId) && String(r.Spieler_ID) === String(spielerId)
+          );
+          if (srvIdx >= 0 && res.data.rueckmeldungen[srvIdx].Status === newStatus) {
+            res.data.rueckmeldungen[srvIdx].Kader_Status = nextKaderStatus;
+            if (newStatus === 'Absage') res.data.rueckmeldungen[srvIdx].Spieltag_Team = '';
+            delete pendingFeedbackOverrides[`${terminId}_${spielerId}`];
+          }
         }
       });
     }
@@ -2694,9 +2721,14 @@
 
     function setPlayerKader(terminId, spielerId, kaderStatus) {
       const entry = appData.rueckmeldungen.find(r => r.Termin_ID === terminId && r.Spieler_ID === spielerId);
-      if (entry) entry.Kader_Status = kaderStatus;
+      if (entry) {
+        entry.Kader_Status = kaderStatus;
+        pendingFeedbackOverrides[`${terminId}_${spielerId}`] = { ...entry };
+      }
       renderAll();
-      apiPost('updateKaderAndTeam', { trainerPin: currentTrainerPin, terminId: terminId, spielerId: spielerId, kaderStatus: kaderStatus });
+      apiPost('updateKaderAndTeam', { trainerPin: currentTrainerPin, terminId: terminId, spielerId: spielerId, kaderStatus: kaderStatus }, () => {
+        delete pendingFeedbackOverrides[`${terminId}_${spielerId}`];
+      });
     }
 
     function setPlayerTeam(terminId, spielerId, spieltagTeam) {
@@ -2704,6 +2736,7 @@
       if (entry) {
         entry.Spieltag_Team = spieltagTeam;
         if (spieltagTeam) entry.Kader_Status = 'Bestätigt';
+        pendingFeedbackOverrides[`${terminId}_${spielerId}`] = { ...entry };
       }
       renderAll();
       apiPost('updateKaderAndTeam', {
@@ -2712,6 +2745,8 @@
         spielerId: spielerId,
         kaderStatus: spieltagTeam ? 'Bestätigt' : undefined,
         spieltagTeam: spieltagTeam
+      }, () => {
+        delete pendingFeedbackOverrides[`${terminId}_${spielerId}`];
       });
     }
 
