@@ -15,7 +15,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- OneSignal Web Push SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -45,7 +44,6 @@
 </head>
 <body class="pb-28">
 
-  <!-- GLOBALE SVG-VERLÄUFE -->
   <svg width="0" height="0" class="hidden" aria-hidden="true">
     <defs>
       <linearGradient id="gradCyan" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -71,7 +69,6 @@
     </defs>
   </svg>
 
-  <!-- VEREINS-HEADER -->
   <header class="sg-hero text-white pt-4 pb-6 px-4 shadow-xl border-b-2 border-[#D4E600]">
     <div class="max-w-lg mx-auto space-y-4">
       <div class="flex items-center justify-between">
@@ -84,7 +81,7 @@
             <rect x="4" y="10" width="16" height="11" rx="3" fill="url(#gradLime)"/>
             <path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
           </svg>
-          <span>Trainer</span>
+          <span>Team / Kasse</span>
         </button>
       </div>
 
@@ -103,7 +100,6 @@
   </header>
 
   <main class="max-w-lg mx-auto px-4 -mt-3 space-y-4">
-    <!-- 5 NAVIGATION-KACHELN -->
     <div class="grid grid-cols-5 gap-1.5">
       <button type="button" onclick="switchTab('start')" id="tile-start" class="tile-btn bg-[#009FE3] text-white py-2.5 px-1 rounded-2xl shadow-md flex flex-col items-center justify-center gap-1 ring-2 ring-[#D4E600] transition-all">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
@@ -235,7 +231,6 @@
         </button>
       </div>
 
-      <!-- KALENDER -->
       <div class="sg-card p-4 rounded-3xl space-y-2.5">
         <div class="flex items-center justify-between">
           <button type="button" onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#0D1B2A] font-extrabold">‹</button>
@@ -254,7 +249,6 @@
         <div id="calDaysGrid" class="grid grid-cols-7 gap-1 text-center"></div>
       </div>
 
-      <!-- SPONSOREN -->
       <div class="sg-card p-4 rounded-3xl space-y-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] flex items-center justify-center shrink-0 icon-badge">
@@ -517,19 +511,18 @@
         <input type="file" id="trainerPhotoInput" accept="image/*" class="hidden" onchange="handleTrainerPhotoSelected(event)">
       </div>
 
-      <!-- NUR FÜR TRAINER: GRÖSSEN, AUSRÜSTUNG & MANNSCHAFTSKASSE -->
+      <!-- NUR FÜR TRAINER & KASSIERERIN: GRÖSSEN, AUSRÜSTUNG & MANNSCHAFTSKASSE -->
       <div id="trainerEquipmentKasseSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#009FE3] space-y-4">
         <div class="flex items-center justify-between">
           <div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-sm font-extrabold text-[#0D1B2A]">Ausrüstung & Mannschaftskasse</h2>
-              <span class="text-[9px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-full">Trainer-Bereich</span>
+              <span id="gearKasseRoleBadge" class="text-[9px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-full">Team-Bereich</span>
             </div>
             <p class="text-[11px] text-slate-500">Kleidergrößen, Jacken-Ausgabe & Kassenbuch</p>
           </div>
         </div>
 
-        <!-- Sub-Reiter -->
         <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
           <button type="button" id="subtab-gear" onclick="switchGearKasseTab('gear')" class="py-2 rounded-xl text-xs font-extrabold bg-[#0D1B2A] text-[#D4E600] shadow-xs transition">
             Größen & Ausrüstung
@@ -539,7 +532,6 @@
           </button>
         </div>
 
-        <!-- REITER 1: GRÖSSEN & AUSRÜSTUNG TABELLE -->
         <div id="panel-gear" class="space-y-3">
           <div id="gearSizeSummary" class="flex flex-wrap gap-1.5 text-[10px]"></div>
 
@@ -561,7 +553,6 @@
           <p class="text-[10px] text-slate-400">Tipp: Größe/Nummer direkt ändern oder auf die Häkchen tippen – speichert sofort ins Google Sheet.</p>
         </div>
 
-        <!-- REITER 2: MANNSCHAFTSKASSE -->
         <div id="panel-kasse" class="hidden space-y-3">
           <div class="bg-gradient-to-r from-[#0D1B2A] to-[#1E3A5F] text-white p-4 rounded-2xl flex items-center justify-between">
             <div>
@@ -607,7 +598,6 @@
     +
   </button>
 
-  <!-- BOTTOM-NAVIGATION -->
   <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
     <div class="max-w-lg mx-auto grid grid-cols-5 py-2">
       <button type="button" onclick="switchTab('start')" id="nav-start" class="nav-btn flex flex-col items-center gap-1 text-[#009FE3] font-extrabold">
@@ -647,11 +637,11 @@
     </div>
   </nav>
 
-  <!-- MODAL: TRAINER PIN -->
+  <!-- MODAL: TRAINER / KASSIERERIN PIN -->
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
-      <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer-Bereich entsperren</h3>
-      <p class="text-xs text-slate-500">Persönliche Trainer-PIN eingeben. Nach dem Login kannst du dich ausschließlich selbst als Trainer eintragen.</p>
+      <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer- / Kassen-Bereich</h3>
+      <p class="text-xs text-slate-500">Persönliche 4-stellige PIN eingeben (Trainer oder Kassiererin).</p>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" class="w-full p-3 border border-slate-300 rounded-xl text-center text-lg font-extrabold tracking-[0.35em]">
       <div class="flex gap-2">
         <button type="button" onclick="toggleTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
@@ -767,17 +757,18 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v14';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v17';
     const MIN_SPIELER_PRO_TEAM = 3;
 
     const TRAINER_PIN_CONFIG = {
-      '2026': { name: 'Maik', role: 'head', matchNames: ['maik'] },
-      '1911': { name: 'Markus', role: 'head', matchNames: ['markus'] },
-      '1001': { name: 'Ali', role: 'coach', matchNames: ['ali'] },
-      '1002': { name: 'Carsten', role: 'coach', matchNames: ['carsten'] },
-      '1003': { name: 'Christoph', role: 'coach', matchNames: ['christoph'] },
-      '1004': { name: 'Andy', role: 'coach', matchNames: ['andy'] },
-      '1005': { name: 'Christin', role: 'coach', matchNames: ['christin'] }
+      '2026': { name: 'Maik', role: 'head' },
+      '1911': { name: 'Markus', role: 'head' },
+      '1001': { name: 'Ali', role: 'coach' },
+      '1002': { name: 'Carsten', role: 'coach' },
+      '1003': { name: 'Christoph', role: 'coach' },
+      '1004': { name: 'Andy', role: 'coach' },
+      '1005': { name: 'Christin', role: 'coach' },
+      '1006': { name: 'Christine', role: 'kasse' }
     };
 
     const DEFAULT_VEREINE = [
@@ -814,6 +805,7 @@
     };
     let isTrainer = false;
     let isHeadTrainer = false;
+    let isKassiererin = false;
     let currentTrainerPin = '';
     let currentTrainerId = '';
     let currentTrainerName = '';
@@ -822,14 +814,22 @@
     let oneSignalReady = false;
     let oneSignalErrorMsg = "";
 
+    function getBaseScopePath() {
+      const path = window.location.pathname || '/';
+      if (path.endsWith('/')) return path;
+      const idx = path.lastIndexOf('/');
+      return idx >= 0 ? path.slice(0, idx + 1) : '/';
+    }
+
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     if (ONESIGNAL_APP_ID) {
       OneSignalDeferred.push(async function(OneSignal) {
         try {
+          const baseScope = getBaseScopePath();
           await OneSignal.init({
             appId: ONESIGNAL_APP_ID,
-            serviceWorkerPath: "/sg-ritzerfeld-f2/OneSignalSDKWorker.js",
-            serviceWorkerParam: { scope: "/sg-ritzerfeld-f2/" },
+            serviceWorkerPath: baseScope + "OneSignalSDKWorker.js",
+            serviceWorkerParam: { scope: baseScope },
             allowLocalhostAsSecureOrigin: true
           });
           oneSignalReady = true;
@@ -880,12 +880,12 @@
       }
 
       if (oneSignalErrorMsg) {
-        alert("OneSignal-Konfigurationsfehler:\n" + oneSignalErrorMsg);
+        alert("OneSignal-Fehler:\n" + oneSignalErrorMsg + "\n\nHinweis: Prüfe, ob die Datei OneSignalSDKWorker.js auf GitHub hochgeladen ist.");
         return;
       }
 
       if (!window.OneSignal || !oneSignalReady) {
-        alert("OneSignal SDK Status:\n• Script geladen: " + Boolean(window.OneSignal) + "\n• Bereit: " + oneSignalReady);
+        alert("OneSignal lädt noch oder wurde durch einen Werbeblocker blockiert.\n• Script geladen: " + Boolean(window.OneSignal) + "\n• Bereit: " + oneSignalReady);
         return;
       }
 
@@ -1022,33 +1022,33 @@
       return Boolean(getSavedPins()[spielerId]);
     }
 
-    function resolveTrainerIdentity(pin, serverRes) {
+    function resolveTrainerIdentity(pin) {
       const cleanPin = String(pin || '').trim();
       const cfg = TRAINER_PIN_CONFIG[cleanPin] || null;
       const list = appData.trainer || [];
 
-      let matched = null;
-      if (serverRes && serverRes.trainerId) {
-        matched = list.find(t => String(t.Trainer_ID) === String(serverRes.trainerId));
-      }
-      if (!matched && serverRes && serverRes.trainerName) {
-        const target = String(serverRes.trainerName).toLowerCase();
-        matched = list.find(t => (t.Name || '').toLowerCase().includes(target));
-      }
-      if (!matched && cfg) {
-        matched = list.find(t => {
-          const n = (t.Name || '').toLowerCase();
-          return cfg.matchNames.some(k => n.includes(k));
-        });
+      if (cfg) {
+        const matched = list.find(t =>
+          String(t.Name || '').trim().toLowerCase().includes(cfg.name.toLowerCase())
+        );
+        return {
+          id: matched && matched.Trainer_ID ? matched.Trainer_ID : `T_${cleanPin}`,
+          name: cfg.name,
+          role: cfg.role
+        };
       }
 
-      const id = matched ? matched.Trainer_ID : (serverRes?.trainerId || `TRAINER_${cleanPin}`);
-      const name = matched ? matched.Name : (serverRes?.trainerName || cfg?.name || `Trainer (${cleanPin})`);
-      const role = (serverRes?.role === 'head' || cfg?.role === 'head' || cleanPin === '2026' || cleanPin === '1911')
-        ? 'head'
-        : 'coach';
+      const sheetMatch = list.find(t => String(t.PIN || t.Pin || '').trim() === cleanPin);
+      if (sheetMatch) {
+        const isKasse = String(sheetMatch.Rolle || '').toLowerCase().includes('kasse');
+        return {
+          id: sheetMatch.Trainer_ID || `T_${cleanPin}`,
+          name: String(sheetMatch.Name || 'Trainer').trim(),
+          role: isKasse ? 'kasse' : 'coach'
+        };
+      }
 
-      return { id, name, role };
+      return null;
     }
 
     function populateTrainerSelfSelect() {
@@ -1062,10 +1062,9 @@
         return;
       }
 
-      const matched = (appData.trainer || []).find(t => String(t.Trainer_ID) === String(currentTrainerId));
       const opt = document.createElement('option');
       opt.value = currentTrainerId;
-      opt.textContent = matched ? `${matched.Name} (${matched.Rolle || 'Trainer'})` : currentTrainerName;
+      opt.textContent = currentTrainerName;
       opt.selected = true;
       trainerWho.appendChild(opt);
       trainerWho.disabled = true;
@@ -1183,7 +1182,7 @@
       renderKader();
       if (isHeadTrainer) renderAttendanceStats();
       renderTrainerTeam();
-      if (isTrainer) {
+      if (isTrainer || isKassiererin) {
         renderGearTable();
         renderKasseTable();
       }
@@ -1386,7 +1385,6 @@
       reader.readAsDataURL(file);
     }
 
-    // SUB-REITER & TABELLEN FÜR GRÖSSEN / AUSRÜSTUNG / KASSE
     function switchGearKasseTab(sub) {
       const btnGear = document.getElementById('subtab-gear');
       const btnKasse = document.getElementById('subtab-kasse');
@@ -1655,9 +1653,16 @@
                   <span class="text-[11px] font-bold text-emerald-600">✓ ${zusagen}</span>
                   <span class="text-[11px] font-semibold text-rose-500">✕ ${absagen}</span>
                 </div>
-                <button type="button" onclick="exportSingleTerminICS('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-slate-100 hover:bg-sky-100 text-[#0D1B2A] px-2.5 py-1 rounded-lg shrink-0 transition">
-                  + Kalender
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="exportSingleTerminICS('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-slate-100 hover:bg-sky-100 text-[#0D1B2A] px-2.5 py-1 rounded-lg transition">
+                    + Kalender
+                  </button>
+                  ${isTrainer ? `
+                    <button type="button" onclick="deleteTermin('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white px-2.5 py-1 rounded-lg transition" title="Termin löschen">
+                      Löschen
+                    </button>
+                  ` : ''}
+                </div>
               </div>
               <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A] truncate mt-1">${t.Titel}</h3>
               <div class="text-xs text-slate-500 mt-0.5 space-y-0.5">
@@ -2111,9 +2116,10 @@
     }
 
     function toggleTrainerModal() {
-      if (isTrainer) {
+      if (isTrainer || isKassiererin) {
         isTrainer = false;
         isHeadTrainer = false;
+        isKassiererin = false;
         currentTrainerPin = '';
         currentTrainerId = '';
         currentTrainerName = '';
@@ -2135,37 +2141,64 @@
         return;
       }
 
-      const localCfg = TRAINER_PIN_CONFIG[pin] || null;
-      const sheetPinMatch = (appData.trainer || []).some(t => String(t.PIN || t.Pin || '') === String(pin));
+      const identity = resolveTrainerIdentity(pin);
+      if (identity || res?.valid) {
+        const finalId = identity ? identity.id : (res.trainerId || `T_${pin}`);
+        const finalName = identity ? identity.name : (res.trainerName || 'Trainer');
+        let finalRole = identity ? identity.role : 'coach';
+        if (pin === '2026' || pin === '1911') finalRole = 'head';
+        else if (pin === '1006') finalRole = 'kasse';
+        else finalRole = 'coach';
 
-      if (res?.valid || localCfg || sheetPinMatch) {
-        const identity = resolveTrainerIdentity(pin, res);
-        isTrainer = true;
-        isHeadTrainer = (identity.role === 'head');
         currentTrainerPin = pin;
-        currentTrainerId = identity.id;
-        currentTrainerName = identity.name;
+        currentTrainerId = finalId;
+        currentTrainerName = finalName;
+
+        if (finalRole === 'kasse') {
+          isTrainer = false;
+          isHeadTrainer = false;
+          isKassiererin = true;
+        } else {
+          isTrainer = true;
+          isHeadTrainer = (finalRole === 'head');
+          isKassiererin = false;
+        }
+
         document.getElementById('pinModal').classList.add('hidden');
         populateTrainerSelfSelect();
         updateTrainerUI();
+
+        if (isKassiererin) {
+          switchTab('team');
+          switchGearKasseTab('kasse');
+          setTimeout(() => {
+            document.getElementById('trainerEquipmentKasseSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        }
       } else {
-        alert('Falsche Trainer-PIN!');
+        alert('Falsche PIN!');
       }
     }
 
     function updateTrainerUI() {
       const btn = document.getElementById('trainerBtn');
+      const roleBadge = document.getElementById('gearKasseRoleBadge');
       if (isHeadTrainer) {
         btn.innerHTML = `<span class="text-[#D4E600]">★</span><span>${currentTrainerName} (Admin)</span>`;
+        if (roleBadge) roleBadge.textContent = 'Admin-Bereich';
+      } else if (isKassiererin) {
+        btn.innerHTML = `<span class="text-[#D4E600]">€</span><span>${currentTrainerName} (Kasse)</span>`;
+        if (roleBadge) roleBadge.textContent = 'Kassiererin';
       } else if (isTrainer) {
         btn.innerHTML = `<span class="text-[#D4E600]">✓</span><span>${currentTrainerName}</span>`;
+        if (roleBadge) roleBadge.textContent = 'Trainer-Bereich';
       } else {
-        btn.innerHTML = `<span>Trainer</span>`;
+        btn.innerHTML = `<span>Team / Kasse</span>`;
       }
 
       populateTrainerSelfSelect();
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
-      document.getElementById('trainerEquipmentKasseSection').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerEquipmentKasseSection').classList.toggle('hidden', !(isTrainer || isKassiererin));
       document.getElementById('photoEditHint').classList.toggle('hidden', !isTrainer);
       document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
       document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
@@ -2191,7 +2224,7 @@
       document.getElementById('newTerminModal').classList.remove('hidden');
     }
     function closeNewTerminModal() { document.getElementById('newTerminModal').classList.add('hidden'); }
-    function submitNewTermin() {
+    async function submitNewTermin() {
       const selectedVereinId = document.getElementById('tVereinSelect').value;
       const vObj = getVereineList().find(x => x.Verein_ID === selectedVereinId);
       const saveAsVerein = document.getElementById('tSaveVereinCheck').checked;
@@ -2212,7 +2245,30 @@
       };
       if (!payload.datum || !payload.titel) { alert('Bitte Datum und Titel angeben.'); return; }
       closeNewTerminModal();
-      apiPost('addTermin', payload);
+      const res = await apiPost('addTermin', payload);
+      if (payload.sendPush && res && res.pushStatus) {
+        if (res.pushStatus.sent) {
+          alert("Termin gespeichert & Push-Nachricht an OneSignal gesendet!\nAntwort: " + (res.pushStatus.raw || "OK"));
+        } else {
+          alert("Termin gespeichert, aber OneSignal hat Push abgelehnt:\nCode: " + (res.pushStatus.code || "-") + "\nInfo: " + (res.pushStatus.raw || res.pushStatus.info || "Unbekannt"));
+        }
+      }
+    }
+
+    function deleteTermin(terminId) {
+      const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
+      const label = t ? `"${t.Titel}" (${formatDateDE(t.Datum)})` : 'diesen Termin';
+      if (!confirm(`Termin ${label} wirklich komplett aus der App löschen?`)) return;
+
+      appData.termine = (appData.termine || []).filter(x => x.Termin_ID !== terminId);
+      appData.rueckmeldungen = (appData.rueckmeldungen || []).filter(x => x.Termin_ID !== terminId);
+      appData.trainerRueckmeldungen = (appData.trainerRueckmeldungen || []).filter(x => x.Termin_ID !== terminId);
+      renderAll();
+
+      apiPost('deleteTermin', {
+        trainerPin: currentTrainerPin,
+        terminId: terminId
+      });
     }
 
     function openNewUebungModal() { document.getElementById('newUebungModal').classList.remove('hidden'); }
@@ -2240,6 +2296,8 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
+        localStorage.removeItem('sg_f2_cached_data_v15');
+        localStorage.removeItem('sg_f2_cached_data_v16');
         const cached = localStorage.getItem(CACHE_STORAGE_KEY);
         if (cached) {
           appData = JSON.parse(cached);
