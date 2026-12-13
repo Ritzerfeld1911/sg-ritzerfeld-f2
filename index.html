@@ -619,6 +619,21 @@
         <input type="file" id="trainerPhotoInput" accept="image/*" class="hidden" onchange="handleTrainerPhotoSelected(event)">
       </div>
 
+      <div id="spielerAdminSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-[#0D1B2A]">Kinder verwalten</h2>
+            <p class="text-[11px] text-slate-500">Nur für Admins: anlegen, bearbeiten, herausnehmen, Eltern-PIN</p>
+          </div>
+          <button type="button" onclick="openSpielerModal('')" class="px-3 py-1.5 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white rounded-xl text-[11px] font-extrabold shrink-0 transition">+ Kind</button>
+        </div>
+        <div id="spielerAdminList" class="divide-y divide-slate-100"></div>
+        <div id="spielerInaktivWrap" class="hidden pt-2 border-t border-slate-200">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Herausgenommen</p>
+          <div id="spielerInaktivList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
       <div id="trainerEquipmentSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#009FE3] space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
@@ -802,7 +817,7 @@
   </button>
 
   <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
-    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-7 py-2">
+    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-4 py-2">
       <button type="button" onclick="switchTab('news')" id="nav-news" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
           <rect x="3" y="4" width="18" height="16" rx="3" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
@@ -982,6 +997,49 @@
     </div>
   </div>
 
+  <!-- MODAL: KIND ANLEGEN / BEARBEITEN -->
+  <div id="spielerModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#D4E600]">
+      <h3 id="spModalTitle" class="font-extrabold text-lg text-[#0D1B2A]">Kind anlegen</h3>
+      <input type="hidden" id="spEditId">
+      <label class="block text-[11px] font-bold text-slate-600">Vor- und Nachname
+        <input type="text" id="spName" class="mt-1 w-full p-2.5 border rounded-xl text-xs font-semibold">
+      </label>
+      <label class="block text-[11px] font-bold text-slate-600">Geburtstag
+        <input type="date" id="spGeburtstag" class="mt-1 w-full p-2.5 border rounded-xl text-xs font-semibold">
+      </label>
+      <label class="block text-[11px] font-bold text-slate-600">Telefon Eltern
+        <input type="tel" id="spTelefon" class="mt-1 w-full p-2.5 border rounded-xl text-xs font-semibold">
+      </label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="block text-[11px] font-bold text-slate-600">Größe
+          <input type="text" id="spGroesse" placeholder="z.B. 128" class="mt-1 w-full p-2.5 border rounded-xl text-xs font-semibold">
+        </label>
+        <label class="block text-[11px] font-bold text-slate-600">Trikot-Nr.
+          <input type="text" id="spTrikot" inputmode="numeric" class="mt-1 w-full p-2.5 border rounded-xl text-xs font-semibold">
+        </label>
+      </div>
+      <p id="spModalError" class="hidden text-[11px] font-bold text-rose-600"></p>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeSpielerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
+        <button type="button" id="spSaveBtn" onclick="submitSpielerModal()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ELTERN-PIN ANZEIGEN -->
+  <div id="elternPinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#D4E600] text-center">
+      <h3 class="font-extrabold text-base text-[#0D1B2A]">Eltern-PIN für <span id="epName"></span></h3>
+      <p id="epPin" class="text-3xl font-extrabold tracking-[0.4em] text-[#0D1B2A] py-2">····</p>
+      <p id="epHint" class="text-[11px] text-slate-500">Diese PIN bitte nur an die Eltern dieses Kindes weitergeben.</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="resetElternPin()" class="flex-1 py-2.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold">Neue PIN erzeugen</button>
+        <button type="button" onclick="document.getElementById('elternPinModal').classList.add('hidden')" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Schließen</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: NEUE KASSENBUCHUNG -->
   <div id="newKasseModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#D4E600]">
@@ -1092,8 +1150,8 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v30';
-    try { for (let v = 1; v <= 29; v++) localStorage.removeItem('sg_f2_cached_data_v' + v); } catch (e) {}
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v31';
+    try { for (let v = 1; v <= 30; v++) localStorage.removeItem('sg_f2_cached_data_v' + v); } catch (e) {}
     // Einmalige Umstellung der Spieler-IDs (alphabetisch S01-S24, Dez. 2026)
     try {
       if (!localStorage.getItem('sg_f2_id_migration_v1')) {
@@ -1138,57 +1196,6 @@
       { Item_ID: 'TA_4', Bezeichnung: 'Trikotsätze (Gr. 116–152)', Menge: 2, Details: 'Sponsor: Kaufland' }
     ];
 
-    const DFBNET_GEBURTSTAGE = {
-      'baumann, anton': '2019-06-03',
-      'anton baumann': '2019-06-03',
-      'brauch, julius max': '2019-07-06',
-      'julius max brauch': '2019-07-06',
-      'julius brauch': '2019-07-06',
-      'dautovic, amin': '2019-05-15',
-      'amin dautovic': '2019-05-15',
-      'dautovic, belmin': '2021-05-04',
-      'belmin dautovic': '2021-05-04',
-      'dudda, ben': '2020-06-04',
-      'ben dudda': '2020-06-04',
-      'duda, ben': '2020-06-04',
-      'ben duda': '2020-06-04',
-      'elma, malik': '2019-04-08',
-      'malik elma': '2019-04-08',
-      'früchtl, jakob': '2019-06-09',
-      'jakob früchtl': '2019-06-09',
-      'hartmann, fynn paul': '2019-11-19',
-      'fynn paul hartmann': '2019-11-19',
-      'fynn hartmann': '2019-11-19',
-      'hehach, maksym': '2019-08-17',
-      'maksym hehach': '2019-08-17',
-      'horbach, noah': '2019-12-04',
-      'noah horbach': '2019-12-04',
-      'jansen, ben': '2019-03-04',
-      'ben jansen': '2019-03-04',
-      'jensterle, janez': '2019-11-03',
-      'janez jensterle': '2019-11-03',
-      'lunk, timo': '2019-07-26',
-      'timo lunk': '2019-07-26',
-      'timo': '2019-07-26',
-      'lütkes, matti': '2019-03-11',
-      'matti lütkes': '2019-03-11',
-      'mahmutovic, hasan': '2020-01-18',
-      'hasan mahmutovic': '2020-01-18',
-      'mikolajczak, lion': '2020-10-05',
-      'lion mikolajczak': '2020-10-05',
-      'rau, karl': '2019-11-16',
-      'karl rau': '2019-11-16',
-      'reinhardt, finbarr': '2019-01-20',
-      'finbarr reinhardt': '2019-01-20',
-      'schichler-wehn, oskar': '2019-01-27',
-      'oskar schichler-wehn': '2019-01-27',
-      'stan, leon': '2019-08-01',
-      'leon stan': '2019-08-01',
-      'touil, moussa': '2020-05-03',
-      'moussa touil': '2020-05-03',
-      'zajus, till': '2020-06-21',
-      'till zajus': '2020-06-21'
-    };
 
     const SCOUTING_CATEGORIES = [
       {
@@ -1440,7 +1447,7 @@
     }
 
     function openNewNewsModal() {
-      if (!isHeadTrainer) return;
+      if (!isTrainer) return;
       document.getElementById('nTitel').value = '';
       document.getElementById('nText').value = '';
       document.getElementById('nSendPushCheck').checked = false;
@@ -1533,7 +1540,7 @@
     }
 
     function submitNewNews() {
-      if (!isHeadTrainer) return;
+      if (!isTrainer) return;
       const titel = document.getElementById('nTitel').value.trim();
       const text = document.getElementById('nText').value.trim();
       const sendPush = document.getElementById('nSendPushCheck').checked;
@@ -1690,23 +1697,8 @@
     function enrichSpielerBirthdays() {
       ensureRequiredPlayersInApp();
       (appData.spieler || []).forEach(s => {
-        const existing = normalizeBirthdayToISO(s.Geburtstag);
-        if (existing) {
-          s.Geburtstag = existing;
-          return;
-        }
-        const key = String(s.Name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-        if (DFBNET_GEBURTSTAGE[key]) {
-          s.Geburtstag = DFBNET_GEBURTSTAGE[key];
-          return;
-        }
-        const cleanParts = key.replace(',', ' ').split(/\s+/).filter(Boolean);
-        if (cleanParts.length >= 2) {
-          const matchKey = Object.keys(DFBNET_GEBURTSTAGE).find(k =>
-            cleanParts.every(part => k.includes(part))
-          );
-          if (matchKey) s.Geburtstag = DFBNET_GEBURTSTAGE[matchKey];
-        }
+        const iso = normalizeBirthdayToISO(s.Geburtstag);
+        if (iso) s.Geburtstag = iso;
       });
     }
 
@@ -1724,6 +1716,8 @@
       const s = String(rawVal || '').trim();
       if (!s) return '';
       if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      // Öffentlich kommt nur Monat-Tag (ohne Jahr)
+      if (/^\d{2}-\d{2}$/.test(s)) return `0000-${s}`;
       const deMatch = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
       if (deMatch) {
         return `${deMatch[3]}-${deMatch[2].padStart(2, '0')}-${deMatch[1].padStart(2, '0')}`;
@@ -1962,11 +1956,12 @@
       setSyncState(true, appData.termine.length ? 'Aktualisiert...' : 'Lade Daten...');
       try {
         let data;
-        if (currentTrainerPin) {
+        const parentAuth = getParentAuthList();
+        if (currentTrainerPin || parentAuth.length) {
           const res = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'getData', payload: { trainerPin: currentTrainerPin } })
+            body: JSON.stringify({ action: 'getData', payload: { trainerPin: currentTrainerPin, parentAuth: parentAuth } })
           });
           const json = await res.json();
           data = json && json.data;
@@ -2012,7 +2007,7 @@
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: action, payload: payload })
+          body: JSON.stringify({ action: action, payload: Object.assign({ parentAuth: getParentAuthList() }, payload) })
         });
         const json = await res.json();
         if (json.error) throw new Error(json.error);
@@ -2044,6 +2039,12 @@
         activeMutationsCount = Math.max(0, activeMutationsCount - 1);
         if (activeMutationsCount === 0) setSyncState(false);
       }
+    }
+
+    // Gespeicherte Eltern-PINs, damit der Server die eigenen Rückmeldungen mitschickt
+    function getParentAuthList() {
+      const pins = getSavedPins();
+      return Object.keys(pins).map(id => ({ spielerId: id, pin: pins[id] }));
     }
 
     function getSavedPins() {
@@ -2087,12 +2088,34 @@
         return;
       }
 
+      if (isHeadTrainer) {
+        // Admins dürfen für jeden Trainer zu- oder absagen
+        const prev = trainerWho.dataset.prev || currentTrainerId;
+        const liste = [...(appData.trainer || [])];
+        if (!liste.some(t => String(t.Trainer_ID) === String(currentTrainerId))) {
+          liste.unshift({ Trainer_ID: currentTrainerId, Name: currentTrainerName });
+        }
+        liste.forEach(t => {
+          const o = document.createElement('option');
+          o.value = t.Trainer_ID;
+          o.textContent = String(t.Trainer_ID) === String(currentTrainerId) ? `${t.Name} (ich)` : t.Name;
+          if (String(t.Trainer_ID) === String(prev)) o.selected = true;
+          trainerWho.appendChild(o);
+        });
+        trainerWho.disabled = false;
+        trainerWho.classList.remove('cursor-not-allowed', 'opacity-90');
+        trainerWho.onchange = () => { trainerWho.dataset.prev = trainerWho.value; };
+        if (badge) badge.textContent = 'Admin • für alle Trainer';
+        return;
+      }
+
       const opt = document.createElement('option');
       opt.value = currentTrainerId;
       opt.textContent = currentTrainerName;
       opt.selected = true;
       trainerWho.appendChild(opt);
       trainerWho.disabled = true;
+      trainerWho.classList.add('cursor-not-allowed', 'opacity-90');
 
       if (badge) {
         badge.textContent = `${currentTrainerName} • Nur eigener Eintrag`;
@@ -2269,6 +2292,7 @@
         saveParentPinLocally(spielerId, pin);
         checkSavedChildAuth();
         renderTermine();
+        syncFromServer();
       } else {
         alert('Falsche Eltern-PIN! Bitte 4-stellige PIN prüfen.');
       }
@@ -2288,6 +2312,7 @@
         renderScoutingList();
       }
       renderTrainerTeam();
+      if (isHeadTrainer) renderSpielerAdmin();
       if (isTrainer || isKassiererin) {
         renderTeamGearList();
         renderGearTable();
@@ -2462,6 +2487,133 @@
       });
     }
 
+    // ===== KINDER VERWALTEN (Admins) =====
+    let elternPinSpielerId = '';
+
+    function spielerAdminRow(s, aktiv) {
+      const geb = normalizeBirthdayToISO(s.Geburtstag);
+      const gebTxt = geb && !geb.startsWith('0000') ? formatDateDE(geb) : 'kein Geburtstag';
+      const id = escapeHtml(String(s.Spieler_ID));
+      return `
+        <div class="py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold ${aktiv ? 'text-[#0D1B2A]' : 'text-slate-400 line-through'} truncate">${escapeHtml(s.Name || '')}</p>
+            <p class="text-[10px] text-slate-500">${id} • ${escapeHtml(gebTxt)}${s.Telefon ? ' • ' + escapeHtml(String(s.Telefon)) : ''}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${aktiv ? `
+              <button type="button" onclick="openSpielerModal('${id}')" class="text-[10px] font-extrabold bg-slate-100 hover:bg-sky-100 px-2 py-1 rounded-lg">Bearbeiten</button>
+              <button type="button" onclick="showElternPin('${id}')" class="text-[10px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-1 rounded-lg">PIN</button>
+              <button type="button" onclick="setSpielerAktiv('${id}', false)" class="text-[10px] font-extrabold bg-rose-50 text-rose-600 border border-rose-200 px-2 py-1 rounded-lg">Raus</button>
+            ` : `
+              <button type="button" onclick="setSpielerAktiv('${id}', true)" class="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg">Wieder aufnehmen</button>
+            `}
+          </div>
+        </div>`;
+    }
+
+    function renderSpielerAdmin() {
+      const list = document.getElementById('spielerAdminList');
+      if (!list) return;
+      const byName = (a, b) => String(a.Name || '').localeCompare(String(b.Name || ''), 'de');
+      list.innerHTML = [...(appData.spieler || [])].sort(byName).map(s => spielerAdminRow(s, true)).join('');
+      const inaktiv = [...(appData.spielerInaktiv || [])].sort(byName);
+      document.getElementById('spielerInaktivWrap').classList.toggle('hidden', !inaktiv.length);
+      document.getElementById('spielerInaktivList').innerHTML = inaktiv.map(s => spielerAdminRow(s, false)).join('');
+    }
+
+    function openSpielerModal(spielerId) {
+      if (!isHeadTrainer) return;
+      const sp = (appData.spieler || []).find(s => String(s.Spieler_ID) === String(spielerId));
+      document.getElementById('spModalTitle').textContent = sp ? 'Kind bearbeiten' : 'Neues Kind anlegen';
+      document.getElementById('spEditId').value = sp ? sp.Spieler_ID : '';
+      document.getElementById('spName').value = sp ? (sp.Name || '') : '';
+      const geb = sp ? normalizeBirthdayToISO(sp.Geburtstag) : '';
+      document.getElementById('spGeburtstag').value = geb && !geb.startsWith('0000') ? geb : '';
+      document.getElementById('spTelefon').value = sp ? (sp.Telefon || '') : '';
+      document.getElementById('spGroesse').value = sp ? (sp.Kleidergroesse || '') : '';
+      document.getElementById('spTrikot').value = sp ? (sp.Trikot_Nr || '') : '';
+      document.getElementById('spModalError').classList.add('hidden');
+      document.getElementById('spielerModal').classList.remove('hidden');
+    }
+
+    function closeSpielerModal() {
+      document.getElementById('spielerModal').classList.add('hidden');
+    }
+
+    async function submitSpielerModal() {
+      if (!isHeadTrainer) return;
+      const errEl = document.getElementById('spModalError');
+      const name = document.getElementById('spName').value.trim();
+      if (!name) {
+        errEl.textContent = 'Bitte einen Namen eingeben.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const isNew = !document.getElementById('spEditId').value;
+      const btn = document.getElementById('spSaveBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiPost('saveSpieler', {
+          trainerPin: currentTrainerPin,
+          spielerId: document.getElementById('spEditId').value,
+          name: name,
+          geburtstag: document.getElementById('spGeburtstag').value,
+          telefon: document.getElementById('spTelefon').value.trim(),
+          kleidergroesse: document.getElementById('spGroesse').value.trim(),
+          trikotNr: document.getElementById('spTrikot').value.trim()
+        });
+        closeSpielerModal();
+        if (isNew && res && res.newPin) {
+          elternPinSpielerId = res.spielerId;
+          document.getElementById('epName').textContent = name;
+          document.getElementById('epPin').textContent = res.newPin;
+          document.getElementById('elternPinModal').classList.remove('hidden');
+        }
+      } catch (e) {
+        errEl.textContent = 'Speichern fehlgeschlagen: ' + (e.message || e);
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function setSpielerAktiv(spielerId, aktiv) {
+      if (!isHeadTrainer) return;
+      const all = [...(appData.spieler || []), ...(appData.spielerInaktiv || [])];
+      const sp = all.find(s => String(s.Spieler_ID) === String(spielerId));
+      const name = sp ? sp.Name : 'dieses Kind';
+      const frage = aktiv
+        ? `${name} wieder ins Team aufnehmen?`
+        : `${name} aus dem Team herausnehmen? Das Kind verschwindet aus allen Listen. Alte Zu- und Absagen bleiben gespeichert, und du kannst es jederzeit wieder aufnehmen.`;
+      if (!confirm(frage)) return;
+      apiPost('setSpielerAktiv', { trainerPin: currentTrainerPin, spielerId: spielerId, aktiv: aktiv });
+    }
+
+    async function showElternPin(spielerId) {
+      if (!isHeadTrainer) return;
+      const sp = (appData.spieler || []).find(s => String(s.Spieler_ID) === String(spielerId));
+      elternPinSpielerId = spielerId;
+      document.getElementById('epName').textContent = sp ? sp.Name : '';
+      document.getElementById('epPin').textContent = '····';
+      document.getElementById('elternPinModal').classList.remove('hidden');
+      try {
+        const res = await apiPost('getElternPin', { trainerPin: currentTrainerPin, spielerId: spielerId });
+        document.getElementById('epPin').textContent = (res && res.pin) || '—';
+      } catch (e) {
+        document.getElementById('epPin').textContent = '—';
+      }
+    }
+
+    async function resetElternPin() {
+      if (!isHeadTrainer || !elternPinSpielerId) return;
+      if (!confirm('Wirklich eine neue PIN erzeugen? Die alte PIN funktioniert dann nicht mehr, und die Eltern müssen die neue einmal eingeben.')) return;
+      try {
+        const res = await apiPost('resetElternPin', { trainerPin: currentTrainerPin, spielerId: elternPinSpielerId });
+        document.getElementById('epPin').textContent = (res && res.pin) || '—';
+      } catch (e) {}
+    }
+
     function openNewTrainerModal() {
       if (!isHeadTrainer) return;
       document.getElementById('trName').value = '';
@@ -2549,8 +2701,14 @@
       });
     }
 
+    // Coaches nur für sich selbst, Admins für alle Trainer
+    function canSetTrainerStatus(trainerId) {
+      if (!isTrainer) return false;
+      return isHeadTrainer || String(trainerId) === String(currentTrainerId);
+    }
+
     function setTrainerTerminStatus(terminId, trainerId, trainerName, status) {
-      if (!isTrainer) return;
+      if (!canSetTrainerStatus(trainerId)) return;
       if (!Array.isArray(appData.trainerRueckmeldungen)) appData.trainerRueckmeldungen = [];
 
       const overrideKey = `${terminId}_${String(trainerName || trainerId).toLowerCase()}`;
@@ -3053,12 +3211,12 @@
                     + Kalender
                   </button>
                 ` : ''}
-                ${isHeadTrainer ? `
-                  <button type="button" onclick="openEditTerminModal('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-amber-100 hover:bg-[#0D1B2A] text-[#0D1B2A] hover:text-[#D4E600] px-2.5 py-1 rounded-lg transition" title="Termin bearbeiten (nur Admins)">
+                ${isTrainer ? `
+                  <button type="button" onclick="openEditTerminModal('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-amber-100 hover:bg-[#0D1B2A] text-[#0D1B2A] hover:text-[#D4E600] px-2.5 py-1 rounded-lg transition" title="Termin bearbeiten">
                     Bearbeiten
                   </button>
                 ` : ''}
-                ${isTrainer ? `
+                ${isHeadTrainer ? `
                   <button type="button" onclick="deleteTermin('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white px-2.5 py-1 rounded-lg transition" title="Termin endgültig löschen (entfernt auch Statistik-Daten)">
                     Löschen
                   </button>
@@ -3249,7 +3407,14 @@
     function submitTrainerAvailability(status) {
       if (!isTrainer || !currentTrainerId) return;
       const terminId = document.getElementById('trainerSelectTermin').value;
-      setTrainerTerminStatus(terminId, currentTrainerId, currentTrainerName, status);
+      let whoId = currentTrainerId;
+      let whoName = currentTrainerName;
+      if (isHeadTrainer) {
+        const sel = document.getElementById('trainerSelectWho');
+        const tr = (appData.trainer || []).find(t => String(t.Trainer_ID) === String(sel.value));
+        if (tr) { whoId = tr.Trainer_ID; whoName = tr.Name; }
+      }
+      setTrainerTerminStatus(terminId, whoId, whoName, status);
     }
 
     function getTrainingAttendanceCount(spielerId) {
@@ -3412,7 +3577,7 @@
                     Status: ${isYes ? '✓ Dabei' : isNo ? '✕ Kann nicht' : '? Offen'}
                   </p>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="${canSetTrainerStatus(tr.Trainer_ID) ? '' : 'hidden '}flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Zusage')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${isYes ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A] hover:bg-emerald-50'}">
                     ${isYes ? '✓ Dabei' : '+ Dabei'}
                   </button>
@@ -3561,7 +3726,7 @@
                     Status: ${isYes ? '✓ Dabei' : isNo ? '✕ Kann nicht' : '? Offen'}
                   </p>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="${canSetTrainerStatus(tr.Trainer_ID) ? '' : 'hidden '}flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Zusage')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${isYes ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A] hover:bg-emerald-50'}">
                     ${isYes ? '✓ Dabei' : '+ Dabei'}
                   </button>
@@ -4032,9 +4197,34 @@
       });
     }
 
+    const ROLE_TABS = ['news', 'start', 'termine', 'training', 'kader', 'team', 'uebungen', 'kasse', 'scouting'];
+
+    // Welche Reiter darf die aktuelle Rolle sehen?
+    function isTabAllowed(tab) {
+      if (tab === 'training' || tab === 'kader' || tab === 'uebungen') return isTrainer;
+      if (tab === 'kasse') return isHeadTrainer || isKassiererin;
+      if (tab === 'scouting') return isHeadTrainer;
+      return true;
+    }
+
+    function applyRoleTabVisibility() {
+      ROLE_TABS.forEach(t => {
+        const allowed = isTabAllowed(t);
+        const nav = document.getElementById('nav-' + t);
+        const tile = document.getElementById('tile-' + t);
+        if (nav) nav.classList.toggle('hidden', !allowed);
+        if (tile) tile.classList.toggle('hidden', !allowed);
+      });
+      const bottomGrid = document.getElementById('bottomNavGrid');
+      if (bottomGrid) {
+        const cols = ROLE_TABS.filter(t => isTabAllowed(t)).length;
+        bottomGrid.className = `max-w-lg mx-auto grid grid-cols-${cols} py-2`;
+      }
+    }
+
     function switchTab(tab) {
-      if ((tab === 'scouting' && !isHeadTrainer) || (tab === 'kasse' && !isTrainer && !isKassiererin)) {
-        tab = 'start';
+      if (!isTabAllowed(tab)) {
+        tab = 'news';
       }
 
       ['start', 'news', 'termine', 'training', 'kader', 'team', 'uebungen', 'kasse', 'scouting'].forEach(t => {
@@ -4062,6 +4252,8 @@
           }
         }
       });
+
+      applyRoleTabVisibility();
 
       const activeTile = document.getElementById('tile-' + tab);
       if (activeTile) {
@@ -4170,29 +4362,22 @@
       document.getElementById('trainerUebungControls').classList.toggle('hidden', !isTrainer);
       document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
 
-      document.getElementById('btnAddNewsTab').classList.toggle('hidden', !isHeadTrainer);
-      document.getElementById('newsTrainerHint').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('btnAddNewsTab').classList.toggle('hidden', !isTrainer);
+      document.getElementById('newsTrainerHint').classList.toggle('hidden', !isTrainer);
 
       document.getElementById('addTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('kaderAddTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
 
-      document.getElementById('trainerEquipmentSection').classList.toggle('hidden', !anyStaff);
+      document.getElementById('trainerEquipmentSection').classList.toggle('hidden', !isTrainer);
+      document.getElementById('spielerAdminSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('btnAddTeamGear').classList.toggle('hidden', !isTrainer);
 
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('nav-scouting').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('tile-scouting').classList.toggle('hidden', !isHeadTrainer);
 
-      document.getElementById('nav-kasse').classList.toggle('hidden', !anyStaff);
-      document.getElementById('tile-kasse').classList.toggle('hidden', !anyStaff);
+      applyRoleTabVisibility();
 
-      const bottomGrid = document.getElementById('bottomNavGrid');
-      if (bottomGrid) {
-        let cols = 7;
-        if (isHeadTrainer) cols = 9;
-        else if (anyStaff) cols = 8;
-        bottomGrid.className = `max-w-lg mx-auto grid grid-cols-${cols} py-2`;
-      }
     }
 
     function openNewTerminModal() {
@@ -4216,7 +4401,7 @@
     }
 
     function openEditTerminModal(terminId) {
-      if (!isHeadTrainer) return;
+      if (!isTrainer) return;
       const t = (appData.termine || []).find(x => String(x.Termin_ID) === String(terminId));
       if (!t) return;
 
@@ -4260,7 +4445,7 @@
       closeNewTerminModal();
 
       if (editTerminId) {
-        if (!isHeadTrainer) return;
+        if (!isTrainer) return;
         const existing = (appData.termine || []).find(x => String(x.Termin_ID) === editTerminId);
         if (existing) {
           existing.Datum = datum;
