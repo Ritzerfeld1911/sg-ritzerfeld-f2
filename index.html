@@ -181,7 +181,7 @@
     </div>
 
     <!-- TAB 1: STARTSEITE -->
-    <section id="view-start" class="space-y-4">
+    <section id="view-start" class="hidden space-y-4">
       <div id="pushBannerCard" class="sg-card p-4 rounded-3xl border-l-4 border-l-[#D4E600] flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-[#0D1B2A] flex items-center justify-center shrink-0">
@@ -331,7 +331,7 @@
     </section>
 
     <!-- TAB 2: TEAM-NEWS & FOTOS -->
-    <section id="view-news" class="hidden space-y-4">
+    <section id="view-news" class="space-y-4">
       <div class="sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
@@ -389,6 +389,9 @@
             <button type="button" onclick="unlockChildWithPin()" class="px-5 py-2.5 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white text-xs font-extrabold rounded-xl transition">Freischalten</button>
           </div>
         </div>
+
+        <p id="parentTrainerHint" class="hidden text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5">Du bist als Trainer angemeldet. Deshalb sind alle Kinder freigeschaltet und es wird keine Eltern-PIN abgefragt. Zum Testen der Eltern-Ansicht oben als Trainer abmelden.</p>
+        <button type="button" id="parentLogoutBtn" onclick="forgetChildPin()" class="hidden text-[11px] font-bold text-[#0284C7] underline">Für dieses Kind abmelden (PIN neu eingeben)</button>
       </div>
 
       <div id="trainerSelfFeedbackBox" class="hidden bg-[#0D1B2A] text-white p-5 rounded-3xl shadow-lg border border-[#D4E600]/60 space-y-3">
@@ -2222,6 +2225,11 @@
       const pinBox = document.getElementById('parentPinBox');
       const badge = document.getElementById('parentAuthBadge');
 
+      const trainerHint = document.getElementById('parentTrainerHint');
+      const logoutBtn = document.getElementById('parentLogoutBtn');
+      if (trainerHint) trainerHint.classList.toggle('hidden', !(isTrainer && spielerId));
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+
       if (!spielerId) {
         pinBox.classList.add('hidden');
         badge.classList.add('hidden');
@@ -2231,6 +2239,7 @@
       if (isChildUnlocked(spielerId)) {
         pinBox.classList.add('hidden');
         badge.classList.remove('hidden');
+        if (logoutBtn && !isTrainer) logoutBtn.classList.remove('hidden');
       } else {
         const sp = (appData.spieler || []).find(s => s.Spieler_ID === spielerId);
         document.getElementById('pinChildName').textContent = sp ? sp.Name : '';
@@ -2238,6 +2247,16 @@
         pinBox.classList.remove('hidden');
         badge.classList.add('hidden');
       }
+    }
+
+    function forgetChildPin() {
+      const spielerId = document.getElementById('selectedChild').value;
+      if (!spielerId) return;
+      const pins = getSavedPins();
+      delete pins[spielerId];
+      localStorage.setItem('sg_f2_parent_pins', JSON.stringify(pins));
+      checkSavedChildAuth();
+      renderTermine();
     }
 
     async function unlockChildWithPin() {
@@ -4062,7 +4081,7 @@
         appData.kasse = [];
         updateTrainerUI();
         checkSavedChildAuth();
-        switchTab('start');
+        switchTab('news');
         renderAll();
         syncFromServer();
       } else {
@@ -4351,6 +4370,7 @@
           }
         }
       } catch (e) {}
+      switchTab('news');
       syncFromServer();
     })();
   </script>
