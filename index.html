@@ -1089,7 +1089,8 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v28';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v29';
+    try { for (let v = 1; v <= 28; v++) localStorage.removeItem('sg_f2_cached_data_v' + v); } catch (e) {}
     const HIDDEN_DEFAULT_NEWS_KEY = 'sg_f2_hidden_default_news_v1';
     const MIN_SPIELER_PRO_TEAM = 3;
 
@@ -1228,16 +1229,7 @@
       { value: 'Breitensport-Fokus', label: 'Breitensport-Fokus (Spaß & Basis)' }
     ];
 
-    const TRAINER_PIN_CONFIG = {
-      '2026': { name: 'Maik', role: 'head' },
-      '1911': { name: 'Markus', role: 'head' },
-      '1001': { name: 'Ali', role: 'coach' },
-      '1002': { name: 'Carsten', role: 'coach' },
-      '1003': { name: 'Christoph', role: 'coach' },
-      '1004': { name: 'Andy', role: 'coach' },
-      '1005': { name: 'Christin', role: 'coach' },
-      '1006': { name: 'Christine', role: 'kasse' }
-    };
+    // Trainer-PINs werden nur noch im Backend (Code.gs) geprüft.
 
     const DEFAULT_VEREINE = [
       {
@@ -1592,9 +1584,11 @@
       try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
       renderTeamNews();
 
+      const sendPush = confirm('Eltern per Push informieren, dass diese News entfernt wurde?');
       apiPost('deleteNews', {
         trainerPin: currentTrainerPin,
-        newsId: newsId
+        newsId: newsId,
+        sendPush: sendPush
       });
     }
 
@@ -1622,7 +1616,6 @@
         appData.spieler.push({
           Spieler_ID: 'SP_TIMO_LUNK',
           Name: 'Timo Lunk',
-          Eltern_PIN: '1111',
           Geburtstag: '2019-07-26',
           Kleidergroesse: '',
           Trikot_Nr: '',
@@ -1965,8 +1958,19 @@
       if (activeMutationsCount > 0) return;
       setSyncState(true, appData.termine.length ? 'Aktualisiert...' : 'Lade Daten...');
       try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
+        let data;
+        if (currentTrainerPin) {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'getData', payload: { trainerPin: currentTrainerPin } })
+          });
+          const json = await res.json();
+          data = json && json.data;
+        } else {
+          const res = await fetch(API_URL);
+          data = await res.json();
+        }
         if (activeMutationsCount > 0) return;
         if (data && data.termine) {
           appData = data;
@@ -2057,36 +2061,16 @@
       return Boolean(getSavedPins()[spielerId]);
     }
 
-    function resolveTrainerIdentity(pin) {
-      const cleanPin = String(pin || '').trim();
-      const cfg = TRAINER_PIN_CONFIG[cleanPin] || null;
-      const list = appData.trainer || [];
-
-      if (cfg) {
-        const matched = list.find(t =>
-          String(t.Name || '').trim().toLowerCase().includes(cfg.name.toLowerCase())
-        );
-        return {
-          id: matched && matched.Trainer_ID ? matched.Trainer_ID : `T_${cleanPin}`,
-          name: cfg.name,
-          role: cfg.role
-        };
-      }
-
-      const sheetMatch = list.find(t => String(t.PIN || t.Pin || '').trim() === cleanPin);
-      if (sheetMatch) {
-        const rolleLower = String(sheetMatch.Rolle || '').toLowerCase();
-        let role = 'coach';
-        if (rolleLower.includes('admin') || rolleLower.includes('haupttrainer')) role = 'head';
-        else if (rolleLower.includes('kasse')) role = 'kasse';
-        return {
-          id: sheetMatch.Trainer_ID || `T_${cleanPin}`,
-          name: String(sheetMatch.Name || 'Trainer').trim(),
-          role: role
-        };
-      }
-
-      return null;
+    async function checkTrainerPinOnServer(pin) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'checkTrainerPin', payload: { pin: pin } })
+      });
+      const json = await res.json();
+      if (json.error) throw new Error(json.error);
+      if (!json || !json.valid) return null;
+      return { id: json.trainerId, name: json.trainerName, role: json.role };
     }
 
     function populateTrainerSelfSelect() {
@@ -4075,19 +4059,31 @@
         currentTrainerPin = '';
         currentTrainerId = '';
         currentTrainerName = '';
+        appData.kasse = [];
         updateTrainerUI();
         checkSavedChildAuth();
         switchTab('start');
         renderAll();
+        syncFromServer();
       } else {
         document.getElementById('pinInput').value = '';
         document.getElementById('pinModal').classList.remove('hidden');
       }
     }
 
-    function verifyPin() {
+    async function verifyPin() {
       const pin = document.getElementById('pinInput').value.trim();
-      const identity = resolveTrainerIdentity(pin);
+      if (!pin) return;
+      let identity = null;
+      setSyncState(true, 'PIN wird geprüft...');
+      try {
+        identity = await checkTrainerPinOnServer(pin);
+      } catch (e) {
+        setSyncState(false);
+        alert(e.message || 'Verbindungsfehler');
+        return;
+      }
+      setSyncState(false);
 
       if (!identity) {
         alert('Ungültige PIN! Bitte persönliche 4-stellige PIN eingeben.');
@@ -4106,6 +4102,8 @@
       updateTrainerUI();
       checkSavedChildAuth();
       renderAll();
+      // Geschützte Daten (Kasse, Scouting usw.) erst nach Login laden
+      syncFromServer();
     }
 
     function updateTrainerUI() {
