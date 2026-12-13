@@ -647,7 +647,7 @@
                 <h2 class="text-sm font-extrabold text-[#0D1B2A]">Ausrüstung & Kader-Daten</h2>
                 <span class="text-[9px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-full">Ausrüstung</span>
               </div>
-              <p class="text-[11px] text-slate-500">Mannschaftsmaterial, Geburtstage, Größen & Anzüge</p>
+              <p class="text-[11px] text-slate-500">Mannschaftsmaterial, Größen & Anzüge</p>
             </div>
           </div>
           <button type="button" id="btnAddTeamGear" onclick="openNewTeamGearModal()" class="hidden px-3 py-1.5 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white rounded-xl text-[11px] font-extrabold shrink-0 transition">
@@ -665,7 +665,7 @@
 
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B2A]">Spieler-Ausrüstung & Geburtstage</h3>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0D1B2A]">Spieler-Ausrüstung</h3>
           </div>
           <div id="gearSizeSummary" class="flex flex-wrap gap-1.5 text-[10px]"></div>
 
@@ -674,7 +674,6 @@
               <thead>
                 <tr class="bg-[#0D1B2A] text-white text-[10px] uppercase tracking-wider">
                   <th class="py-2.5 px-2.5 font-extrabold">Spieler</th>
-                  <th class="py-2.5 px-1.5 font-extrabold text-center">Geburtstag</th>
                   <th class="py-2.5 px-1.5 font-extrabold text-center">Größe</th>
                   <th class="py-2.5 px-1.5 font-extrabold text-center">Nr.</th>
                   <th class="py-2.5 px-1.5 font-extrabold text-center" title="Regenjacke">Regen</th>
@@ -1737,38 +1736,11 @@
       today.setHours(0, 0, 0, 0);
       const currentYear = today.getFullYear();
 
-      const todaysBirthdays = [];
-      const upcomingBirthdays = [];
-
-      (appData.spieler || []).forEach(s => {
-        const iso = normalizeBirthdayToISO(s.Geburtstag);
-        if (!iso) return;
-        const parts = iso.split('-');
-        const birthYear = parseInt(parts[0], 10);
-        const bMonth = parseInt(parts[1], 10) - 1;
-        const bDay = parseInt(parts[2], 10);
-
-        let nextBday = new Date(currentYear, bMonth, bDay);
-        nextBday.setHours(0, 0, 0, 0);
-        let turningAge = currentYear - birthYear;
-
-        if (nextBday < today) {
-          nextBday = new Date(currentYear + 1, bMonth, bDay);
-          turningAge = (currentYear + 1) - birthYear;
-        }
-
-        const diffDays = Math.round((nextBday - today) / (1000 * 60 * 60 * 24));
-        const dateLabel = `${String(bDay).padStart(2, '0')}.${String(bMonth + 1).padStart(2, '0')}.`;
-        const ageText = (birthYear >= 2010 && birthYear <= currentYear) ? `${turningAge}. ` : '';
-
-        if (diffDays === 0) {
-          todaysBirthdays.push({ name: s.Name, ageText, dateLabel });
-        } else if (diffDays > 0 && diffDays <= 7) {
-          upcomingBirthdays.push({ name: s.Name, ageText, dateLabel, diffDays });
-        }
-      });
-
-      upcomingBirthdays.sort((a, b) => a.diffDays - b.diffDays);
+      // Geburtsdaten kommen nicht mehr in die App. Der Server schickt nur, wer HEUTE Geburtstag hat.
+      const todaysBirthdays = (appData.geburtstageHeute || []).map(b => ({
+        name: escapeHtml(b.Name || ''),
+        ageText: b.Alter ? `${b.Alter}. ` : ''
+      }));
 
       let html = '';
 
@@ -1788,25 +1760,6 @@
               <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#0D1B2A] text-[#D4E600]">Heute Geburtstag</span>
               <p class="text-xs font-extrabold text-[#0D1B2A] mt-0.5">Herzlichen Glückwunsch, ${b.name}!</p>
               <p class="text-[11px] font-semibold text-[#0D1B2A]/85">Wir feiern heute deinen <strong>${b.ageText}Geburtstag</strong>! Alles Gute vom ganzen Team!</p>
-            </div>
-          </div>
-        `;
-      });
-
-      upcomingBirthdays.forEach(b => {
-        const whenTxt = b.diffDays === 1 ? 'morgen' : `in ${b.diffDays} Tagen`;
-        html += `
-          <div class="bg-white/[0.11] p-3 rounded-2xl border border-[#D4E600]/45 flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#D4E600] to-lime-500 flex items-center justify-center shrink-0 icon-badge">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                <rect x="4" y="11" width="16" height="9" rx="2.5" fill="#0D1B2A"/>
-                <path d="M12 11V7.5" stroke="#0D1B2A" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="12" cy="5" r="1.5" fill="#0D1B2A"/>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs font-extrabold text-[#D4E600]">Bald Geburtstag: ${b.name}</p>
-              <p class="text-[11px] text-slate-200 mt-0.5">Am <strong>${b.dateLabel}</strong> (${whenTxt}) steht der <strong>${b.ageText}Geburtstag</strong> an.</p>
             </div>
           </div>
         `;
@@ -2491,8 +2444,7 @@
     let elternPinSpielerId = '';
 
     function spielerAdminRow(s, aktiv) {
-      const geb = normalizeBirthdayToISO(s.Geburtstag);
-      const gebTxt = geb && !geb.startsWith('0000') ? formatDateDE(geb) : 'kein Geburtstag';
+      const gebTxt = normalizeBirthdayToISO(s.Geburtstag) ? 'Geburtstag eingetragen' : 'kein Geburtstag';
       const id = escapeHtml(String(s.Spieler_ID));
       return `
         <div class="py-2 flex items-center justify-between gap-2">
@@ -2908,7 +2860,6 @@
       const alleGroessen = ['110', '116', '122', '128', '134', '140', '146', '152', '158', '164'];
 
       tbody.innerHTML = list.map(s => {
-        const gebIso = normalizeBirthdayToISO(s.Geburtstag);
         const gr = String(s.Kleidergroesse || '').trim();
         const nr = String(s.Trikot_Nr || '').trim();
         const reg = isGearChecked(s.Regenjacke);
@@ -2921,9 +2872,6 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2 px-2.5 font-bold text-[#0D1B2A] whitespace-nowrap">${escapeHtml(s.Name)}</td>
-            <td class="py-1.5 px-1 text-center">
-              <input type="date" value="${gebIso}" onchange="saveSpielerGearField('${s.Spieler_ID}', 'geburtstag', this.value)" class="p-1 border border-slate-200 rounded-lg bg-slate-50 text-[10px] font-bold text-[#0D1B2A]">
-            </td>
             <td class="py-1.5 px-1 text-center">
               <select onchange="saveSpielerGearField('${s.Spieler_ID}', 'kleidergroesse', this.value)" class="p-1 border border-slate-200 rounded-lg bg-slate-50 text-[11px] font-bold text-[#0D1B2A]">
                 <option value="" ${!gr ? 'selected' : ''}>-</option>
