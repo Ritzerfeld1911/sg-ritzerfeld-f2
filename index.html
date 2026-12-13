@@ -1089,8 +1089,21 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v29';
-    try { for (let v = 1; v <= 28; v++) localStorage.removeItem('sg_f2_cached_data_v' + v); } catch (e) {}
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v30';
+    try { for (let v = 1; v <= 29; v++) localStorage.removeItem('sg_f2_cached_data_v' + v); } catch (e) {}
+    // Einmalige Umstellung der Spieler-IDs (alphabetisch S01-S24, Dez. 2026)
+    try {
+      if (!localStorage.getItem('sg_f2_id_migration_v1')) {
+        const ID_MAP = {S02:'S01',S01:'S02',S05:'S03',S03:'S04',S04:'S05',S24:'S09',S09:'S10',S10:'S11',S11:'S12',S12:'S13',S13:'S14',S14:'S15',S15:'S16',S16:'S18',S18:'S19',S19:'S20',S20:'S21',S21:'S22',S22:'S23',SP_TIMO_LUNK:'S24'};
+        const oldPins = JSON.parse(localStorage.getItem('sg_f2_parent_pins') || '{}');
+        const newPins = {};
+        Object.keys(oldPins).forEach(k => { newPins[ID_MAP[k] || k] = oldPins[k]; });
+        localStorage.setItem('sg_f2_parent_pins', JSON.stringify(newPins));
+        const sel = localStorage.getItem('sg_f2_selected_child');
+        if (sel && ID_MAP[sel]) localStorage.setItem('sg_f2_selected_child', ID_MAP[sel]);
+        localStorage.setItem('sg_f2_id_migration_v1', '1');
+      }
+    } catch (e) {}
     const HIDDEN_DEFAULT_NEWS_KEY = 'sg_f2_hidden_default_news_v1';
     const MIN_SPIELER_PRO_TEAM = 3;
 
@@ -1610,21 +1623,8 @@
     }
 
     function ensureRequiredPlayersInApp() {
+      // Timo Lunk steht inzwischen als S24 in der Tabelle, keine Einblendung mehr noetig.
       if (!Array.isArray(appData.spieler)) appData.spieler = [];
-      const hasTimo = appData.spieler.some(s => String(s.Name || '').toLowerCase().includes('timo'));
-      if (!hasTimo) {
-        appData.spieler.push({
-          Spieler_ID: 'SP_TIMO_LUNK',
-          Name: 'Timo Lunk',
-          Geburtstag: '2019-07-26',
-          Kleidergroesse: '',
-          Trikot_Nr: '',
-          Regenjacke: '',
-          Winterjacke: '',
-          Handschuhe: '',
-          Trainingsanzug: ''
-        });
-      }
     }
 
     function applyPendingGearOverrides() {
