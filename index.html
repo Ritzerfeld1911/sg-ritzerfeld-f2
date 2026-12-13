@@ -999,10 +999,11 @@
     </div>
   </div>
 
-  <!-- MODAL: NEUER TERMIN -->
+  <!-- MODAL: NEUER TERMIN / TERMIN BEARBEITEN -->
   <div id="newTerminModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40 overflow-y-auto">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#009FE3] my-6">
-      <h3 class="font-extrabold text-lg text-[#0D1B2A]">Neuen Termin anlegen</h3>
+      <h3 id="tModalTitle" class="font-extrabold text-lg text-[#0D1B2A]">Neuen Termin anlegen</h3>
+      <input type="hidden" id="tEditTerminId" value="">
 
       <div class="grid grid-cols-2 gap-2">
         <input type="date" id="tDatum" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
@@ -1037,11 +1038,13 @@
         </select>
       </div>
 
-      <label class="flex items-center gap-2 text-[11px] text-slate-600 font-semibold pt-1 cursor-pointer">
-        <input type="checkbox" id="tSaveVereinCheck" onchange="toggleNewVereinInput()" class="rounded accent-[#009FE3]">
-        <span>Diesen Verein & Platz dauerhaft in der Vereinsliste speichern</span>
-      </label>
-      <input type="text" id="tNewVereinName" placeholder="Vereinsname für Liste" class="hidden w-full p-2.5 border border-[#009FE3]/50 rounded-xl text-xs bg-sky-50/40">
+      <div id="tSaveVereinWrap" class="space-y-2">
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 font-semibold pt-1 cursor-pointer">
+          <input type="checkbox" id="tSaveVereinCheck" onchange="toggleNewVereinInput()" class="rounded accent-[#009FE3]">
+          <span>Diesen Verein & Platz dauerhaft in der Vereinsliste speichern</span>
+        </label>
+        <input type="text" id="tNewVereinName" placeholder="Vereinsname für Liste" class="hidden w-full p-2.5 border border-[#009FE3]/50 rounded-xl text-xs bg-sky-50/40">
+      </div>
 
       <label class="flex items-center gap-2 text-[11px] text-[#0D1B2A] font-bold pt-1 cursor-pointer bg-amber-50 p-2.5 rounded-xl border border-amber-200">
         <input type="checkbox" id="tSendPushCheck" checked class="rounded accent-[#009FE3]">
@@ -3047,6 +3050,11 @@
                     + Kalender
                   </button>
                 ` : ''}
+                ${isHeadTrainer ? `
+                  <button type="button" onclick="openEditTerminModal('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-amber-100 hover:bg-[#0D1B2A] text-[#0D1B2A] hover:text-[#D4E600] px-2.5 py-1 rounded-lg transition" title="Termin bearbeiten (nur Admins)">
+                    Bearbeiten
+                  </button>
+                ` : ''}
                 ${isTrainer ? `
                   <button type="button" onclick="deleteTermin('${t.Termin_ID}')" class="text-[10px] font-extrabold bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white px-2.5 py-1 rounded-lg transition" title="Termin endgültig löschen (entfernt auch Statistik-Daten)">
                     Löschen
@@ -4171,15 +4179,45 @@
     }
 
     function openNewTerminModal() {
+      document.getElementById('tModalTitle').textContent = 'Neuen Termin anlegen';
+      document.getElementById('tEditTerminId').value = '';
+      document.getElementById('tDatum').value = '';
       document.getElementById('tTyp').value = 'Training';
+      document.getElementById('tUhrzeit').value = '17:00-18:00';
       document.getElementById('tVereinSelect').value = '';
       document.getElementById('tVereinInfoBox').classList.add('hidden');
       document.getElementById('tTitel').value = '';
       document.getElementById('tTreffpunkt').value = '';
       document.getElementById('tOrt').value = '';
+      document.getElementById('tPlatzart').value = 'Kunstrasen';
+      document.getElementById('tSaveVereinWrap').classList.remove('hidden');
       document.getElementById('tSaveVereinCheck').checked = false;
       document.getElementById('tNewVereinName').classList.add('hidden');
       document.getElementById('tSendPushCheck').checked = true;
+      filterVereinSelectByTyp();
+      document.getElementById('newTerminModal').classList.remove('hidden');
+    }
+
+    function openEditTerminModal(terminId) {
+      if (!isHeadTrainer) return;
+      const t = (appData.termine || []).find(x => String(x.Termin_ID) === String(terminId));
+      if (!t) return;
+
+      document.getElementById('tModalTitle').textContent = 'Termin bearbeiten';
+      document.getElementById('tEditTerminId').value = t.Termin_ID;
+      document.getElementById('tDatum').value = t.Datum || '';
+      document.getElementById('tTyp').value = t.Typ || 'Training';
+      document.getElementById('tUhrzeit').value = t.Uhrzeit || '17:00-18:00';
+      document.getElementById('tVereinSelect').value = '';
+      document.getElementById('tVereinInfoBox').classList.add('hidden');
+      document.getElementById('tTitel').value = t.Titel || '';
+      document.getElementById('tTreffpunkt').value = t.Treffpunkt || '';
+      document.getElementById('tOrt').value = t.Gegner_Ort || '';
+      document.getElementById('tPlatzart').value = t.Platzart || 'Kunstrasen';
+      document.getElementById('tSaveVereinWrap').classList.add('hidden');
+      document.getElementById('tSaveVereinCheck').checked = false;
+      document.getElementById('tNewVereinName').classList.add('hidden');
+      document.getElementById('tSendPushCheck').checked = false;
       filterVereinSelectByTyp();
       document.getElementById('newTerminModal').classList.remove('hidden');
     }
@@ -4189,6 +4227,7 @@
     }
 
     function submitNewTermin() {
+      const editTerminId = document.getElementById('tEditTerminId').value.trim();
       const datum = document.getElementById('tDatum').value;
       const typ = document.getElementById('tTyp').value;
       const uhrzeit = document.getElementById('tUhrzeit').value;
@@ -4203,17 +4242,49 @@
       if (!datum || !titel) return alert('Bitte Datum und Titel ausfüllen.');
       closeNewTerminModal();
 
-      apiPost('createTermin', {
+      if (editTerminId) {
+        if (!isHeadTrainer) return;
+        const existing = (appData.termine || []).find(x => String(x.Termin_ID) === editTerminId);
+        if (existing) {
+          existing.Datum = datum;
+          existing.Typ = typ;
+          existing.Uhrzeit = uhrzeit;
+          existing.Titel = titel;
+          existing.Treffpunkt = treffpunkt;
+          existing.Gegner_Ort = ort;
+          existing.Platzart = platzart;
+        }
+        sortTermineChronologically();
+        try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+        populateSelects();
+        renderAll();
+
+        apiPost('updateTermin', {
+          trainerPin: currentTrainerPin,
+          terminId: editTerminId,
+          datum: datum,
+          typ: typ,
+          uhrzeit: uhrzeit,
+          titel: titel,
+          treffpunkt: treffpunkt,
+          gegnerOrt: ort,
+          platzart: platzart,
+          sendPush: sendPush
+        });
+        return;
+      }
+
+      apiPost('addTermin', {
         trainerPin: currentTrainerPin,
         datum: datum,
         typ: typ,
         uhrzeit: uhrzeit,
         titel: titel,
         treffpunkt: treffpunkt,
-        ort: ort,
+        gegnerOrt: ort,
         platzart: platzart,
-        saveVerein: saveVerein,
-        vereinName: vereinName,
+        saveAsVerein: saveVerein,
+        vereinsname: vereinName,
         sendPush: sendPush
       });
     }
@@ -4286,4 +4357,4 @@
     })();
   </script>
 </body>
-</html>
+</html
