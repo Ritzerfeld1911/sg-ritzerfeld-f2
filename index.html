@@ -102,7 +102,7 @@
   </header>
 
   <main class="max-w-lg mx-auto px-4 -mt-3 space-y-4">
-    <!-- OPTION B: EINZEILIGE, HORIZONTAL WISCHBARE PILL-LEISTE (NEWS AN PUNKT 1) -->
+    <!-- OBEN: WISCHBARE PILL-LEISTE -->
     <div id="topTileGrid" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5 snap-x snap-mandatory">
       <button type="button" onclick="switchTab('news')" id="tile-news" class="tile-btn shrink-0 snap-start bg-[#0D1B2A] text-slate-200 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-slate-800 transition-all">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
@@ -127,6 +127,14 @@
           <path d="M8.5 15l2.3 2.3 4.7-4.7" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Zu-/Absage</span>
+      </button>
+
+      <button type="button" onclick="switchTab('training')" id="tile-training" class="tile-btn shrink-0 snap-start bg-[#0D1B2A] text-slate-200 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-slate-800 transition-all">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" fill="url(#gradCyan)"/>
+          <path d="M9 12l2 2 4-4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Training</span>
       </button>
 
       <button type="button" onclick="switchTab('kader')" id="tile-kader" class="tile-btn shrink-0 snap-start bg-[#0D1B2A] text-slate-200 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-slate-800 transition-all">
@@ -416,11 +424,51 @@
       </div>
     </section>
 
-    <!-- TAB 4: SPIELTAG & TEAM-MANAGEMENT -->
+    <!-- TAB 3B: TRAINING (NUR KAPAZITÄTS- & TEILNEHMERPLANUNG, KEINE TEAMGRUPPEN) -->
+    <section id="view-training" class="hidden space-y-4">
+      <div class="sg-card p-5 rounded-3xl border-t-4 border-t-[#009FE3] space-y-3.5">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="font-extrabold text-base text-[#0D1B2A]">Trainings-Planung & Kapazität</h2>
+            <p class="text-[11px] text-slate-500">Trainer-Anzahl × 7 Kinder • Übersicht der zugesagten Kinder</p>
+          </div>
+          <span id="trainingCoachBadge" class="hidden text-[10px] bg-[#009FE3] text-white px-2.5 py-1 rounded-full font-extrabold">Coach aktiv</span>
+        </div>
+
+        <select id="trainingTerminSelect" onchange="renderTrainingPlanung()" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-[#0D1B2A]"></select>
+        <div id="trainingCapacityBox" class="p-3.5 rounded-2xl border text-xs space-y-1"></div>
+
+        <div id="trainingTrainerTools" class="hidden bg-[#0D1B2A] text-white p-3.5 rounded-2xl border border-slate-800 space-y-2">
+          <p class="text-xs font-extrabold text-[#D4E600]">Plätze bei Überbuchung steuern:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="autoSelectTrainingByAttendance()" class="py-2 px-2.5 bg-[#009FE3] hover:opacity-90 text-white rounded-xl text-[11px] font-extrabold">Fleißigste bestätigen</button>
+            <button type="button" onclick="copyTrainingHelperMessage()" class="py-2 px-2.5 bg-[#D4E600] text-[#0D1B2A] rounded-xl text-[11px] font-extrabold">Eltern-Helfer fragen</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Trainer beim Training:</p>
+          </div>
+          <div id="trainingTrainerBadges" class="flex flex-wrap gap-1.5"></div>
+          <div id="trainingTrainerManageList" class="hidden mt-2 space-y-2"></div>
+        </div>
+
+        <div class="pt-1">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Teilnehmerliste Training:</p>
+          <div id="trainingKaderList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SPIELTAG & TEAM-MANAGEMENT (NUR SPIELTAGE / TURNIERE) -->
     <section id="view-kader" class="hidden space-y-4">
       <div class="sg-card p-5 rounded-3xl space-y-3.5">
         <div class="flex justify-between items-center">
-          <h2 class="font-extrabold text-base text-[#0D1B2A]">Spieltags-Kader & Teams</h2>
+          <div>
+            <h2 class="font-extrabold text-base text-[#0D1B2A]">Spieltags-Kader & Teams</h2>
+            <p class="text-[11px] text-slate-500">Nur Spieltage & Turniere • Team-Bau nach Stand, Schema oder manuell</p>
+          </div>
           <span id="trainerBadge" class="hidden text-[10px] bg-[#D4E600] text-[#0D1B2A] px-2.5 py-1 rounded-full font-extrabold">Coach aktiv</span>
         </div>
 
@@ -429,16 +477,16 @@
 
         <div id="trainerNominierungTools" class="hidden bg-[#0D1B2A] text-white p-4 rounded-2xl border border-slate-800 space-y-3">
           <div>
-            <p class="text-xs font-extrabold text-[#D4E600]">1. Kader-Lösung bei wenigen Trainern:</p>
+            <p class="text-xs font-extrabold text-[#D4E600]">1. Kader-Auswahl bei wenigen Trainern:</p>
             <div class="grid grid-cols-2 gap-2 mt-2">
-              <button type="button" onclick="autoSelectByAttendance()" class="py-2 px-2.5 bg-white/10 hover:bg-white/15 rounded-xl text-[11px] font-bold">Fleißigste wählen</button>
+              <button type="button" onclick="autoSelectByAttendanceAndLevel()" class="py-2 px-2.5 bg-white/10 hover:bg-white/15 rounded-xl text-[11px] font-bold">Leistung & Anwesenheit</button>
               <button type="button" onclick="copyParentHelperMessage()" class="py-2 px-2.5 bg-[#D4E600] text-[#0D1B2A] rounded-xl text-[11px] font-extrabold">Eltern-Helfer fragen</button>
             </div>
           </div>
 
           <div class="pt-2.5 border-t border-white/10 space-y-2">
             <div class="flex items-center justify-between">
-              <p class="text-xs font-extrabold text-[#D4E600]">2. Team-Zusammenstellung (min. 3 vs. 3):</p>
+              <p class="text-xs font-extrabold text-[#D4E600]">2. Spieltags-Teams bauen (min. 3 vs. 3):</p>
               <span class="text-[10px] text-sky-200">≥ 3 Kinder/Team</span>
             </div>
 
@@ -452,7 +500,7 @@
               <button type="button" onclick="clearAllTeamAssignments()" class="py-2 px-2 bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 rounded-xl text-[10px] font-extrabold">Teams leeren</button>
               <button type="button" onclick="copyTeamsWhatsApp()" class="py-2 px-2 bg-[#FFDF00] text-[#0D1B2A] rounded-xl text-[11px] font-extrabold">WhatsApp</button>
             </div>
-            <p class="text-[10px] text-slate-300">Kinder & Trainer direkt zuordnen/entfernen oder <strong>Team 1 / Team 2 / Team 3</strong> wählen.</p>
+            <p class="text-[10px] text-slate-300">Kinder & Trainer direkt zuordnen oder manuell <strong>Team 1 / Team 2 / Team 3</strong> wählen.</p>
           </div>
         </div>
 
@@ -751,7 +799,7 @@
   </button>
 
   <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
-    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-6 py-2">
+    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-7 py-2">
       <button type="button" onclick="switchTab('news')" id="nav-news" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
           <rect x="3" y="4" width="18" height="16" rx="3" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
@@ -772,6 +820,13 @@
           <path d="M8.5 14l2.3 2.3 4.7-4.7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span class="text-[9px]">Zu-/Absage</span>
+      </button>
+      <button type="button" onclick="switchTab('training')" id="nav-training" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+          <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[9px]">Training</span>
       </button>
       <button type="button" onclick="switchTab('kader')" id="nav-kader" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
@@ -1031,7 +1086,7 @@
 
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v27';
+    const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v28';
     const HIDDEN_DEFAULT_NEWS_KEY = 'sg_f2_hidden_default_news_v1';
     const MIN_SPIELER_PRO_TEAM = 3;
 
@@ -1229,6 +1284,8 @@
     let scoutingStandFilter = 'ALL';
     let pendingGearOverrides = {};
     let pendingFeedbackOverrides = {};
+    let pendingTrainerOverrides = {};
+    let activeMutationsCount = 0;
 
     // =========================================================================
     // TEAM-NEWS
@@ -1508,10 +1565,10 @@
       }, (res) => {
         if (res && res.data && Array.isArray(res.data.news)) {
           const savedItem = res.data.news.find(n => String(n.News_ID) === newsId);
-          if (savedItem && !savedItem.Bild_URL && pendingNewsPhotoOverrides[newsId]) {
+          if (savedItem && !savedItem.Bild_URL && !savedItem.Foto_URL && pendingNewsPhotoOverrides[newsId]) {
             savedItem.Bild_URL = pendingNewsPhotoOverrides[newsId];
             savedItem.Foto_URL = pendingNewsPhotoOverrides[newsId];
-          } else if (savedItem && savedItem.Bild_URL) {
+          } else if (savedItem && (savedItem.Bild_URL || savedItem.Foto_URL)) {
             delete pendingNewsPhotoOverrides[newsId];
           }
         }
@@ -1598,6 +1655,35 @@
           appData.rueckmeldungen[idx] = { ...appData.rueckmeldungen[idx], ...ov };
         } else {
           appData.rueckmeldungen.push({ ...ov });
+        }
+      });
+    }
+
+    // ZUVERLÄSSIGER TRAINER-ABGLEICH (PER ID UND NAME + OPTIMISTISCHER SCHUTZ)
+    function findTrainerEntryForTermin(trRueckList, trainerObj) {
+      if (!Array.isArray(trRueckList) || !trainerObj) return null;
+      const tid = String(trainerObj.Trainer_ID || '').trim();
+      const tname = String(trainerObj.Name || '').trim().toLowerCase();
+
+      return trRueckList.find(x =>
+        (tid && String(x.Trainer_ID || '').trim() === tid) ||
+        (tname && String(x.Trainer_Name || '').trim().toLowerCase() === tname)
+      ) || null;
+    }
+
+    function applyPendingTrainerOverrides() {
+      if (!Array.isArray(appData.trainerRueckmeldungen)) appData.trainerRueckmeldungen = [];
+      Object.entries(pendingTrainerOverrides).forEach(([key, ov]) => {
+        const idx = appData.trainerRueckmeldungen.findIndex(
+          x => String(x.Termin_ID) === String(ov.Termin_ID) && (
+            String(x.Trainer_ID) === String(ov.Trainer_ID) ||
+            (ov.Trainer_Name && String(x.Trainer_Name || '').toLowerCase() === String(ov.Trainer_Name).toLowerCase())
+          )
+        );
+        if (idx >= 0) {
+          appData.trainerRueckmeldungen[idx] = { ...appData.trainerRueckmeldungen[idx], ...ov };
+        } else {
+          appData.trainerRueckmeldungen.push({ ...ov });
         }
       });
     }
@@ -1873,10 +1959,12 @@
     }
 
     async function syncFromServer() {
+      if (activeMutationsCount > 0) return;
       setSyncState(true, appData.termine.length ? 'Aktualisiert...' : 'Lade Daten...');
       try {
         const res = await fetch(API_URL);
         const data = await res.json();
+        if (activeMutationsCount > 0) return;
         if (data && data.termine) {
           appData = data;
           if (!Array.isArray(appData.news)) appData.news = [];
@@ -1887,6 +1975,7 @@
           ensureRequiredPlayersInApp();
           applyPendingGearOverrides();
           applyPendingFeedbackOverrides();
+          applyPendingTrainerOverrides();
           applyPendingNewsPhotoOverrides();
           enrichSpielerBirthdays();
           sortTermineChronologically();
@@ -1902,11 +1991,12 @@
       } catch (e) {
         console.error(e);
       } finally {
-        setSyncState(false);
+        if (activeMutationsCount === 0) setSyncState(false);
       }
     }
 
     async function apiPost(action, payload, onComplete) {
+      activeMutationsCount++;
       setSyncState(true, 'Speichert...');
       try {
         const res = await fetch(API_URL, {
@@ -1927,6 +2017,7 @@
           ensureRequiredPlayersInApp();
           applyPendingGearOverrides();
           applyPendingFeedbackOverrides();
+          applyPendingTrainerOverrides();
           applyPendingNewsPhotoOverrides();
           enrichSpielerBirthdays();
           sortTermineChronologically();
@@ -1940,7 +2031,8 @@
         alert(err.message || 'Verbindungsfehler');
         throw err;
       } finally {
-        setSyncState(false);
+        activeMutationsCount = Math.max(0, activeMutationsCount - 1);
+        if (activeMutationsCount === 0) setSyncState(false);
       }
     }
 
@@ -2017,6 +2109,10 @@
       }
     }
 
+    function isTrainingTermin(t) {
+      return String(t?.Typ || '').trim().toLowerCase().includes('training');
+    }
+
     function populateSelects() {
       ensureRequiredPlayersInApp();
       sortTermineChronologically();
@@ -2034,9 +2130,14 @@
       });
 
       const kaderTermin = document.getElementById('kaderTerminSelect');
+      const trainingTermin = document.getElementById('trainingTerminSelect');
       const trainerTermin = document.getElementById('trainerSelectTermin');
-      const prevTermin = kaderTermin.value;
+      const prevKaderTermin = kaderTermin.value;
+      const prevTrainingTermin = trainingTermin ? trainingTermin.value : '';
+      const prevTrainerTermin = trainerTermin.value;
+
       kaderTermin.innerHTML = '';
+      if (trainingTermin) trainingTermin.innerHTML = '';
       trainerTermin.innerHTML = '';
 
       const allTermine = appData.termine || [];
@@ -2045,20 +2146,56 @@
         ...allTermine.filter(t => isTerminInPast(t.Datum)).reverse()
       ];
 
+      // 1. Alle Termine für Trainer-Selbstmeldung
       upcomingFirst.forEach(t => {
         const prefix = isTerminInPast(t.Datum) ? '[Archiv] ' : '';
         const label = `${prefix}${formatDateDE(t.Datum)} – ${t.Titel} (${t.Typ})`;
-        const opt1 = document.createElement('option');
-        opt1.value = t.Termin_ID;
-        opt1.textContent = label;
-        if (t.Termin_ID === prevTermin) opt1.selected = true;
-        kaderTermin.appendChild(opt1);
-
         const opt2 = document.createElement('option');
         opt2.value = t.Termin_ID;
         opt2.textContent = label;
+        if (t.Termin_ID === prevTrainerTermin) opt2.selected = true;
         trainerTermin.appendChild(opt2);
       });
+
+      // 2. Nur Spieltage / Turniere / Events für Reiter "Spieltag"
+      const spieltagTermine = upcomingFirst.filter(t => !isTrainingTermin(t));
+      if (!spieltagTermine.length) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = 'Aktuell keine Spieltage / Turniere angelegt';
+        kaderTermin.appendChild(emptyOpt);
+      } else {
+        spieltagTermine.forEach(t => {
+          const prefix = isTerminInPast(t.Datum) ? '[Archiv] ' : '';
+          const label = `${prefix}${formatDateDE(t.Datum)} – ${t.Titel} (${t.Typ})`;
+          const opt1 = document.createElement('option');
+          opt1.value = t.Termin_ID;
+          opt1.textContent = label;
+          if (t.Termin_ID === prevKaderTermin) opt1.selected = true;
+          kaderTermin.appendChild(opt1);
+        });
+      }
+
+      // 3. Nur Trainings für Reiter "Training"
+      if (trainingTermin) {
+        const nurTrainings = upcomingFirst.filter(t => isTrainingTermin(t));
+        if (!nurTrainings.length) {
+          const emptyTrOpt = document.createElement('option');
+          emptyTrOpt.value = '';
+          emptyTrOpt.textContent = 'Aktuell keine Trainings angelegt';
+          trainingTermin.appendChild(emptyTrOpt);
+        } else {
+          nurTrainings.forEach(t => {
+            const prefix = isTerminInPast(t.Datum) ? '[Archiv] ' : '';
+            const label = `${prefix}${formatDateDE(t.Datum)} – ${t.Titel} (${t.Uhrzeit})`;
+            const optTr = document.createElement('option');
+            optTr.value = t.Termin_ID;
+            optTr.textContent = label;
+            if (t.Termin_ID === prevTrainingTermin) optTr.selected = true;
+            trainingTermin.appendChild(optTr);
+          });
+        }
+      }
 
       populateTrainerSelfSelect();
       filterVereinSelectByTyp();
@@ -2138,6 +2275,7 @@
       renderTeamNews();
       renderCalendar();
       renderTermine();
+      renderTrainingPlanung();
       renderKader();
       if (isHeadTrainer) {
         renderAttendanceStats();
@@ -2408,19 +2546,28 @@
     function setTrainerTerminStatus(terminId, trainerId, trainerName, status) {
       if (!isTrainer) return;
       if (!Array.isArray(appData.trainerRueckmeldungen)) appData.trainerRueckmeldungen = [];
+
+      const overrideKey = `${terminId}_${String(trainerName || trainerId).toLowerCase()}`;
+      const record = {
+        Termin_ID: terminId,
+        Trainer_ID: trainerId,
+        Trainer_Name: trainerName,
+        Status: status
+      };
+      pendingTrainerOverrides[overrideKey] = record;
+
       const idx = appData.trainerRueckmeldungen.findIndex(
-        x => String(x.Termin_ID) === String(terminId) && String(x.Trainer_ID) === String(trainerId)
+        x => String(x.Termin_ID) === String(terminId) && (
+          String(x.Trainer_ID) === String(trainerId) ||
+          (trainerName && String(x.Trainer_Name || '').toLowerCase() === String(trainerName).toLowerCase())
+        )
       );
       if (idx >= 0) {
         appData.trainerRueckmeldungen[idx].Status = status;
+        appData.trainerRueckmeldungen[idx].Trainer_ID = trainerId;
         appData.trainerRueckmeldungen[idx].Trainer_Name = trainerName;
       } else {
-        appData.trainerRueckmeldungen.push({
-          Termin_ID: terminId,
-          Trainer_ID: trainerId,
-          Trainer_Name: trainerName,
-          Status: status
-        });
+        appData.trainerRueckmeldungen.push({ ...record });
       }
       try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
       renderAll();
@@ -2432,6 +2579,18 @@
         trainerName: trainerName,
         status: status,
         kommentar: ''
+      }, (res) => {
+        if (res && res.data && Array.isArray(res.data.trainerRueckmeldungen)) {
+          const found = res.data.trainerRueckmeldungen.find(
+            x => String(x.Termin_ID) === String(terminId) && (
+              String(x.Trainer_ID) === String(trainerId) ||
+              (trainerName && String(x.Trainer_Name || '').toLowerCase() === String(trainerName).toLowerCase())
+            )
+          );
+          if (found && found.Status === status) {
+            delete pendingTrainerOverrides[overrideKey];
+          }
+        }
       });
     }
 
@@ -2912,7 +3071,7 @@
           <span class="text-slate-600 font-semibold">
             Coaches (${trZusagen.length}): <strong class="text-[#0D1B2A]">${trZusagen.length ? trZusagen.map(x => escapeHtml(x.Trainer_Name)).join(', ') : 'Offen'}</strong>
           </span>
-          ${isSpecial && trZusagen.length > 0 ? `<span class="font-extrabold text-[#0284C7]">max. ${trZusagen.length * appData.maxKinderProTrainer} Kinder</span>` : ''}
+          ${trZusagen.length > 0 ? `<span class="font-extrabold text-[#0284C7]">max. ${trZusagen.length * appData.maxKinderProTrainer} Kinder</span>` : ''}
         </div>
 
         ${isSpecial && myStatus === 'Zusage' && (myKaderStatus || myTeam) ? `
@@ -3079,31 +3238,7 @@
     function submitTrainerAvailability(status) {
       if (!isTrainer || !currentTrainerId) return;
       const terminId = document.getElementById('trainerSelectTermin').value;
-      const trainerId = currentTrainerId;
-      const trainerName = currentTrainerName;
-
-      const idx = appData.trainerRueckmeldungen.findIndex(x => x.Termin_ID === terminId && String(x.Trainer_ID) === String(trainerId));
-      if (idx >= 0) {
-        appData.trainerRueckmeldungen[idx].Status = status;
-        appData.trainerRueckmeldungen[idx].Trainer_Name = trainerName;
-      } else {
-        appData.trainerRueckmeldungen.push({
-          Termin_ID: terminId,
-          Trainer_ID: trainerId,
-          Trainer_Name: trainerName,
-          Status: status
-        });
-      }
-      renderAll();
-
-      apiPost('saveTrainerRueckmeldung', {
-        trainerPin: currentTrainerPin,
-        terminId: terminId,
-        trainerId: trainerId,
-        trainerName: trainerName,
-        status: status,
-        kommentar: ''
-      });
+      setTrainerTerminStatus(terminId, currentTrainerId, currentTrainerName, status);
     }
 
     function getTrainingAttendanceCount(spielerId) {
@@ -3196,10 +3331,27 @@
       }).join('');
     }
 
-    function renderKader() {
-      const terminId = document.getElementById('kaderTerminSelect').value;
+    // =========================================================================
+    // TRAINING-PLANUNG (REINE KAPAZITÄT & TEILNEHMERLISTE OHNE TEAMGRUPPEN)
+    // =========================================================================
+    function renderTrainingPlanung() {
+      const selectEl = document.getElementById('trainingTerminSelect');
+      const capBox = document.getElementById('trainingCapacityBox');
+      const trBadges = document.getElementById('trainingTrainerBadges');
+      const trManage = document.getElementById('trainingTrainerManageList');
+      const listEl = document.getElementById('trainingKaderList');
+      if (!selectEl || !capBox || !trBadges || !listEl) return;
+
+      const terminId = selectEl.value;
       const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
-      if (!t) return;
+      if (!t) {
+        capBox.className = 'p-3.5 rounded-2xl border bg-slate-50 border-slate-200 text-slate-500 text-xs';
+        capBox.innerHTML = 'Kein Training ausgewählt.';
+        trBadges.innerHTML = '';
+        if (trManage) trManage.innerHTML = '';
+        listEl.innerHTML = '';
+        return;
+      }
 
       const trRueck = (appData.trainerRueckmeldungen || []).filter(tr => tr.Termin_ID === terminId);
       const trZusagen = trRueck.filter(tr => tr.Status === 'Zusage');
@@ -3208,7 +3360,152 @@
       const tRueck = (appData.rueckmeldungen || []).filter(r => r.Termin_ID === terminId);
       const kinderZusagen = tRueck.filter(r => r.Status === 'Zusage');
 
+      if (trZusagen.length === 0) {
+        capBox.className = 'p-3.5 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 text-xs';
+        capBox.innerHTML = `<strong>Noch keine Trainer-Zusage!</strong> Aktuell <strong>${kinderZusagen.length} Kinder</strong> für dieses Training angemeldet.`;
+      } else if (kinderZusagen.length > maxSlots) {
+        capBox.className = 'p-3.5 rounded-2xl border bg-rose-50 border-rose-200 text-rose-900 text-xs';
+        capBox.innerHTML = `<strong>Überbucht:</strong> ${kinderZusagen.length} Kinder angemeldet, aber ${trZusagen.length} Trainer = max. <strong>${maxSlots} Trainingsplätze</strong> (${appData.maxKinderProTrainer} pro Trainer).`;
+      } else {
+        capBox.className = 'p-3.5 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-xs';
+        capBox.innerHTML = `<strong>${kinderZusagen.length} von ${maxSlots} Trainingsplätzen</strong> belegt (${trZusagen.length} Trainer anwesend • ${maxSlots - kinderZusagen.length} Plätze frei).`;
+      }
+
+      trBadges.innerHTML = '';
+      (appData.trainer || []).forEach(tr => {
+        const stObj = findTrainerEntryForTermin(trRueck, tr);
+        const st = stObj ? stObj.Status : 'Offen';
+        const span = document.createElement('span');
+        span.className = `text-[11px] px-2.5 py-1 rounded-full font-bold ${
+          st === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
+          st === 'Absage' ? 'bg-rose-100 text-rose-800' :
+          'bg-slate-100 text-slate-600'
+        }`;
+        span.textContent = `${tr.Name}: ${st === 'Zusage' ? '✓' : st === 'Absage' ? '✕' : '?'}`;
+        trBadges.appendChild(span);
+      });
+
+      if (trManage) {
+        trManage.classList.toggle('hidden', !isTrainer);
+        if (isTrainer) {
+          trManage.innerHTML = (appData.trainer || []).map(tr => {
+            const stObj = findTrainerEntryForTermin(trRueck, tr);
+            const st = stObj ? stObj.Status : 'Offen';
+            const isYes = st === 'Zusage';
+            const isNo = st === 'Absage';
+            return `
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-[#0D1B2A]">${escapeHtml(tr.Name)} <span class="text-[10px] font-semibold text-slate-400">(${escapeHtml(tr.Rolle || 'Trainer')})</span></p>
+                  <p class="text-[10px] font-bold ${isYes ? 'text-emerald-700' : isNo ? 'text-rose-600' : 'text-slate-500'}">
+                    Status: ${isYes ? '✓ Dabei' : isNo ? '✕ Kann nicht' : '? Offen'}
+                  </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Zusage')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${isYes ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A] hover:bg-emerald-50'}">
+                    ${isYes ? '✓ Dabei' : '+ Dabei'}
+                  </button>
+                  <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Absage')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${isNo ? 'bg-rose-600 text-white' : 'bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white'}" title="Kann nicht">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      listEl.innerHTML = '';
+      const sortedSpieler = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
+      sortedSpieler.forEach(s => {
+        const entry = tRueck.find(r => r.Spieler_ID === s.Spieler_ID);
+        const status = entry ? entry.Status : 'Offen';
+        const kaderStatus = entry ? entry.Kader_Status : '';
+        const trainCount = getTrainingAttendanceCount(s.Spieler_ID);
+
+        const row = document.createElement('div');
+        row.className = 'py-2.5 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <p class="text-sm font-extrabold text-[#0D1B2A]">${escapeHtml(s.Name)}</p>
+              ${status === 'Zusage' && kaderStatus === 'Warteliste' ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Warteliste</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              ${isHeadTrainer ? `<span class="text-[10px] text-slate-400 font-semibold">${trainCount}× Training</span>` : ''}
+              ${entry?.Kommentar ? `<span class="text-[10px] text-[#0284C7] font-semibold">• „${escapeHtml(entry.Kommentar)}“</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
+              status === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
+              status === 'Absage' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500'
+            }">${status}</span>
+            ${isTrainer ? (
+              status === 'Zusage'
+                ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Absage')" title="Abmelden" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-extrabold border border-rose-200 transition">✕</button>`
+                : `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Zusage')" title="Anmelden" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition">+ Dabei</button>`
+            ) : ''}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function autoSelectTrainingByAttendance() {
+      const terminId = document.getElementById('trainingTerminSelect').value;
+      const trZusagen = (appData.trainerRueckmeldungen || []).filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
+      if (trZusagen.length === 0) return alert('Bitte zuerst Trainer-Zusage eintragen.');
+      const maxSlots = trZusagen.length * appData.maxKinderProTrainer;
+      const zusagen = (appData.rueckmeldungen || []).filter(r => r.Termin_ID === terminId && r.Status === 'Zusage');
+      const sorted = [...zusagen].sort((a, b) => getTrainingAttendanceCount(b.Spieler_ID) - getTrainingAttendanceCount(a.Spieler_ID));
+      const confirmedIds = sorted.slice(0, maxSlots).map(x => x.Spieler_ID);
+      const confirmedSet = new Set(confirmedIds);
+
+      zusagen.forEach(r => r.Kader_Status = confirmedSet.has(r.Spieler_ID) ? 'Bestätigt' : 'Warteliste');
+      renderAll();
+      apiPost('bulkConfirmKader', { trainerPin: currentTrainerPin, terminId: terminId, confirmedIds: confirmedIds });
+    }
+
+    function copyTrainingHelperMessage() {
+      const terminId = document.getElementById('trainingTerminSelect').value;
+      const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
+      const text = `Hallo zusammen, für das Training am ${t ? formatDateDE(t.Datum) : ''} haben viele Kinder zugesagt! Wer kann als Spielfeld-Helfer beim Training unterstützen?`;
+      navigator.clipboard.writeText(text);
+      alert('Nachricht für WhatsApp kopiert!');
+    }
+
+    // =========================================================================
+    // SPIELTAG & TEAM-MANAGEMENT (NUR SPIELTAGE / TURNIERE)
+    // =========================================================================
+    function renderKader() {
+      const terminId = document.getElementById('kaderTerminSelect').value;
+      const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
       const capBox = document.getElementById('capacityBox');
+      const trContainer = document.getElementById('terminTrainerBadges');
+      const kaderTrList = document.getElementById('kaderTrainerManageList');
+      const preview = document.getElementById('teamGroupsPreview');
+      const list = document.getElementById('kaderList');
+
+      if (!t) {
+        if (capBox) {
+          capBox.className = 'p-3.5 rounded-2xl border bg-slate-50 border-slate-200 text-slate-500 text-xs';
+          capBox.innerHTML = 'Aktuell kein Spieltag oder Turnier vorhanden.';
+        }
+        if (trContainer) trContainer.innerHTML = '';
+        if (kaderTrList) kaderTrList.innerHTML = '';
+        if (preview) preview.classList.add('hidden');
+        if (list) list.innerHTML = '';
+        return;
+      }
+
+      const trRueck = (appData.trainerRueckmeldungen || []).filter(tr => tr.Termin_ID === terminId);
+      const trZusagen = trRueck.filter(tr => tr.Status === 'Zusage');
+      const maxSlots = trZusagen.length * appData.maxKinderProTrainer;
+
+      const tRueck = (appData.rueckmeldungen || []).filter(r => r.Termin_ID === terminId);
+      const kinderZusagen = tRueck.filter(r => r.Status === 'Zusage');
+
       if (trZusagen.length === 0) {
         capBox.className = 'p-3.5 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 text-xs';
         capBox.innerHTML = `<strong>Noch keine Trainer-Zusage!</strong> (${kinderZusagen.length} Kinder zugesagt)`;
@@ -3220,10 +3517,9 @@
         capBox.innerHTML = `<strong>${kinderZusagen.length} von ${maxSlots} Plätzen</strong> belegt (${trZusagen.length} Trainer aktiv • min. ${MIN_SPIELER_PRO_TEAM} Kinder pro Team).`;
       }
 
-      const trContainer = document.getElementById('terminTrainerBadges');
       trContainer.innerHTML = '';
       (appData.trainer || []).forEach(tr => {
-        const stObj = trRueck.find(x => String(x.Trainer_ID) === String(tr.Trainer_ID));
+        const stObj = findTrainerEntryForTermin(trRueck, tr);
         const st = stObj ? stObj.Status : 'Offen';
         const trTeamLabel = tr.Team ? ` • ${tr.Team}` : '';
         const span = document.createElement('span');
@@ -3237,25 +3533,29 @@
       });
 
       // Trainer-Team- & Verwaltungsliste für eingeloggte Trainer / Admins
-      const kaderTrList = document.getElementById('kaderTrainerManageList');
       if (kaderTrList) {
         kaderTrList.classList.toggle('hidden', !isTrainer);
         if (isTrainer) {
           kaderTrList.innerHTML = (appData.trainer || []).map(tr => {
-            const stObj = trRueck.find(x => String(x.Trainer_ID) === String(tr.Trainer_ID));
+            const stObj = findTrainerEntryForTermin(trRueck, tr);
             const st = stObj ? stObj.Status : 'Offen';
             const trTeam = String(tr.Team || '').trim();
+            const isYes = st === 'Zusage';
+            const isNo = st === 'Absage';
             return `
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-xs font-extrabold text-[#0D1B2A]">${escapeHtml(tr.Name)} <span class="text-[10px] font-semibold text-slate-400">(${escapeHtml(tr.Rolle || 'Trainer')})</span></p>
-                  <p class="text-[10px] font-bold ${st === 'Zusage' ? 'text-emerald-700' : st === 'Absage' ? 'text-rose-600' : 'text-slate-500'}">
-                    Status: ${st === 'Zusage' ? '✓ Dabei' : st === 'Absage' ? '✕ Kann nicht' : '? Offen'}
+                  <p class="text-[10px] font-bold ${isYes ? 'text-emerald-700' : isNo ? 'text-rose-600' : 'text-slate-500'}">
+                    Status: ${isYes ? '✓ Dabei' : isNo ? '✕ Kann nicht' : '? Offen'}
                   </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', '${st === 'Zusage' ? 'Absage' : 'Zusage'}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${st === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A]'}">
-                    ${st === 'Zusage' ? '✓ Dabei' : '+ Dabei'}
+                  <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Zusage')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${isYes ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A] hover:bg-emerald-50'}">
+                    ${isYes ? '✓ Dabei' : '+ Dabei'}
+                  </button>
+                  <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Absage')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${isNo ? 'bg-rose-600 text-white' : 'bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white'}" title="Kann nicht">
+                    ✕
                   </button>
                   <select onchange="setTrainerTeam('${tr.Trainer_ID}', this.value)" class="text-[11px] font-extrabold bg-white border border-slate-200 rounded-lg px-2 py-1 text-[#0D1B2A]">
                     <option value="" ${!trTeam ? 'selected' : ''}>Team offen</option>
@@ -3264,8 +3564,8 @@
                     <option value="Team 3" ${trTeam === 'Team 3' ? 'selected' : ''}>Team 3</option>
                   </select>
                   ${isHeadTrainer ? `
-                    <button type="button" onclick="deleteTrainerItem('${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-extrabold border border-rose-200 transition" title="Trainer entfernen">
-                      ✕
+                    <button type="button" onclick="deleteTrainerItem('${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-rose-600 text-slate-600 hover:text-white text-[10px] font-extrabold transition" title="Trainer aus Stab entfernen">
+                      🗑
                     </button>
                   ` : ''}
                 </div>
@@ -3293,7 +3593,6 @@
         }
       });
 
-      const preview = document.getElementById('teamGroupsPreview');
       const hasTeams = Object.values(teams).some(g => g.players.length > 0 || g.coaches.length > 0);
       preview.classList.toggle('hidden', !hasTeams);
       if (hasTeams) {
@@ -3314,7 +3613,6 @@
           }).join('');
       }
 
-      const list = document.getElementById('kaderList');
       list.innerHTML = '';
       const sortedSpieler = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
       sortedSpieler.forEach(s => {
@@ -3402,13 +3700,22 @@
       });
     }
 
-    function autoSelectByAttendance() {
+    // Kombiniertes Leistungs- & Anwesenheitsschema bei zu wenigen Trainern am Spieltag
+    function autoSelectByAttendanceAndLevel() {
       const terminId = document.getElementById('kaderTerminSelect').value;
       const trZusagen = (appData.trainerRueckmeldungen || []).filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
       if (trZusagen.length === 0) return alert('Bitte zuerst Trainer-Zusage eintragen.');
       const maxSlots = trZusagen.length * appData.maxKinderProTrainer;
       const zusagen = (appData.rueckmeldungen || []).filter(r => r.Termin_ID === terminId && r.Status === 'Zusage');
-      const sorted = [...zusagen].sort((a, b) => getTrainingAttendanceCount(b.Spieler_ID) - getTrainingAttendanceCount(a.Spieler_ID));
+
+      const getScore = (spId) => {
+        const trainCnt = getTrainingAttendanceCount(spId);
+        const rank = getLevelRank(spId); // A=1, B=2, C=3, offen=4
+        const levelBonus = rank === 1 ? 3 : rank === 2 ? 2 : rank === 3 ? 1 : 0;
+        return (trainCnt * 2) + levelBonus;
+      };
+
+      const sorted = [...zusagen].sort((a, b) => getScore(b.Spieler_ID) - getScore(a.Spieler_ID));
       const confirmedIds = sorted.slice(0, maxSlots).map(x => x.Spieler_ID);
       const confirmedSet = new Set(confirmedIds);
 
@@ -3506,13 +3813,13 @@
         if (list.length > 0) msg += `*${name}:* ${list.join(', ')}\n`;
       });
       navigator.clipboard.writeText(msg);
-      alert('Team-Aufstellung für WhatsApp kopiert!');
+      alert('Team-Einteilung für WhatsApp kopiert!');
     }
 
     function copyParentHelperMessage() {
       const terminId = document.getElementById('kaderTerminSelect').value;
       const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
-      const text = `Hallo zusammen, für ${t ? t.Titel : 'den Spieltag'} am ${t ? formatDateDE(t.Datum) : ''} haben viele Kinder zugesagt! Wer kann als Spielfeld-Helfer unterstützen?`;
+      const text = `Hallo zusammen, am ${t ? formatDateDE(t.Datum) : ''} sind viele Kinder dabei, aber nur wenige Trainer vor Ort. Wer von euch Eltern kann als Team-Betreuer ein 3v3-Feld mitbegleiten?`;
       navigator.clipboard.writeText(text);
       alert('Nachricht für WhatsApp kopiert!');
     }
@@ -3527,37 +3834,32 @@
 
     function setScoutingFilter(filterVal) {
       scoutingStandFilter = filterVal;
-      ['ALL', 'A', 'B', 'C'].forEach(key => {
-        const btn = document.getElementById('scoutFilter-' + key);
+      ['ALL', 'A', 'B', 'C'].forEach(f => {
+        const btn = document.getElementById('scoutFilter-' + f);
         if (!btn) return;
-        btn.className = (key === filterVal)
+        btn.className = f === filterVal
           ? 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#0D1B2A] text-[#D4E600]'
           : 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-slate-200 text-slate-600';
       });
       renderScoutingList();
     }
 
-    function toggleScoutRowExpand(spielerId) {
+    function toggleScoutCard(spielerId) {
       if (expandedScoutIds.has(spielerId)) expandedScoutIds.delete(spielerId);
       else expandedScoutIds.add(spielerId);
       renderScoutingList();
     }
 
-    function parseScoutingRatings(sp) {
-      if (!sp || !sp.Scouting_JSON) return {};
-      try {
-        const obj = typeof sp.Scouting_JSON === 'string' ? JSON.parse(sp.Scouting_JSON) : sp.Scouting_JSON;
-        return (obj && typeof obj === 'object') ? obj : {};
-      } catch (e) {
-        return {};
-      }
+    function parseScoutingRatings(rawJson) {
+      if (!rawJson) return {};
+      if (typeof rawJson === 'object') return rawJson;
+      try { return JSON.parse(rawJson); } catch (e) { return {}; }
     }
 
-    function calcScoutingAverage(ratings) {
-      const vals = Object.values(ratings).map(Number).filter(v => v >= 1 && v <= 3);
+    function computeScoutingAverage(ratingsObj) {
+      const vals = Object.values(ratingsObj).map(Number).filter(n => n >= 1 && n <= 5);
       if (!vals.length) return null;
-      const sum = vals.reduce((a, b) => a + b, 0);
-      return (sum / vals.length).toFixed(1);
+      return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
     }
 
     function renderScoutingList() {
@@ -3565,111 +3867,100 @@
       const container = document.getElementById('scoutingChildrenList');
       if (!container) return;
 
-      let list = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
-      if (scoutingStandFilter !== 'ALL') {
-        list = list.filter(s => String(s.Trainingsstand || '').trim().toUpperCase() === scoutingStandFilter);
-      }
+      const sorted = [...(appData.spieler || [])].sort((a, b) => (a.Name || '').localeCompare(b.Name || '', 'de'));
+      const filtered = sorted.filter(s => {
+        if (scoutingStandFilter === 'ALL') return true;
+        return String(s.Trainingsstand || '').trim().toUpperCase() === scoutingStandFilter;
+      });
 
-      if (!list.length) {
-        container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl border border-slate-200">Keine Kinder in diesem Filter gefunden.</div>`;
+      if (!filtered.length) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Keine Spieler in dieser Filter-Auswahl.</p>`;
         return;
       }
 
-      container.innerHTML = list.map(sp => {
-        const stand = String(sp.Trainingsstand || '').trim().toUpperCase();
-        const typ = String(sp.Spielertyp || '').trim();
-        const ratings = parseScoutingRatings(sp);
-        const avg = calcScoutingAverage(ratings);
-        const ratedCount = Object.values(ratings).filter(v => v >= 1 && v <= 3).length;
-        const isExpanded = expandedScoutIds.has(sp.Spieler_ID);
-        const gebIso = normalizeBirthdayToISO(sp.Geburtstag);
-        const gebLabel = gebIso ? formatDateDE(gebIso) : '';
+      container.innerHTML = filtered.map(s => {
+        const stand = String(s.Trainingsstand || '').trim().toUpperCase();
+        const spielertyp = String(s.Spielertyp || '').trim();
+        const ratings = parseScoutingRatings(s.Scouting_JSON);
+        const avg = computeScoutingAverage(ratings);
+        const isOpen = expandedScoutIds.has(s.Spieler_ID);
+        const notiz = String(s.Scouting_Notiz || '');
 
         return `
-          <div class="rounded-2xl border ${isExpanded ? 'border-[#009FE3] bg-sky-50/25' : 'border-slate-200 bg-white'} overflow-hidden transition">
-            <div class="p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-sm font-extrabold text-[#0D1B2A]">${escapeHtml(sp.Name)}</span>
-                    ${gebLabel ? `<span class="text-[10px] font-semibold text-slate-400">(*${gebLabel})</span>` : ''}
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span class="text-[10px] font-extrabold text-[#0284C7]">Ø ${avg ? avg + ' / 3.0' : '–'} (${ratedCount}/16)</span>
-                    ${typ ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(typ)}</span>` : ''}
-                  </div>
+          <div class="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-xs">
+            <div class="p-3.5 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-sm font-extrabold text-[#0D1B2A]">${escapeHtml(s.Name)}</p>
+                  ${getStandBadge(stand)}
+                  ${avg ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#0D1B2A] text-[#D4E600]">Ø ${avg}/5</span>` : ''}
+                </div>
+                ${spielertyp ? `<p class="text-[10px] font-bold text-[#0284C7] mt-0.5">${escapeHtml(spielertyp)}</p>` : `<p class="text-[10px] text-slate-400 mt-0.5">Noch kein Spielertyp zugeordnet</p>`}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <div class="inline-flex rounded-xl bg-white p-0.5 border border-slate-200">
+                  ${['A', 'B', 'C'].map(st => `
+                    <button type="button" onclick="setSpielerTrainingsstand('${s.Spieler_ID}', '${stand === st ? '' : st}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${
+                      stand === st ? 'bg-[#0D1B2A] text-[#D4E600]' : 'text-slate-500 hover:bg-slate-100'
+                    }">${st}</button>
+                  `).join('')}
                 </div>
 
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
-                    ${['A', 'B', 'C'].map(lvl => `
-                      <button type="button" onclick="setSpielerTrainingsstand('${sp.Spieler_ID}', '${lvl}')"
-                        class="w-7 h-7 rounded-lg text-xs font-extrabold transition ${
-                          stand === lvl
-                            ? (lvl === 'A' ? 'bg-emerald-600 text-white' : lvl === 'B' ? 'bg-amber-500 text-white' : 'bg-rose-600 text-white')
-                            : 'text-slate-500 hover:text-[#0D1B2A]'
-                        }">
-                        ${lvl}
-                      </button>
-                    `).join('')}
-                  </div>
-
-                  <button type="button" onclick="toggleScoutRowExpand('${sp.Spieler_ID}')"
-                    class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold ${isExpanded ? 'bg-[#009FE3] text-white' : 'bg-[#0D1B2A] text-[#D4E600]'} transition">
-                    ${isExpanded ? 'Fertig ▲' : 'Bewerten ▼'}
-                  </button>
-                </div>
+                <button type="button" onclick="toggleScoutCard('${s.Spieler_ID}')" class="px-2.5 py-1.5 rounded-xl bg-[#009FE3] text-white text-[11px] font-extrabold">
+                  ${isOpen ? 'Schließen ▲' : 'Scouting ▼'}
+                </button>
               </div>
             </div>
 
-            ${isExpanded ? `
-              <div class="p-3.5 pt-2 border-t border-slate-200 bg-slate-50 space-y-3">
-                <div>
-                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Potenzial-Leistungs-Klassifizierung:</label>
-                  <select onchange="saveSpielerTyp('${sp.Spieler_ID}', this.value)" class="w-full p-2.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-[#0D1B2A]">
-                    ${SPIELERTYP_OPTIONS.map(o => `<option value="${o.value}" ${typ === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+            ${isOpen ? `
+              <div class="p-4 border-t border-slate-200 space-y-4 bg-white">
+                <div class="space-y-1">
+                  <label class="text-[11px] font-extrabold text-[#0D1B2A]">Klassifizierung (Spielertyp):</label>
+                  <select id="scoutTyp_${s.Spieler_ID}" class="w-full p-2.5 border border-slate-200 rounded-xl text-xs font-bold bg-slate-50 text-[#0D1B2A]">
+                    ${SPIELERTYP_OPTIONS.map(o => `<option value="${o.value}" ${spielertyp === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
                   </select>
                 </div>
 
-                ${SCOUTING_CATEGORIES.map(cat => `
-                  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                    <div class="bg-[#0D1B2A] text-white px-3 py-2">
-                      <p class="text-xs font-extrabold text-[#D4E600]">${cat.title}</p>
-                      <p class="text-[10px] text-slate-300">${cat.subtitle}</p>
-                    </div>
-                    <div class="divide-y divide-slate-100">
-                      ${cat.items.map(item => {
-                        const val = Number(ratings[item.key] || 0);
-                        return `
-                          <div class="p-2.5 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                              <p class="text-xs font-extrabold text-[#0D1B2A] leading-tight">${item.label}</p>
-                              <p class="text-[10px] text-slate-500 leading-snug mt-0.5">${item.desc}</p>
+                <div class="space-y-3">
+                  ${SCOUTING_CATEGORIES.map(cat => `
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 space-y-2.5">
+                      <div>
+                        <p class="text-xs font-extrabold text-[#0D1B2A]">${cat.title}</p>
+                        <p class="text-[10px] text-slate-500">${cat.subtitle}</p>
+                      </div>
+                      <div class="space-y-2">
+                        ${cat.items.map(it => {
+                          const curVal = Number(ratings[it.key] || 0);
+                          return `
+                            <div class="bg-white p-2.5 rounded-xl border border-slate-200/70 flex items-center justify-between gap-2">
+                              <div class="min-w-0">
+                                <p class="text-[11px] font-extrabold text-[#0D1B2A]">${it.label}</p>
+                                <p class="text-[10px] text-slate-500 leading-snug">${it.desc}</p>
+                              </div>
+                              <div class="flex gap-1 shrink-0">
+                                ${[1, 2, 3, 4, 5].map(score => `
+                                  <button type="button" onclick="setScoutScore('${s.Spieler_ID}', '${it.key}', ${score})" class="w-6 h-6 rounded-lg text-[11px] font-extrabold transition ${
+                                    curVal >= score ? 'bg-[#009FE3] text-white' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                                  }">${score}</button>
+                                `).join('')}
+                              </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                              ${[1, 2, 3].map(score => `
-                                <button type="button" onclick="toggleScoutingSkill('${sp.Spieler_ID}', '${item.key}', ${score})"
-                                  title="${score === 1 ? '1 = Ausbaufähig' : score === 2 ? '2 = Gut / Solide' : '3 = Sehr stark'}"
-                                  class="w-7 h-7 rounded-lg text-xs font-extrabold border transition ${
-                                    val === score
-                                      ? (score === 3 ? 'bg-emerald-600 text-white border-emerald-600' : score === 2 ? 'bg-[#009FE3] text-white border-[#009FE3]' : 'bg-amber-500 text-white border-amber-500')
-                                      : 'bg-slate-50 text-slate-400 border-slate-200 hover:border-slate-400'
-                                  }">
-                                  ${score}
-                                </button>
-                              `).join('')}
-                            </div>
-                          </div>
-                        `;
-                      }).join('')}
+                          `;
+                        }).join('')}
+                      </div>
                     </div>
-                  </div>
-                `).join('')}
-
-                <div class="bg-white p-3 rounded-2xl border border-slate-200 space-y-1.5">
-                  <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Interne Trainer-Notiz (nur Maik & Markus)</label>
-                  <textarea rows="2" onchange="saveScoutingNotiz('${sp.Spieler_ID}', this.value)" placeholder="Beobachtungen, Entwicklungsziele, Jahrgangshinweis..." class="w-full p-2 text-xs border border-slate-200 rounded-xl bg-slate-50">${escapeHtml(sp.Scouting_Notiz || '')}</textarea>
+                  `).join('')}
                 </div>
+
+                <div class="space-y-1">
+                  <label class="text-[11px] font-extrabold text-[#0D1B2A]">Trainer-Notiz / Förder-Fokus:</label>
+                  <textarea id="scoutNotiz_${s.Spieler_ID}" rows="2" placeholder="Stärken, Entwicklungsziele, Beobachtungen..." class="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50">${escapeHtml(notiz)}</textarea>
+                </div>
+
+                <button type="button" onclick="saveFullScoutingProfile('${s.Spieler_ID}')" class="w-full py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold shadow-sm">
+                  Scouting-Bogen speichern
+                </button>
               </div>
             ` : ''}
           </div>
@@ -3677,45 +3968,36 @@
       }).join('');
     }
 
-    function saveSpielerTyp(spielerId, spielertyp) {
-      if (!isHeadTrainer) return;
-      const sp = (appData.spieler || []).find(s => s.Spieler_ID === spielerId);
-      if (sp) sp.Spielertyp = spielertyp;
-      renderScoutingList();
-      apiPost('updateSpielerScouting', {
-        trainerPin: currentTrainerPin,
-        spielerId: spielerId,
-        spielertyp: spielertyp
-      });
-    }
-
-    function toggleScoutingSkill(spielerId, skillKey, score) {
+    function setScoutScore(spielerId, criterionKey, score) {
       if (!isHeadTrainer) return;
       const sp = (appData.spieler || []).find(s => s.Spieler_ID === spielerId);
       if (!sp) return;
-      const ratings = parseScoutingRatings(sp);
-      if (Number(ratings[skillKey]) === score) {
-        delete ratings[skillKey];
-      } else {
-        ratings[skillKey] = score;
-      }
-      const jsonStr = JSON.stringify(ratings);
-      sp.Scouting_JSON = jsonStr;
+      const ratings = parseScoutingRatings(sp.Scouting_JSON);
+      ratings[criterionKey] = ratings[criterionKey] === score ? 0 : score;
+      sp.Scouting_JSON = JSON.stringify(ratings);
       renderScoutingList();
-      apiPost('updateSpielerScouting', {
-        trainerPin: currentTrainerPin,
-        spielerId: spielerId,
-        scoutingJson: jsonStr
-      });
     }
 
-    function saveScoutingNotiz(spielerId, notiz) {
+    function saveFullScoutingProfile(spielerId) {
       if (!isHeadTrainer) return;
       const sp = (appData.spieler || []).find(s => s.Spieler_ID === spielerId);
-      if (sp) sp.Scouting_Notiz = notiz;
+      if (!sp) return;
+
+      const typEl = document.getElementById('scoutTyp_' + spielerId);
+      const notizEl = document.getElementById('scoutNotiz_' + spielerId);
+      const spielertyp = typEl ? typEl.value : (sp.Spielertyp || '');
+      const notiz = notizEl ? notizEl.value.trim() : (sp.Scouting_Notiz || '');
+
+      sp.Spielertyp = spielertyp;
+      sp.Scouting_Notiz = notiz;
+      renderScoutingList();
+
       apiPost('updateSpielerScouting', {
         trainerPin: currentTrainerPin,
         spielerId: spielerId,
+        trainingsstand: sp.Trainingsstand || '',
+        spielertyp: spielertyp,
+        scoutingJson: sp.Scouting_JSON || '{}',
         scoutingNotiz: notiz
       });
     }
@@ -3725,288 +4007,253 @@
       container.innerHTML = '';
       (appData.uebungen || []).forEach(u => {
         const card = document.createElement('div');
-        card.className = 'sg-card p-5 rounded-3xl space-y-2';
+        card.className = 'sg-card p-4 rounded-3xl space-y-2';
         card.innerHTML = `
           <div class="flex justify-between items-center">
-            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md bg-sky-100 text-[#0D1B2A]">${escapeHtml(u.Kategorie)}</span>
-            <span class="text-xs text-slate-400 font-semibold">${escapeHtml(u.Dauer_Min)} Min. • ${escapeHtml(u.Spieleranzahl)} Spieler</span>
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#0D1B2A] text-[#D4E600]">${escapeHtml(u.Kategorie)}</span>
+            <span class="text-xs font-bold text-[#0284C7]">${escapeHtml(u.Dauer_Min)} Min. • ${escapeHtml(u.Spielerzahl)} Spieler</span>
           </div>
-          <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A]">${escapeHtml(u.Titel)}</h3>
-          <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(u.Beschreibung)}</p>
-          <p class="text-[11px] font-bold text-[#009FE3] pt-1">Material: ${escapeHtml(u.Material)}</p>
+          <h3 class="font-extrabold text-sm text-[#0D1B2A]">${escapeHtml(u.Titel)}</h3>
+          <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${escapeHtml(u.Beschreibung)}</p>
+          <p class="text-[11px] text-slate-500 pt-2 border-t border-slate-100"><strong>Material:</strong> ${escapeHtml(u.Material)}</p>
         `;
         container.appendChild(card);
       });
     }
 
-    function switchTab(tabName) {
-      if (tabName === 'scouting' && !isHeadTrainer) return;
-      if (tabName === 'kasse' && !(isTrainer || isKassiererin)) return;
+    function switchTab(tab) {
+      if ((tab === 'scouting' && !isHeadTrainer) || (tab === 'kasse' && !isTrainer && !isKassiererin)) {
+        tab = 'start';
+      }
 
-      ['start', 'news', 'termine', 'kader', 'team', 'uebungen', 'kasse', 'scouting'].forEach(t => {
-        const viewEl = document.getElementById('view-' + t);
-        if (viewEl) viewEl.classList.toggle('hidden', t !== tabName);
+      ['start', 'news', 'termine', 'training', 'kader', 'team', 'uebungen', 'kasse', 'scouting'].forEach(t => {
+        const view = document.getElementById('view-' + t);
+        const nav = document.getElementById('nav-' + t);
+        const tile = document.getElementById('tile-' + t);
+        if (view) view.classList.toggle('hidden', t !== tab);
 
-        const navBtn = document.getElementById('nav-' + t);
-        if (navBtn) {
-          navBtn.classList.toggle('text-[#009FE3]', t === tabName);
-          navBtn.classList.toggle('font-extrabold', t === tabName);
-          navBtn.classList.toggle('text-slate-400', t !== tabName);
+        if (nav) {
+          nav.classList.toggle('text-[#009FE3]', t === tab);
+          nav.classList.toggle('font-extrabold', t === tab);
+          nav.classList.toggle('text-slate-400', t !== tab);
+          nav.classList.toggle('font-semibold', t !== tab);
         }
 
-        const tileBtn = document.getElementById('tile-' + t);
-        if (tileBtn) {
-          if (t === tabName) {
-            tileBtn.classList.remove('bg-[#0D1B2A]', 'text-slate-200', 'border-slate-800');
-            tileBtn.classList.add('bg-[#009FE3]', 'text-white', 'ring-2', 'ring-[#D4E600]');
+        if (tile) {
+          if (t === tab) {
+            tile.className = 'tile-btn shrink-0 snap-start bg-[#009FE3] text-white py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 ring-2 ring-[#D4E600] transition-all';
+          } else if (t === 'scouting') {
+            tile.className = `${isHeadTrainer ? '' : 'hidden '}tile-btn shrink-0 snap-start bg-[#0D1B2A] text-[#D4E600] py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-[#D4E600]/60 transition-all`;
+          } else if (t === 'kasse') {
+            tile.className = `${(isTrainer || isKassiererin) ? '' : 'hidden '}tile-btn shrink-0 snap-start bg-[#0D1B2A] text-amber-300 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-amber-400/50 transition-all`;
           } else {
-            tileBtn.classList.remove('bg-[#009FE3]', 'text-white', 'ring-2', 'ring-[#D4E600]');
-            tileBtn.classList.add('bg-[#0D1B2A]', 'border-slate-800');
-            if (t !== 'scouting' && t !== 'kasse') tileBtn.classList.add('text-slate-200');
+            tile.className = 'tile-btn shrink-0 snap-start bg-[#0D1B2A] text-slate-200 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-slate-800 transition-all';
           }
         }
       });
-      const activeTile = document.getElementById('tile-' + tabName);
-      if (activeTile && activeTile.scrollIntoView) {
-        activeTile.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+      const activeTile = document.getElementById('tile-' + tab);
+      if (activeTile) {
+        activeTile.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function applyAdminUIState() {
-      const btn = document.getElementById('trainerBtn');
-      const roleLabel = isHeadTrainer ? `Admin: ${currentTrainerName}` : isKassiererin ? `Kasse: ${currentTrainerName}` : `Coach: ${currentTrainerName}`;
-      const canSeeKasse = (isTrainer || isKassiererin);
-
-      if (canSeeKasse) {
-        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#0D1B2A]"></span><span>${roleLabel}</span>`;
-        btn.classList.remove('bg-white/10', 'text-white');
-        btn.classList.add('bg-[#D4E600]', 'text-[#0D1B2A]');
-      } else {
-        btn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="3" fill="url(#gradLime)"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/></svg><span>Team / Kasse</span>`;
-        btn.classList.add('bg-white/10', 'text-white');
-        btn.classList.remove('bg-[#D4E600]', 'text-[#0D1B2A]');
-      }
-
-      const bottomGrid = document.getElementById('bottomNavGrid');
-      const tileKasse = document.getElementById('tile-kasse');
-      const navKasse = document.getElementById('nav-kasse');
-      const tileScouting = document.getElementById('tile-scouting');
-      const navScouting = document.getElementById('nav-scouting');
-
-      if (tileKasse && navKasse) {
-        tileKasse.classList.toggle('hidden', !canSeeKasse);
-        navKasse.classList.toggle('hidden', !canSeeKasse);
-      }
-      if (tileScouting && navScouting) {
-        tileScouting.classList.toggle('hidden', !isHeadTrainer);
-        navScouting.classList.toggle('hidden', !isHeadTrainer);
-      }
-
-      if (bottomGrid) {
-        bottomGrid.classList.remove('grid-cols-6', 'grid-cols-7', 'grid-cols-8');
-        const colClass = isHeadTrainer ? 'grid-cols-8' : canSeeKasse ? 'grid-cols-7' : 'grid-cols-6';
-        bottomGrid.classList.add(colClass);
-      }
-
-      document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
-      document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
-      document.getElementById('trainerBadge').classList.toggle('hidden', !isTrainer);
-      document.getElementById('trainerNominierungTools').classList.toggle('hidden', !isTrainer);
-      document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
-      document.getElementById('addTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
-      const kaderAddTrainerBtn = document.getElementById('kaderAddTrainerBtn');
-      if (kaderAddTrainerBtn) kaderAddTrainerBtn.classList.toggle('hidden', !isHeadTrainer);
-
-      const btnAddNewsTab = document.getElementById('btnAddNewsTab');
-      const newsTrainerHint = document.getElementById('newsTrainerHint');
-      if (btnAddNewsTab) btnAddNewsTab.classList.toggle('hidden', !isHeadTrainer);
-      if (newsTrainerHint) newsTrainerHint.classList.toggle('hidden', !isHeadTrainer);
-
-      const equipSec = document.getElementById('trainerEquipmentSection');
-      const kasseBadge = document.getElementById('kasseRoleBadge');
-      const btnAddTeamGear = document.getElementById('btnAddTeamGear');
-
-      if (equipSec) equipSec.classList.toggle('hidden', !canSeeKasse);
-      if (btnAddTeamGear) btnAddTeamGear.classList.toggle('hidden', !isTrainer);
-      if (kasseBadge) {
-        kasseBadge.textContent = isHeadTrainer ? 'Admin-Zugriff' : isKassiererin ? 'Kassiererin (Christine)' : 'Ansicht (Trainer)';
-      }
-
-      document.getElementById('trainerUebungControls').classList.toggle('hidden', !isTrainer);
-      populateTrainerSelfSelect();
-
-      if (!isHeadTrainer && !document.getElementById('view-scouting').classList.contains('hidden')) {
-        switchTab('start');
-      }
-      if (!canSeeKasse && !document.getElementById('view-kasse').classList.contains('hidden')) {
-        switchTab('start');
-      }
-    }
-
     function toggleTrainerModal() {
       if (isTrainer || isKassiererin) {
-        if (confirm(`Angemeldet als ${currentTrainerName}. Jetzt abmelden?`)) {
-          isTrainer = false;
-          isHeadTrainer = false;
-          isKassiererin = false;
-          currentTrainerPin = '';
-          currentTrainerId = '';
-          currentTrainerName = '';
-          localStorage.removeItem('sg_f2_trainer_pin');
-          localStorage.removeItem('sg_f2_trainer_id');
-          localStorage.removeItem('sg_f2_trainer_name');
-          localStorage.removeItem('sg_f2_trainer_role');
-          applyAdminUIState();
-          checkSavedChildAuth();
-          renderAll();
-        }
-        return;
-      }
-      document.getElementById('pinModal').classList.toggle('hidden');
-      document.getElementById('pinInput').value = '';
-    }
-
-    async function verifyPin() {
-      const pin = document.getElementById('pinInput').value.trim();
-      if (!pin) return;
-      const res = await apiPost('checkTrainerPin', { pin: pin });
-      if (res.valid) {
-        const localAuth = resolveTrainerIdentity(pin);
-        const role = res.role || (localAuth ? localAuth.role : 'coach');
-
-        isKassiererin = (role === 'kasse');
-        isTrainer = !isKassiererin;
-        isHeadTrainer = (role === 'head');
-        currentTrainerPin = pin;
-        currentTrainerId = res.trainerId || (localAuth ? localAuth.id : `T_${pin}`);
-        currentTrainerName = res.trainerName || (localAuth ? localAuth.name : 'Trainer');
-
-        localStorage.setItem('sg_f2_trainer_pin', pin);
-        localStorage.setItem('sg_f2_trainer_id', currentTrainerId);
-        localStorage.setItem('sg_f2_trainer_name', currentTrainerName);
-        localStorage.setItem('sg_f2_trainer_role', role);
-
-        document.getElementById('pinModal').classList.add('hidden');
-        applyAdminUIState();
+        isTrainer = false;
+        isHeadTrainer = false;
+        isKassiererin = false;
+        currentTrainerPin = '';
+        currentTrainerId = '';
+        currentTrainerName = '';
+        updateTrainerUI();
         checkSavedChildAuth();
-        if (isKassiererin) {
-          switchTab('kasse');
-        }
+        switchTab('start');
         renderAll();
       } else {
-        alert('Falsche PIN!');
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinModal').classList.remove('hidden');
+      }
+    }
+
+    function verifyPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const identity = resolveTrainerIdentity(pin);
+
+      if (!identity) {
+        alert('Ungültige PIN! Bitte persönliche 4-stellige PIN eingeben.');
+        return;
+      }
+
+      currentTrainerPin = pin;
+      currentTrainerId = identity.id;
+      currentTrainerName = identity.name;
+      isHeadTrainer = identity.role === 'head';
+      isKassiererin = identity.role === 'kasse';
+      isTrainer = identity.role === 'head' || identity.role === 'coach';
+
+      document.getElementById('pinModal').classList.add('hidden');
+      populateTrainerSelfSelect();
+      updateTrainerUI();
+      checkSavedChildAuth();
+      renderAll();
+    }
+
+    function updateTrainerUI() {
+      const anyStaff = isTrainer || isKassiererin;
+      const btn = document.getElementById('trainerBtn');
+
+      if (anyStaff) {
+        let roleLabel = `${currentTrainerName} (Ausloggen)`;
+        if (isHeadTrainer) roleLabel = `Admin: ${currentTrainerName}`;
+        else if (isKassiererin) roleLabel = `Kasse: ${currentTrainerName}`;
+
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#0D1B2A]"></span><span>${roleLabel}</span>`;
+        btn.className = 'inline-flex items-center gap-1.5 bg-[#D4E600] text-[#0D1B2A] text-xs px-3.5 py-1.5 rounded-full font-extrabold shadow-sm transition';
+      } else {
+        btn.innerHTML = `
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="10" width="16" height="11" rx="3" fill="url(#gradLime)"/>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span>Team / Kasse</span>
+        `;
+        btn.className = 'inline-flex items-center gap-1.5 bg-white/10 hover:bg-[#D4E600] hover:text-[#0D1B2A] text-white text-xs px-3.5 py-1.5 rounded-full font-bold border border-white/20 transition backdrop-blur-md';
+      }
+
+      const kasseBadge = document.getElementById('kasseRoleBadge');
+      if (kasseBadge) {
+        kasseBadge.textContent = canEditKasse() ? `Bearbeitung: ${currentTrainerName}` : `Ansicht: ${currentTrainerName}`;
+      }
+
+      const trainerBadgeEl = document.getElementById('trainerBadge');
+      if (trainerBadgeEl) {
+        trainerBadgeEl.textContent = isHeadTrainer ? `Admin (${currentTrainerName})` : `Coach (${currentTrainerName})`;
+        trainerBadgeEl.classList.toggle('hidden', !isTrainer);
+      }
+
+      const trainingCoachBadge = document.getElementById('trainingCoachBadge');
+      if (trainingCoachBadge) {
+        trainingCoachBadge.textContent = isHeadTrainer ? `Admin (${currentTrainerName})` : `Coach (${currentTrainerName})`;
+        trainingCoachBadge.classList.toggle('hidden', !isTrainer);
+      }
+
+      document.getElementById('trainerSelfFeedbackBox').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainingTrainerTools').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerNominierungTools').classList.toggle('hidden', !isTrainer);
+      document.getElementById('trainerUebungControls').classList.toggle('hidden', !isTrainer);
+      document.getElementById('fabNewTermin').classList.toggle('hidden', !isTrainer);
+
+      document.getElementById('btnAddNewsTab').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('newsTrainerHint').classList.toggle('hidden', !isHeadTrainer);
+
+      document.getElementById('addTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('kaderAddTrainerBtn').classList.toggle('hidden', !isHeadTrainer);
+
+      document.getElementById('trainerEquipmentSection').classList.toggle('hidden', !anyStaff);
+      document.getElementById('btnAddTeamGear').classList.toggle('hidden', !isTrainer);
+
+      document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('nav-scouting').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('tile-scouting').classList.toggle('hidden', !isHeadTrainer);
+
+      document.getElementById('nav-kasse').classList.toggle('hidden', !anyStaff);
+      document.getElementById('tile-kasse').classList.toggle('hidden', !anyStaff);
+
+      const bottomGrid = document.getElementById('bottomNavGrid');
+      if (bottomGrid) {
+        let cols = 7;
+        if (isHeadTrainer) cols = 9;
+        else if (anyStaff) cols = 8;
+        bottomGrid.className = `max-w-lg mx-auto grid grid-cols-${cols} py-2`;
       }
     }
 
     function openNewTerminModal() {
-      document.getElementById('tDatum').value = '';
-      document.getElementById('tUhrzeit').value = '17:00-18:00';
       document.getElementById('tTyp').value = 'Training';
+      document.getElementById('tVereinSelect').value = '';
+      document.getElementById('tVereinInfoBox').classList.add('hidden');
       document.getElementById('tTitel').value = '';
       document.getElementById('tTreffpunkt').value = '';
       document.getElementById('tOrt').value = '';
-      document.getElementById('tVereinSelect').value = '';
-      document.getElementById('tVereinInfoBox').classList.add('hidden');
       document.getElementById('tSaveVereinCheck').checked = false;
-      document.getElementById('tNewVereinName').value = '';
       document.getElementById('tNewVereinName').classList.add('hidden');
       document.getElementById('tSendPushCheck').checked = true;
       filterVereinSelectByTyp();
       document.getElementById('newTerminModal').classList.remove('hidden');
     }
-    function closeNewTerminModal() { document.getElementById('newTerminModal').classList.add('hidden'); }
+
+    function closeNewTerminModal() {
+      document.getElementById('newTerminModal').classList.add('hidden');
+    }
+
     function submitNewTermin() {
       const datum = document.getElementById('tDatum').value;
-      const titel = document.getElementById('tTitel').value.trim();
-      const saveAsVerein = document.getElementById('tSaveVereinCheck').checked;
-      const vereinsname = document.getElementById('tNewVereinName').value.trim();
+      const typ = document.getElementById('tTyp').value;
+      const uhrzeit = document.getElementById('tUhrzeit').value;
+      const titel = document.getElementById('tTitel').value;
+      const treffpunkt = document.getElementById('tTreffpunkt').value;
+      const ort = document.getElementById('tOrt').value;
+      const platzart = document.getElementById('tPlatzart').value;
+      const saveVerein = document.getElementById('tSaveVereinCheck').checked;
+      const vereinName = document.getElementById('tNewVereinName').value || titel;
       const sendPush = document.getElementById('tSendPushCheck').checked;
 
       if (!datum || !titel) return alert('Bitte Datum und Titel ausfüllen.');
-      if (saveAsVerein && !vereinsname) return alert('Bitte einen Vereinsnamen eingeben, um ihn zu speichern.');
-
-      const payload = {
-        trainerPin: currentTrainerPin,
-        datum: datum,
-        uhrzeit: document.getElementById('tUhrzeit').value,
-        typ: document.getElementById('tTyp').value,
-        titel: titel,
-        treffpunkt: document.getElementById('tTreffpunkt').value,
-        gegnerOrt: document.getElementById('tOrt').value,
-        platzart: document.getElementById('tPlatzart').value,
-        saveAsVerein: saveAsVerein,
-        vereinsname: vereinsname,
-        sendPush: sendPush
-      };
       closeNewTerminModal();
 
-      appData.termine.push({
-        Termin_ID: 'TMP_' + Date.now(),
-        Datum: payload.datum,
-        Uhrzeit: payload.uhrzeit,
-        Typ: payload.typ,
-        Titel: payload.titel,
-        Treffpunkt: payload.treffpunkt,
-        Gegner_Ort: payload.gegnerOrt,
-        Platzart: payload.platzart
-      });
-      sortTermineChronologically();
-      renderAll();
-
-      apiPost('addTermin', payload).then(res => {
-        if (sendPush && res && res.pushStatus && !res.pushStatus.sent) {
-          alert('Termin wurde gespeichert, aber Push konnte nicht zugestellt werden:\n' + (res.pushStatus.raw || res.pushStatus.info || 'Unbekannter Fehler'));
-        }
+      apiPost('createTermin', {
+        trainerPin: currentTrainerPin,
+        datum: datum,
+        typ: typ,
+        uhrzeit: uhrzeit,
+        titel: titel,
+        treffpunkt: treffpunkt,
+        ort: ort,
+        platzart: platzart,
+        saveVerein: saveVerein,
+        vereinName: vereinName,
+        sendPush: sendPush
       });
     }
 
     function deleteTermin(terminId) {
       if (!isTrainer) return;
       const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
-      const label = t ? `${t.Titel} am ${formatDateDE(t.Datum)}` : 'diesen Termin';
-
-      if (!confirm(`Möchtest du „${label}“ wirklich komplett löschen (inkl. aller Zu-/Absagen)?`)) {
+      const label = t ? `${t.Titel} (${formatDateDE(t.Datum)})` : terminId;
+      if (!confirm(`Termin „${label}“ wirklich löschen?\n\nAlle Anmeldungen dieses Termins werden damit ebenfalls aus der Anwesenheits-Statistik entfernt.`)) {
         return;
       }
-      const sendPush = confirm('Sollen alle Eltern per Push-Mitteilung über die Absage / Löschung informiert werden?\n\nOK = Ja, Push senden\nAbbrechen = Nein, ohne Push löschen');
 
       appData.termine = (appData.termine || []).filter(x => x.Termin_ID !== terminId);
       appData.rueckmeldungen = (appData.rueckmeldungen || []).filter(r => r.Termin_ID !== terminId);
       appData.trainerRueckmeldungen = (appData.trainerRueckmeldungen || []).filter(tr => tr.Termin_ID !== terminId);
+      try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
       populateSelects();
       renderAll();
 
       apiPost('deleteTermin', {
         trainerPin: currentTrainerPin,
-        terminId: terminId,
-        titel: t ? t.Titel : '',
-        datum: t ? formatDateDE(t.Datum) : '',
-        uhrzeit: t ? t.Uhrzeit : '',
-        sendPush: sendPush
-      }).then(res => {
-        if (sendPush && res && res.pushStatus && !res.pushStatus.sent) {
-          alert('Termin wurde gelöscht, aber Push konnte nicht zugestellt werden:\n' + (res.pushStatus.raw || res.pushStatus.info || 'Unbekannter Fehler'));
-        }
+        terminId: terminId
       });
     }
 
     function openNewUebungModal() { document.getElementById('newUebungModal').classList.remove('hidden'); }
     function closeNewUebungModal() { document.getElementById('newUebungModal').classList.add('hidden'); }
+
     function submitNewUebung() {
       const titel = document.getElementById('uTitel').value;
-      if (!titel) return;
-      const payload = {
-        trainerPin: currentTrainerPin,
-        titel: titel,
+      if (!titel) return alert('Bitte Titel eingeben.');
+      closeNewUebungModal();
+      apiPost('createUebung', {
+        trainerPin: currentTrainerPin, titel: titel,
         kategorie: document.getElementById('uKategorie').value,
-        dauerMin: document.getElementById('uDauer').value,
-        spieleranzahl: document.getElementById('uSpieler').value,
+        dauer: document.getElementById('uDauer').value,
+        spieler: document.getElementById('uSpieler').value,
         beschreibung: document.getElementById('uBeschreibung').value,
         material: document.getElementById('uMaterial').value
-      };
-      closeNewUebungModal();
-      apiPost('addUebung', payload);
+      });
     }
 
     function formatDateDE(iso) {
@@ -4015,43 +4262,28 @@
       return `${p[2]}.${p[1]}.${p[0]}`;
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    (function initFastBoot() {
       try {
-        const cached = localStorage.getItem(CACHE_STORAGE_KEY);
-        if (cached) {
-          appData = JSON.parse(cached);
-          if (!Array.isArray(appData.news)) appData.news = [];
-          if (!Array.isArray(appData.trainer)) appData.trainer = [];
-          if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
-            appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
+        const cachedRaw = localStorage.getItem(CACHE_STORAGE_KEY);
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw);
+          if (parsed && parsed.termine) {
+            appData = parsed;
+            if (!Array.isArray(appData.news)) appData.news = [];
+            if (!Array.isArray(appData.trainer)) appData.trainer = [];
+            if (!appData.teamAusruestung || !appData.teamAusruestung.length) {
+              appData.teamAusruestung = [...DEFAULT_TEAM_AUSRUESTUNG];
+            }
+            enrichSpielerBirthdays();
+            sortTermineChronologically();
+            populateSelects();
+            checkSavedChildAuth();
+            renderAll();
           }
-          ensureRequiredPlayersInApp();
-          applyPendingGearOverrides();
-          applyPendingFeedbackOverrides();
-          applyPendingNewsPhotoOverrides();
-          enrichSpielerBirthdays();
-          sortTermineChronologically();
         }
       } catch (e) {}
-
-      const savedPin = localStorage.getItem('sg_f2_trainer_pin');
-      if (savedPin) {
-        const localAuth = resolveTrainerIdentity(savedPin);
-        const savedRole = localStorage.getItem('sg_f2_trainer_role') || (localAuth ? localAuth.role : 'coach');
-        currentTrainerPin = savedPin;
-        isKassiererin = (savedRole === 'kasse');
-        isTrainer = !isKassiererin;
-        isHeadTrainer = (savedRole === 'head');
-        currentTrainerId = localStorage.getItem('sg_f2_trainer_id') || (localAuth ? localAuth.id : `T_${savedPin}`);
-        currentTrainerName = localStorage.getItem('sg_f2_trainer_name') || (localAuth ? localAuth.name : 'Trainer');
-      }
-
-      applyAdminUIState();
-      populateSelects();
-      checkSavedChildAuth();
-      renderAll();
       syncFromServer();
-    });
+    })();
   </script>
 </body>
 </html>
