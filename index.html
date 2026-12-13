@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0D1B2A">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
+  <link rel="stylesheet" href="app.css?v=1">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -332,6 +333,28 @@
 
     <!-- TAB 2: TEAM-NEWS & FOTOS -->
     <section id="view-news" class="space-y-4">
+      <div id="installGuideCard" class="hidden sg-card p-4 rounded-3xl border-l-4 border-l-[#009FE3] space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-sm font-extrabold text-[#0D1B2A]">📲 App auf den Startbildschirm holen</p>
+            <p class="text-[11px] text-slate-500 leading-snug">Dann öffnet sie sich wie eine normale App und Push-Mitteilungen funktionieren (auf dem iPhone nur so).</p>
+          </div>
+          <button type="button" onclick="dismissInstallGuide()" aria-label="Hinweis ausblenden" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1">✕</button>
+        </div>
+        <ol id="installStepsIos" class="hidden list-decimal pl-5 text-xs text-slate-700 space-y-1">
+          <li>Diese Seite in <strong>Safari</strong> öffnen.</li>
+          <li>Unten auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben) tippen.</li>
+          <li><strong>„Zum Home-Bildschirm“</strong> wählen und auf <strong>Hinzufügen</strong> tippen.</li>
+          <li>Die App ab jetzt über das neue Symbol öffnen und unter <strong>Start</strong> die Push-Mitteilungen aktivieren.</li>
+        </ol>
+        <ol id="installStepsAndroid" class="hidden list-decimal pl-5 text-xs text-slate-700 space-y-1">
+          <li>Diese Seite in <strong>Chrome</strong> öffnen.</li>
+          <li>Oben rechts auf die <strong>drei Punkte ⋮</strong> tippen.</li>
+          <li><strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong> wählen.</li>
+          <li>Unter <strong>Start</strong> die Push-Mitteilungen aktivieren.</li>
+        </ol>
+        <button type="button" id="installNowBtn" onclick="installAppNow()" class="hidden w-full py-2 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white rounded-xl text-xs font-extrabold transition">Jetzt installieren</button>
+      </div>
       <div class="sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
@@ -534,14 +557,14 @@
             <div>
               <div class="flex items-center gap-1.5">
                 <h2 class="font-extrabold text-sm text-[#0D1B2A]">Anwesenheits-Auswertung</h2>
-                <span class="text-[9px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-full">Maik & Markus</span>
+                <span class="text-[9px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-full">Trainer</span>
               </div>
-              <p class="text-[11px] text-slate-500">Exklusive Statistik zu Training & Spieltagen</p>
+              <p class="text-[11px] text-slate-500">Trainingsquote und Spieltage pro Kind (nur vergangene Termine)</p>
             </div>
           </div>
           <select id="statsSortSelect" onchange="renderAttendanceStats()" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
             <option value="quote">Nach Quote</option>
-            <option value="training">Nach Trainings</option>
+            <option value="training">Nach Spieltagen</option>
             <option value="name">Nach Name</option>
           </select>
         </div>
@@ -1070,6 +1093,12 @@
         <input type="text" id="tUhrzeit" value="17:00-18:00" placeholder="17:00-18:00" class="w-full p-2.5 border rounded-xl text-xs font-semibold">
       </div>
 
+      <div id="tSerieWrap" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1">
+        <label for="tWiederholenBis" class="block text-[11px] font-extrabold text-slate-600">Wöchentlich wiederholen bis (optional)</label>
+        <input type="date" id="tWiederholenBis" class="w-full p-2 border rounded-lg text-xs font-semibold bg-white">
+        <p class="text-[10px] text-slate-400">Z. B. jedes Training bis zu den Ferien in einem Schritt anlegen (max. 40 Termine).</p>
+      </div>
+
       <select id="tTyp" onchange="filterVereinSelectByTyp()" class="w-full p-2.5 border rounded-xl text-xs font-bold bg-slate-50">
         <option value="Training">Training</option>
         <option value="Spieltag">Spieltag / Turnier</option>
@@ -1545,7 +1574,7 @@
       const sendPush = document.getElementById('nSendPushCheck').checked;
 
       if (!titel || !text) {
-        alert('Bitte Überschrift und Text eingeben.');
+        showToast('Bitte Überschrift und Text eingeben.');
         return;
       }
 
@@ -1789,6 +1818,7 @@
           });
           oneSignalReady = true;
           updatePushBannerUI();
+          syncPushTags();
           OneSignal.User.PushSubscription.addEventListener("change", updatePushBannerUI);
         } catch (err) {
           console.warn(err);
@@ -1818,23 +1848,105 @@
       }
     }
 
+    // Kurze Hinweise oben einblenden statt blockierender Popups
+    function showToast(message, type) {
+      const host = document.getElementById('toastHost');
+      if (!host) return;
+      const msg = String(message || '');
+      if (!type) type = /kopiert|gespeichert|✓/i.test(msg) ? 'success' : (/fehler|falsch|ungültig|bitte|zu wenige|benötigt|blockiert/i.test(msg) ? 'error' : 'info');
+      const colors = { success: '#047857', error: '#be123c', info: '#0D1B2A' };
+      const el = document.createElement('div');
+      el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+      el.textContent = msg;
+      el.style.cssText = 'pointer-events:auto;max-width:28rem;width:100%;background:' + (colors[type] || colors.info) + ';color:#fff;font-size:13px;font-weight:700;line-height:1.35;padding:12px 14px;border-radius:16px;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s;white-space:pre-line;';
+      el.onclick = () => el.remove();
+      host.appendChild(el);
+      requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'none'; });
+      const ms = Math.min(9000, 2500 + msg.length * 45);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, ms);
+    }
+
+    // Installations-Anleitung (nur im Browser, nicht wenn schon als App geöffnet)
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installNowBtn')?.classList.remove('hidden');
+    });
+
+    function isRunningAsApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function initInstallGuide() {
+      const card = document.getElementById('installGuideCard');
+      if (!card) return;
+      if (isRunningAsApp() || localStorage.getItem('sg_f2_install_hint_hidden') === '1') {
+        card.classList.add('hidden');
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      document.getElementById('installStepsIos').classList.toggle('hidden', !isIOS);
+      document.getElementById('installStepsAndroid').classList.toggle('hidden', isIOS);
+      card.classList.remove('hidden');
+    }
+
+    function dismissInstallGuide() {
+      localStorage.setItem('sg_f2_install_hint_hidden', '1');
+      document.getElementById('installGuideCard')?.classList.add('hidden');
+    }
+
+    async function installAppNow() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      document.getElementById('installNowBtn')?.classList.add('hidden');
+    }
+
+    function showInstallGuide() {
+      localStorage.removeItem('sg_f2_install_hint_hidden');
+      switchTab('news');
+      initInstallGuide();
+      document.getElementById('installGuideCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Merkt auf diesem Handy, für welche Kinder eine Eltern-PIN gespeichert ist,
+    // damit die Erinnerung am Vortag nur an Eltern ohne Rückmeldung geht.
+    async function syncPushTags() {
+      if (!window.OneSignal || !oneSignalReady) return;
+      try {
+        const wanted = Object.keys(getSavedPins());
+        let current = {};
+        try { current = (await window.OneSignal.User.getTags()) || {}; } catch (e) {}
+        const remove = Object.keys(current).filter(k => k.startsWith('kind_') && !wanted.includes(k.slice(5)));
+        const add = {};
+        wanted.forEach(id => { if (!current['kind_' + id]) add['kind_' + id] = '1'; });
+        if (remove.length) await window.OneSignal.User.removeTags(remove);
+        if (Object.keys(add).length) await window.OneSignal.User.addTags(add);
+      } catch (err) {
+        console.warn('Push-Tags', err);
+      }
+    }
+
     async function requestPushPermission() {
       const btn = document.getElementById('pushEnableBtn');
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
       if (isIOS && !isStandalone) {
-        alert("Auf dem iPhone bitte zuerst unten auf das Teilen-Symbol tippen und 'Zum Home-Bildschirm' wählen. Danach die App vom Home-Bildschirm öffnen und Push aktivieren.");
+        showToast("Auf dem iPhone geht Push nur, wenn die App auf dem Home-Bildschirm liegt. Die Anleitung steht jetzt oben bei News.", 'info');
+        showInstallGuide();
         return;
       }
 
       if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
-        alert("Benachrichtigungen sind im Browser blockiert. Tippe oben in der Adresszeile auf das Schloss-/Einstellungs-Symbol und setze 'Benachrichtigungen' auf 'Zulassen'.");
+        showToast("Benachrichtigungen sind im Browser blockiert. Tippe oben in der Adresszeile auf das Schloss-/Einstellungs-Symbol und setze 'Benachrichtigungen' auf 'Zulassen'.");
         return;
       }
 
       if (!window.OneSignal || !oneSignalReady) {
-        alert("OneSignal lädt noch oder wurde durch einen Werbeblocker blockiert.");
+        showToast("OneSignal lädt noch oder wurde durch einen Werbeblocker blockiert.");
         return;
       }
 
@@ -1845,8 +1957,9 @@
           await window.OneSignal.User.PushSubscription.optIn();
         }
         updatePushBannerUI();
+        syncPushTags();
       } catch (err) {
-        alert("Fehler beim Aktivieren: " + (err?.message || err));
+        showToast("Fehler beim Aktivieren: " + (err?.message || err));
       } finally {
         if (!window.OneSignal.User?.PushSubscription?.optedIn) {
           btn.textContent = "Aktivieren";
@@ -1986,7 +2099,7 @@
         }
         return json;
       } catch (err) {
-        alert(err.message || 'Verbindungsfehler');
+        showToast(err.message || 'Verbindungsfehler');
         throw err;
       } finally {
         activeMutationsCount = Math.max(0, activeMutationsCount - 1);
@@ -2233,6 +2346,7 @@
       localStorage.setItem('sg_f2_parent_pins', JSON.stringify(pins));
       checkSavedChildAuth();
       renderTermine();
+      syncPushTags();
     }
 
     async function unlockChildWithPin() {
@@ -2246,8 +2360,10 @@
         checkSavedChildAuth();
         renderTermine();
         syncFromServer();
+        syncPushTags();
+        showToast('Kind freigeschaltet ✓ Du bekommst am Vortag eine Erinnerung, falls noch keine Rückmeldung da ist.', 'success');
       } else {
-        alert('Falsche Eltern-PIN! Bitte 4-stellige PIN prüfen.');
+        showToast('Falsche Eltern-PIN! Bitte 4-stellige PIN prüfen.');
       }
     }
 
@@ -2260,10 +2376,8 @@
       renderTermine();
       renderTrainingPlanung();
       renderKader();
-      if (isHeadTrainer) {
-        renderAttendanceStats();
-        renderScoutingList();
-      }
+      if (isTrainer) renderAttendanceStats();
+      if (isHeadTrainer) renderScoutingList();
       renderTrainerTeam();
       if (isHeadTrainer) renderSpielerAdmin();
       if (isTrainer || isKassiererin) {
@@ -2589,7 +2703,7 @@
       const newPin = document.getElementById('trNewPin').value.trim();
 
       if (!name || !/^\d{4}$/.test(newPin)) {
-        alert('Bitte Vorname und eine 4-stellige Login-PIN (nur Zahlen) eingeben.');
+        showToast('Bitte Vorname und eine 4-stellige Login-PIN (nur Zahlen) eingeben.');
         return;
       }
 
@@ -2822,7 +2936,7 @@
       const menge = parseInt(document.getElementById('tgMenge').value, 10) || 1;
       const details = document.getElementById('tgDetails').value.trim();
       if (!name) {
-        alert('Bitte Bezeichnung eingeben.');
+        showToast('Bitte Bezeichnung eingeben.');
         return;
       }
       closeNewTeamGearModal();
@@ -3060,7 +3174,7 @@
       const betrag = document.getElementById('kBetrag').value.trim();
 
       if (!beschreibung || !betrag || parseFloat(betrag) <= 0) {
-        alert('Bitte Zweck und einen Betrag größer 0 angeben.');
+        showToast('Bitte Zweck und einen Betrag größer 0 angeben.');
         return;
       }
 
@@ -3365,9 +3479,36 @@
       setTrainerTerminStatus(terminId, whoId, whoName, status);
     }
 
+    function todayIsoLocal() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function isTrainingTermin(t) {
+      return String(t.Typ || '').toLowerCase() === 'training';
+    }
+
+    // Statistik pro Kind, nur Termine bis heute: Trainings mit Zusage, Spieltage im Kader
+    function getSpielerStats(spielerId) {
+      const heute = todayIsoLocal();
+      const vergangen = (appData.termine || []).filter(t => String(t.Datum || '') <= heute);
+      const trainingIds = new Set(vergangen.filter(isTrainingTermin).map(t => t.Termin_ID));
+      const spielIds = new Set(vergangen.filter(t => !isTrainingTermin(t)).map(t => t.Termin_ID));
+      const mine = (appData.rueckmeldungen || []).filter(r => r.Spieler_ID === spielerId && r.Status === 'Zusage');
+      const trainCount = mine.filter(r => trainingIds.has(r.Termin_ID)).length;
+      const spieltage = mine.filter(r => spielIds.has(r.Termin_ID) && (r.Kader_Status === 'Bestätigt' || !r.Kader_Status)).length;
+      const totalTrainings = trainingIds.size;
+      const quote = totalTrainings ? Math.round(trainCount / totalTrainings * 100) : 0;
+      return { trainCount, totalTrainings, quote, spieltage, totalSpiele: spielIds.size };
+    }
+
     function getTrainingAttendanceCount(spielerId) {
-      const trainingIds = new Set((appData.termine || []).filter(t => t.Typ.toLowerCase() === 'training').map(t => t.Termin_ID));
-      return (appData.rueckmeldungen || []).filter(r => r.Spieler_ID === spielerId && r.Status === 'Zusage' && trainingIds.has(r.Termin_ID)).length;
+      return getSpielerStats(spielerId).trainCount;
+    }
+
+    function statsBadgeHtml(spielerId) {
+      const st = getSpielerStats(spielerId);
+      return `<span class="text-[10px] text-slate-400 font-semibold">Training ${st.trainCount}/${st.totalTrainings} (${st.quote}%) · ${st.spieltage}× Spieltag</span>`;
     }
 
     function getStandBadge(stand) {
@@ -3391,24 +3532,17 @@
     }
 
     function renderAttendanceStats() {
-      if (!isHeadTrainer) return;
+      if (!isTrainer) return;
       const summaryEl = document.getElementById('statsSummaryCards');
       const listEl = document.getElementById('attendanceStatsList');
       if (!summaryEl || !listEl) return;
 
-      const trainingIds = new Set((appData.termine || []).filter(t => t.Typ.toLowerCase() === 'training').map(t => t.Termin_ID));
-      const matchIds = new Set((appData.termine || []).filter(t => !t.Typ.toLowerCase().includes('training')).map(t => t.Termin_ID));
-      const totalTrainings = trainingIds.size;
-      const totalMatches = matchIds.size;
-      const totalAll = (appData.termine || []).length;
-
+      let totalTrainings = 0, totalMatches = 0;
       const rows = (appData.spieler || []).map(s => {
-        const myYes = (appData.rueckmeldungen || []).filter(r => r.Spieler_ID === s.Spieler_ID && r.Status === 'Zusage');
-        const trainCount = myYes.filter(r => trainingIds.has(r.Termin_ID)).length;
-        const matchCount = myYes.filter(r => matchIds.has(r.Termin_ID)).length;
-        const allCount = trainCount + matchCount;
-        const quote = totalAll > 0 ? Math.round((allCount / totalAll) * 100) : 0;
-        return { name: s.Name, trainCount, matchCount, allCount, quote };
+        const st = getSpielerStats(s.Spieler_ID);
+        totalTrainings = st.totalTrainings;
+        totalMatches = st.totalSpiele;
+        return { name: s.Name, trainCount: st.trainCount, matchCount: st.spieltage, quote: st.quote };
       });
 
       const avgQuote = rows.length ? Math.round(rows.reduce((sum, r) => sum + r.quote, 0) / rows.length) : 0;
@@ -3423,14 +3557,14 @@
           <p class="text-base font-extrabold text-[#0D1B2A]">${totalMatches}</p>
         </div>
         <div class="bg-[#0D1B2A] p-2.5 rounded-2xl">
-          <p class="text-[10px] font-bold text-[#D4E600]">Team-Schnitt</p>
+          <p class="text-[10px] font-bold text-[#D4E600]">Ø Training</p>
           <p class="text-base font-extrabold text-white">${avgQuote}%</p>
         </div>
       `;
 
       const sortMode = document.getElementById('statsSortSelect')?.value || 'quote';
       rows.sort((a, b) => {
-        if (sortMode === 'training') return b.trainCount - a.trainCount || b.quote - a.quote;
+        if (sortMode === 'training') return b.matchCount - a.matchCount || b.quote - a.quote;
         if (sortMode === 'name') return a.name.localeCompare(b.name, 'de');
         return b.quote - a.quote || b.trainCount - a.trainCount;
       });
@@ -3443,7 +3577,7 @@
               <span class="font-extrabold text-[#0D1B2A]">${escapeHtml(r.name)}</span>
               <div class="flex items-center gap-2 text-[11px]">
                 <span class="text-slate-500 font-semibold">Tr: <strong>${r.trainCount}/${totalTrainings}</strong></span>
-                <span class="text-slate-500 font-semibold">Sp: <strong>${r.matchCount}/${totalMatches}</strong></span>
+                <span class="text-slate-500 font-semibold">Spieltage: <strong>${r.matchCount}</strong></span>
                 <span class="font-extrabold text-[#0D1B2A] bg-white px-2 py-0.5 rounded-lg border border-slate-200">${r.quote}%</span>
               </div>
             </div>
@@ -3556,7 +3690,7 @@
               ${status === 'Zusage' && kaderStatus === 'Warteliste' ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Warteliste</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-              ${isHeadTrainer ? `<span class="text-[10px] text-slate-400 font-semibold">${trainCount}× Training</span>` : ''}
+              ${isTrainer ? statsBadgeHtml(s.Spieler_ID) : ''}
               ${entry?.Kommentar ? `<span class="text-[10px] text-[#0284C7] font-semibold">• „${escapeHtml(entry.Kommentar)}“</span>` : ''}
             </div>
           </div>
@@ -3579,7 +3713,7 @@
     function autoSelectTrainingByAttendance() {
       const terminId = document.getElementById('trainingTerminSelect').value;
       const trZusagen = (appData.trainerRueckmeldungen || []).filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
-      if (trZusagen.length === 0) return alert('Bitte zuerst Trainer-Zusage eintragen.');
+      if (trZusagen.length === 0) return showToast('Bitte zuerst Trainer-Zusage eintragen.');
       const maxSlots = trZusagen.length * appData.maxKinderProTrainer;
       const zusagen = (appData.rueckmeldungen || []).filter(r => r.Termin_ID === terminId && r.Status === 'Zusage');
       const sorted = [...zusagen].sort((a, b) => getTrainingAttendanceCount(b.Spieler_ID) - getTrainingAttendanceCount(a.Spieler_ID));
@@ -3596,7 +3730,7 @@
       const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
       const text = `Hallo zusammen, für das Training am ${t ? formatDateDE(t.Datum) : ''} haben viele Kinder zugesagt! Wer kann als Spielfeld-Helfer beim Training unterstützen?`;
       navigator.clipboard.writeText(text);
-      alert('Nachricht für WhatsApp kopiert!');
+      showToast('Nachricht für WhatsApp kopiert!');
     }
 
     // =========================================================================
@@ -3757,7 +3891,7 @@
                 ${isHeadTrainer ? getStandBadge(stand) : ''}
               </div>
               <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                ${isHeadTrainer ? `<span class="text-[10px] text-slate-400 font-semibold">${trainCount}× Training</span>` : ''}
+                ${isTrainer ? statsBadgeHtml(s.Spieler_ID) : ''}
                 ${entry?.Kommentar ? `<span class="text-[10px] text-[#0284C7] font-semibold">• „${escapeHtml(entry.Kommentar)}“</span>` : ''}
               </div>
             </div>
@@ -3828,7 +3962,7 @@
     function autoSelectByAttendanceAndLevel() {
       const terminId = document.getElementById('kaderTerminSelect').value;
       const trZusagen = (appData.trainerRueckmeldungen || []).filter(tr => tr.Termin_ID === terminId && tr.Status === 'Zusage');
-      if (trZusagen.length === 0) return alert('Bitte zuerst Trainer-Zusage eintragen.');
+      if (trZusagen.length === 0) return showToast('Bitte zuerst Trainer-Zusage eintragen.');
       const maxSlots = trZusagen.length * appData.maxKinderProTrainer;
       const zusagen = (appData.rueckmeldungen || []).filter(r => r.Termin_ID === terminId && r.Status === 'Zusage');
 
@@ -3865,7 +3999,7 @@
 
       const minTotal = teamCount * MIN_SPIELER_PRO_TEAM;
       if (candidates.length < minTotal) {
-        alert(`Für ${teamCount} Teams mit mindestens ${MIN_SPIELER_PRO_TEAM} Kindern werden mindestens ${minTotal} Kinder benötigt (aktuell ${candidates.length} zugesagt).`);
+        showToast(`Für ${teamCount} Teams mit mindestens ${MIN_SPIELER_PRO_TEAM} Kindern werden mindestens ${minTotal} Kinder benötigt (aktuell ${candidates.length} zugesagt).`);
         return;
       }
 
@@ -3893,7 +4027,7 @@
       if (candidates.length === 0) candidates = allYes;
 
       if (candidates.length < MIN_SPIELER_PRO_TEAM) {
-        alert('Zu wenige Zusagen für eine Team-Einteilung.');
+        showToast('Zu wenige Zusagen für eine Team-Einteilung.');
         return;
       }
 
@@ -3937,7 +4071,7 @@
         if (list.length > 0) msg += `*${name}:* ${list.join(', ')}\n`;
       });
       navigator.clipboard.writeText(msg);
-      alert('Team-Einteilung für WhatsApp kopiert!');
+      showToast('Team-Einteilung für WhatsApp kopiert!');
     }
 
     function copyParentHelperMessage() {
@@ -3945,7 +4079,7 @@
       const t = (appData.termine || []).find(x => x.Termin_ID === terminId);
       const text = `Hallo zusammen, am ${t ? formatDateDE(t.Datum) : ''} sind viele Kinder dabei, aber nur wenige Trainer vor Ort. Wer von euch Eltern kann als Team-Betreuer ein 3v3-Feld mitbegleiten?`;
       navigator.clipboard.writeText(text);
-      alert('Nachricht für WhatsApp kopiert!');
+      showToast('Nachricht für WhatsApp kopiert!');
     }
 
     // =========================================================================
@@ -4239,13 +4373,13 @@
         identity = await checkTrainerPinOnServer(pin);
       } catch (e) {
         setSyncState(false);
-        alert(e.message || 'Verbindungsfehler');
+        showToast(e.message || 'Verbindungsfehler');
         return;
       }
       setSyncState(false);
 
       if (!identity) {
-        alert('Ungültige PIN! Bitte persönliche 4-stellige PIN eingeben.');
+        showToast('Ungültige PIN! Bitte persönliche 4-stellige PIN eingeben.');
         return;
       }
 
@@ -4320,7 +4454,7 @@
       document.getElementById('spielerAdminSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('btnAddTeamGear').classList.toggle('hidden', !isTrainer);
 
-      document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isTrainer);
       document.getElementById('nav-scouting').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('tile-scouting').classList.toggle('hidden', !isHeadTrainer);
 
@@ -4344,6 +4478,8 @@
       document.getElementById('tSaveVereinCheck').checked = false;
       document.getElementById('tNewVereinName').classList.add('hidden');
       document.getElementById('tSendPushCheck').checked = true;
+      document.getElementById('tWiederholenBis').value = '';
+      document.getElementById('tSerieWrap').classList.remove('hidden');
       filterVereinSelectByTyp();
       document.getElementById('newTerminModal').classList.remove('hidden');
     }
@@ -4368,6 +4504,8 @@
       document.getElementById('tSaveVereinCheck').checked = false;
       document.getElementById('tNewVereinName').classList.add('hidden');
       document.getElementById('tSendPushCheck').checked = false;
+      document.getElementById('tWiederholenBis').value = '';
+      document.getElementById('tSerieWrap').classList.add('hidden');
       filterVereinSelectByTyp();
       document.getElementById('newTerminModal').classList.remove('hidden');
     }
@@ -4389,7 +4527,9 @@
       const vereinName = document.getElementById('tNewVereinName').value || titel;
       const sendPush = document.getElementById('tSendPushCheck').checked;
 
-      if (!datum || !titel) return alert('Bitte Datum und Titel ausfüllen.');
+      if (!datum || !titel) return showToast('Bitte Datum und Titel ausfüllen.', 'error');
+      const wiederholenBis = editTerminId ? '' : (document.getElementById('tWiederholenBis').value || '');
+      if (wiederholenBis && wiederholenBis <= datum) return showToast('„Wiederholen bis“ muss nach dem ersten Datum liegen.', 'error');
       closeNewTerminModal();
 
       if (editTerminId) {
@@ -4435,8 +4575,11 @@
         platzart: platzart,
         saveAsVerein: saveVerein,
         vereinsname: vereinName,
+        wiederholenBis: wiederholenBis,
         sendPush: sendPush
-      });
+      }).then(() => {
+        if (wiederholenBis) showToast('Terminserie angelegt ✓', 'success');
+      }).catch(() => {});
     }
 
     function deleteTermin(terminId) {
@@ -4465,7 +4608,7 @@
 
     function submitNewUebung() {
       const titel = document.getElementById('uTitel').value;
-      if (!titel) return alert('Bitte Titel eingeben.');
+      if (!titel) return showToast('Bitte Titel eingeben.');
       closeNewUebungModal();
       apiPost('createUebung', {
         trainerPin: currentTrainerPin, titel: titel,
@@ -4503,9 +4646,11 @@
           }
         }
       } catch (e) {}
+      try { initInstallGuide(); } catch (e) {}
       switchTab('news');
       syncFromServer();
     })();
   </script>
+  <div id="toastHost" aria-live="polite" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px;"></div>
 </body>
 </html
