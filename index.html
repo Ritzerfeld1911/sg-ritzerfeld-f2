@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=2">
+  <link rel="stylesheet" href="app.css?v=3">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -43,6 +43,8 @@
     .syncing-dot { animation: pulseBar 0.9s infinite; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .kifu-rule > summary { list-style: none; cursor: pointer; }
+    .kifu-rule > summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body class="pb-28">
@@ -153,6 +155,14 @@
           <circle cx="12" cy="12" r="2.8" stroke="#ffffff" stroke-width="1.6"/>
         </svg>
         <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Leitbild</span>
+      </button>
+
+      <button type="button" onclick="switchTab('regeln')" id="tile-regeln" class="tile-btn shrink-0 snap-start bg-[#0D1B2A] text-slate-200 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-slate-800 transition-all">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="url(#gradEmerald)"/>
+          <path d="M12 5v14M2.5 9.5h3v5h-3M21.5 9.5h-3v5h3" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>
+        <span class="text-xs font-extrabold tracking-tight whitespace-nowrap">Regeln</span>
       </button>
 
       <button type="button" onclick="switchTab('uebungen')" id="tile-uebungen" class="tile-btn shrink-0 snap-start bg-[#0D1B2A] text-slate-200 py-2 px-3.5 rounded-full shadow-md inline-flex items-center gap-1.5 border border-slate-800 transition-all">
@@ -712,6 +722,331 @@
       </div>
     </section>
 
+    <!-- TAB: KINDERFUSSBALL-REGELN (FVM / Kreis Aachen) -->
+    <section id="view-regeln" class="hidden space-y-4">
+      <div class="sg-card p-5 rounded-3xl space-y-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] flex items-center justify-center shrink-0 icon-badge">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" fill="url(#gradEmerald)"/>
+              <path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3" stroke="#ffffff" stroke-width="1.5"/>
+              <circle cx="12" cy="12" r="2" stroke="#D4E600" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-[#0D1B2A]">Kinderfußball-Regeln F-Jugend</h2>
+            <p class="text-[11px] text-slate-500">Fußballkreis Aachen im FVM · Saison 2026/27 · Jahrgänge 2018/2019</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Seit der Saison 2024/25 spielen alle F-Jugenden in Deutschland nach den neuen DFB-Spielformen: kleine Teams, viele kleine Felder, jedes Kind ist ständig am Ball. Statt Meisterschaft gibt es <strong>Spielefeste</strong> ohne Tabellen und ohne Schiedsrichter.
+        </p>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <p class="text-sm font-extrabold text-[#0D1B2A]">3 gegen 3</p>
+            <p class="text-[10px] text-slate-500">auf 4 Minitore, ohne Torwart</p>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <p class="text-sm font-extrabold text-[#0D1B2A]">ca. 25 × 20 m</p>
+            <p class="text-[10px] text-slate-500">Spielfeld</p>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <p class="text-sm font-extrabold text-[#0D1B2A]">7 Minuten</p>
+            <p class="text-[10px] text-slate-500">pro Spiel, ca. 1 Min. Pause</p>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <p class="text-sm font-extrabold text-[#0D1B2A]">Ball Größe 3</p>
+            <p class="text-[10px] text-slate-500">290 g</p>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <p class="text-sm font-extrabold text-[#0D1B2A]">Schusszone 6 m</p>
+            <p class="text-[10px] text-slate-500">Tore zählen nur von dort</p>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <p class="text-sm font-extrabold text-[#0D1B2A]">Kein Schiri</p>
+            <p class="text-[10px] text-slate-500">keine Tabellen</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRAFIK 1: 3 gegen 3 auf Minitore -->
+      <div class="sg-card p-5 rounded-3xl space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#0D1B2A]">Spielfeld 3 gegen 3 auf 4 Minitore</h3>
+          <p class="text-[11px] text-slate-500">Normalform für U8 und U9</p>
+        </div>
+        <svg viewBox="0 0 320 262" class="w-full h-auto" role="img" aria-label="Spielfeld 25 mal 20 Meter mit vier Minitoren und zwei Schusszonen von 6 Metern">
+          <!-- Rasen -->
+          <rect x="35" y="30" width="250" height="200" fill="#3E9B4F"/>
+          <rect x="35" y="30" width="50" height="200" fill="#46A657"/>
+          <rect x="135" y="30" width="50" height="200" fill="#46A657"/>
+          <rect x="235" y="30" width="50" height="200" fill="#46A657"/>
+          <!-- Schusszonen -->
+          <rect x="35" y="30" width="60" height="200" fill="#D4E600" fill-opacity="0.32"/>
+          <rect x="225" y="30" width="60" height="200" fill="#D4E600" fill-opacity="0.32"/>
+          <line x1="95" y1="30" x2="95" y2="230" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <line x1="225" y1="30" x2="225" y2="230" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <!-- Hütchen an der Schusszone -->
+          <path d="M95 26l-3.5 7h7z M95 227l-3.5 7h7z M225 26l-3.5 7h7z M225 227l-3.5 7h7z" fill="#F97316"/>
+          <!-- Außenlinien + Mittellinie -->
+          <rect x="35" y="30" width="250" height="200" fill="none" stroke="#ffffff" stroke-width="2"/>
+          <line x1="160" y1="30" x2="160" y2="230" stroke="#ffffff" stroke-width="1.6"/>
+          <!-- Minitore (max. 2 x 1,2 m) -->
+          <rect x="25" y="52" width="10" height="20" rx="1.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1.4"/>
+          <rect x="25" y="188" width="10" height="20" rx="1.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1.4"/>
+          <rect x="285" y="52" width="10" height="20" rx="1.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1.4"/>
+          <rect x="285" y="188" width="10" height="20" rx="1.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1.4"/>
+          <!-- Wechselzone -->
+          <rect x="145" y="231" width="30" height="9" rx="2" fill="#0D1B2A"/>
+          <text x="160" y="238" text-anchor="middle" font-size="6.5" font-weight="800" fill="#D4E600">WECHSEL</text>
+          <!-- Spieler -->
+          <g fill="#009FE3" stroke="#ffffff" stroke-width="1.5">
+            <circle cx="70" cy="100" r="6"/><circle cx="120" cy="150" r="6"/><circle cx="135" cy="80" r="6"/>
+          </g>
+          <g fill="#D4E600" stroke="#0D1B2A" stroke-width="1.5">
+            <circle cx="250" cy="160" r="6"/><circle cx="200" cy="90" r="6"/><circle cx="185" cy="170" r="6"/>
+          </g>
+          <circle cx="145" cy="132" r="3.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1"/>
+          <!-- Beschriftung -->
+          <text x="65" y="133" text-anchor="middle" font-size="9" font-weight="800" fill="#0D1B2A">SCHUSS-</text>
+          <text x="65" y="143" text-anchor="middle" font-size="9" font-weight="800" fill="#0D1B2A">ZONE</text>
+          <text x="255" y="133" text-anchor="middle" font-size="9" font-weight="800" fill="#0D1B2A">SCHUSS-</text>
+          <text x="255" y="143" text-anchor="middle" font-size="9" font-weight="800" fill="#0D1B2A">ZONE</text>
+          <!-- Maße -->
+          <g stroke="#0D1B2A" stroke-width="1" fill="none">
+            <line x1="35" y1="14" x2="285" y2="14"/><path d="M41 10.5L35 14l6 3.5M279 10.5l6 3.5-6 3.5"/>
+            <line x1="12" y1="30" x2="12" y2="230"/><path d="M8.5 36L12 30l3.5 6M8.5 224l3.5 6 3.5-6"/>
+            <line x1="35" y1="250" x2="95" y2="250"/><path d="M40 247l-5 3 5 3M90 247l5 3-5 3"/>
+          </g>
+          <rect x="140" y="7" width="40" height="13" rx="3" fill="#ffffff"/>
+          <text x="160" y="17.5" text-anchor="middle" font-size="10" font-weight="800" fill="#0D1B2A">ca. 25 m</text>
+          <rect x="3" y="120" width="18" height="20" fill="#ffffff"/>
+          <text x="12" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="#0D1B2A" transform="rotate(-90 12 130)">ca. 20 m</text>
+          <rect x="54" y="244" width="22" height="13" rx="3" fill="#ffffff"/>
+          <text x="65" y="254" text-anchor="middle" font-size="10" font-weight="800" fill="#0D1B2A">6 m</text>
+          <text x="300" y="250" text-anchor="end" font-size="8" font-weight="700" fill="#64748B">Minitor max. 2 × 1,2 m</text>
+        </svg>
+        <ul class="text-xs text-slate-600 leading-relaxed space-y-1 list-disc pl-4">
+          <li>Jede Mannschaft verteidigt <strong>zwei Minitore</strong> und greift die zwei gegenüberliegenden an.</li>
+          <li>Die <strong>Schusszone</strong> ist ca. 6 m tief (Hütchen am Rand). Ein Tor zählt nur, wenn aus der Schusszone geschossen wurde.</li>
+          <li>Gewechselt wird <strong>fliegend in der Wechselzone</strong> an der Mittellinie.</li>
+        </ul>
+      </div>
+
+      <!-- GRAFIK 2: 3+TW auf Jugendtore (nur U9) -->
+      <div class="sg-card p-5 rounded-3xl space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#0D1B2A]">Variante U9: 3 + Torwart auf 2 Jugendtore</h3>
+          <p class="text-[11px] text-slate-500">Nur U9 (Jahrgang 2018). U8 spielt ausschließlich auf Minitore.</p>
+        </div>
+        <svg viewBox="0 0 320 262" class="w-full h-auto" role="img" aria-label="Spielfeld 25 mal 20 Meter mit zwei Jugendtoren, Strafraum 10 mal 6 Meter, Tore nur aus der gegnerischen Hälfte">
+          <rect x="35" y="30" width="250" height="200" fill="#3E9B4F"/>
+          <rect x="35" y="30" width="50" height="200" fill="#46A657"/>
+          <rect x="135" y="30" width="50" height="200" fill="#46A657"/>
+          <rect x="235" y="30" width="50" height="200" fill="#46A657"/>
+          <!-- Angriffshälfte Blau markiert -->
+          <rect x="160" y="30" width="125" height="200" fill="#009FE3" fill-opacity="0.18"/>
+          <rect x="35" y="30" width="250" height="200" fill="none" stroke="#ffffff" stroke-width="2"/>
+          <line x1="160" y1="30" x2="160" y2="230" stroke="#D4E600" stroke-width="3"/>
+          <!-- Strafräume 10 x 6 m -->
+          <rect x="35" y="80" width="60" height="100" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="225" y="80" width="60" height="100" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+          <!-- Jugendtore -->
+          <rect x="23" y="105" width="12" height="50" rx="1.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1.4"/>
+          <rect x="285" y="105" width="12" height="50" rx="1.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1.4"/>
+          <!-- Spieler -->
+          <g fill="#009FE3" stroke="#ffffff" stroke-width="1.5">
+            <circle cx="45" cy="130" r="6"/><circle cx="110" cy="70" r="6"/><circle cx="190" cy="110" r="6"/><circle cx="215" cy="175" r="6"/>
+          </g>
+          <g fill="#D4E600" stroke="#0D1B2A" stroke-width="1.5">
+            <circle cx="275" cy="130" r="6"/><circle cx="240" cy="150" r="6"/><circle cx="195" cy="195" r="6"/><circle cx="130" cy="150" r="6"/>
+          </g>
+          <circle cx="202" cy="118" r="3.5" fill="#ffffff" stroke="#0D1B2A" stroke-width="1"/>
+          <path d="M206 120 L268 132" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <text x="65" y="76" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">Strafraum</text>
+          <rect x="174" y="36" width="104" height="24" rx="4" fill="#0D1B2A" fill-opacity="0.85"/>
+          <text x="226" y="46" text-anchor="middle" font-size="7.5" font-weight="800" fill="#D4E600">Blau darf ab hier</text>
+          <text x="226" y="55" text-anchor="middle" font-size="7.5" font-weight="800" fill="#D4E600">aufs Tor schießen</text>
+          <!-- Maße -->
+          <g stroke="#0D1B2A" stroke-width="1" fill="none">
+            <line x1="35" y1="14" x2="285" y2="14"/><path d="M41 10.5L35 14l6 3.5M279 10.5l6 3.5-6 3.5"/>
+            <line x1="12" y1="30" x2="12" y2="230"/><path d="M8.5 36L12 30l3.5 6M8.5 224l3.5 6 3.5-6"/>
+            <line x1="35" y1="250" x2="95" y2="250"/><path d="M40 247l-5 3 5 3M90 247l5 3-5 3"/>
+          </g>
+          <rect x="140" y="7" width="40" height="13" rx="3" fill="#ffffff"/>
+          <text x="160" y="17.5" text-anchor="middle" font-size="10" font-weight="800" fill="#0D1B2A">ca. 25 m</text>
+          <rect x="3" y="120" width="18" height="20" fill="#ffffff"/>
+          <text x="12" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="#0D1B2A" transform="rotate(-90 12 130)">ca. 20 m</text>
+          <rect x="54" y="244" width="22" height="13" rx="3" fill="#ffffff"/>
+          <text x="65" y="254" text-anchor="middle" font-size="10" font-weight="800" fill="#0D1B2A">6 m</text>
+          <text x="300" y="250" text-anchor="end" font-size="8" font-weight="700" fill="#64748B">Strafraum 10 m breit, 6 m tief</text>
+        </svg>
+        <ul class="text-xs text-slate-600 leading-relaxed space-y-1 list-disc pl-4">
+          <li>Hier gibt es <strong>keine Schusszone</strong>: Tore zählen nur, wenn aus der <strong>gegnerischen Hälfte</strong> geschossen wurde (Mittellinie).</li>
+          <li>Strafraum ca. 10 m breit und 6 m tief. Ein Foul darin gibt <strong>keinen Elfmeter</strong>, sondern einen indirekten Freistoß.</li>
+          <li>Auf einem Spielfest gibt es höchstens zwei solcher Felder, ganz oben und ganz unten liegen immer Minitor-Felder.</li>
+        </ul>
+      </div>
+
+      <!-- GRAFIK 3: Spielefest -->
+      <div class="sg-card p-5 rounded-3xl space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#0D1B2A]">So läuft ein Spielefest</h3>
+          <p class="text-[11px] text-slate-500">4 bis 8 kleine Felder auf einer Platzhälfte</p>
+        </div>
+        <svg viewBox="0 0 320 236" class="w-full h-auto" role="img" aria-label="Spielefest mit vier Feldern nebeneinander, Gewinner wechseln ein Feld weiter, Verlierer eins zurück, Zuschauer mit 15 Meter Abstand">
+          <rect x="10" y="10" width="300" height="150" rx="6" fill="#3E9B4F"/>
+          <g fill="#46A657" stroke="#ffffff" stroke-width="1.6">
+            <rect x="22" y="30" width="62" height="100"/>
+            <rect x="94" y="30" width="62" height="100"/>
+            <rect x="166" y="30" width="62" height="100"/>
+            <rect x="238" y="30" width="62" height="100"/>
+          </g>
+          <g stroke="#ffffff" stroke-width="1.2">
+            <line x1="22" y1="80" x2="84" y2="80"/><line x1="94" y1="80" x2="156" y2="80"/>
+            <line x1="166" y1="80" x2="228" y2="80"/><line x1="238" y1="80" x2="300" y2="80"/>
+          </g>
+          <g fill="#ffffff">
+            <rect x="30" y="26" width="10" height="4"/><rect x="66" y="26" width="10" height="4"/><rect x="30" y="130" width="10" height="4"/><rect x="66" y="130" width="10" height="4"/>
+            <rect x="102" y="26" width="10" height="4"/><rect x="138" y="26" width="10" height="4"/><rect x="102" y="130" width="10" height="4"/><rect x="138" y="130" width="10" height="4"/>
+            <rect x="174" y="26" width="10" height="4"/><rect x="210" y="26" width="10" height="4"/><rect x="174" y="130" width="10" height="4"/><rect x="210" y="130" width="10" height="4"/>
+            <rect x="246" y="26" width="10" height="4"/><rect x="282" y="26" width="10" height="4"/><rect x="246" y="130" width="10" height="4"/><rect x="282" y="130" width="10" height="4"/>
+          </g>
+          <g font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">
+            <text x="53" y="60">1</text><text x="125" y="60">2</text><text x="197" y="60">3</text><text x="269" y="60">4</text>
+          </g>
+          <!-- Pfeile Gewinner/Verlierer -->
+          <g stroke="#D4E600" stroke-width="2.2" fill="none" stroke-linecap="round">
+            <path d="M60 105 Q89 92 118 105"/><path d="M132 105 Q161 92 190 105"/><path d="M204 105 Q233 92 262 105"/>
+          </g>
+          <g fill="#D4E600"><path d="M118 105l-7-1 4-5z"/><path d="M190 105l-7-1 4-5z"/><path d="M262 105l-7-1 4-5z"/></g>
+          <g stroke="#ffffff" stroke-width="1.6" fill="none" stroke-dasharray="3 3" stroke-linecap="round">
+            <path d="M118 117 Q89 128 60 117"/><path d="M190 117 Q161 128 132 117"/><path d="M262 117 Q233 128 204 117"/>
+          </g>
+          <!-- Zuschauerzone -->
+          <line x1="10" y1="168" x2="310" y2="168" stroke="#94A3B8" stroke-width="1" stroke-dasharray="4 3"/>
+          <g stroke="#0D1B2A" stroke-width="1" fill="none">
+            <line x1="300" y1="161" x2="300" y2="194"/><path d="M297 166l3-5 3 5M297 189l3 5 3-5"/>
+          </g>
+          <text x="294" y="182" text-anchor="end" font-size="9" font-weight="800" fill="#0D1B2A">ca. 15 m</text>
+          <rect x="10" y="196" width="300" height="30" rx="6" fill="#E2E8F0"/>
+          <text x="160" y="215" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">Eltern &amp; Zuschauer – nicht hinter den Toren</text>
+          <!-- Legende -->
+          <text x="20" y="182" font-size="8.5" font-weight="800" fill="#4D7C0F">━ Gewinner: ein Feld weiter</text>
+          <text x="150" y="182" font-size="8.5" font-weight="800" fill="#64748B">┅ Verlierer: eins zurück</text>
+        </svg>
+        <ul class="text-xs text-slate-600 leading-relaxed space-y-1 list-disc pl-4">
+          <li><strong>Königsturnier:</strong> Nach jedem Spiel wechseln die Gewinner ein Feld weiter, die Verlierer eins zurück. So spielen bald ähnlich starke Teams gegeneinander.</li>
+          <li>Nach der Hälfte der Runden gibt es ca. 10 Minuten Erholungspause. Ein Spielefest dauert höchstens 3 Stunden.</li>
+          <li>Ergebnisse werden nicht in Tabellen gesammelt, es gibt keinen Turniersieger.</li>
+        </ul>
+      </div>
+
+      <!-- ALLE REGELN -->
+      <div class="sg-card p-5 rounded-3xl space-y-2.5">
+        <h3 class="text-sm font-extrabold text-[#0D1B2A]">Alle Regeln im Detail</h3>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70" open>
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Spielform & Mannschaft<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p><strong>U8 (Jahrgang 2019):</strong> 3 gegen 3 auf 4 Minitore, keine Jugendtore.</p>
+            <p><strong>U9 (Jahrgang 2018):</strong> 3 gegen 3 auf 4 Minitore oder 3 + Torwart gegen 3 + Torwart auf 2 Jugendtore.</p>
+            <p>Zu jedem Team gehören 1 bis 3 Rotationsspieler. Spieler verschiedener Teams dürfen gemischt werden.</p>
+          </div>
+        </details>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Spielzeit & Pausen<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p>Ein Spiel dauert <strong>7 Minuten</strong>. Zwischen den Spielen ca. 1 Minute Pause zum Feldwechsel.</p>
+            <p>Nach der Hälfte der Runden ca. 10 Minuten Erholungspause. Das ganze Spielefest dauert höchstens 3 Stunden.</p>
+          </div>
+        </details>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Rotation & Wechsel<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p>Ein Rotationsspieler kommt <strong>spätestens nach 1 bis 2 Minuten</strong> ins Spiel. Gewechselt wird fliegend in der Wechselzone an der Mittellinie.</p>
+            <p><strong>Wichtig:</strong> Kein Kind darf eine ganze Runde aussetzen. Alle spielen ungefähr gleich viel.</p>
+          </div>
+        </details>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Überzahl bei 3 Toren Rückstand<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p>Liegt ein Team mit <strong>3 oder mehr Toren</strong> hinten, darf es einen Spieler mehr aufs Feld schicken. Ist der Abstand wieder bei 1 Tor, wird wieder mit gleich vielen Spielern gespielt.</p>
+            <p>Hat das zurückliegende Team keinen Rotationsspieler, nimmt das führende Team einen Spieler raus.</p>
+          </div>
+        </details>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Anstoß, Seitenaus, Toraus & Ecke<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-[11px] border-collapse">
+                <thead>
+                  <tr class="text-[#0D1B2A]">
+                    <th class="py-1.5 pr-2 font-extrabold"></th>
+                    <th class="py-1.5 pr-2 font-extrabold">Minitore</th>
+                    <th class="py-1.5 font-extrabold">Jugendtore (U9)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 align-top">
+                  <tr><td class="py-1.5 pr-2 font-bold text-[#0D1B2A]">Anstoß</td><td class="py-1.5 pr-2" colspan="2">Münzwurf oder Schere-Stein-Papier. Gegner mind. 3 m entfernt in der eigenen Hälfte.</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-bold text-[#0D1B2A]">Seitenaus</td><td class="py-1.5 pr-2"><strong>Eindribbeln oder Einpassen</strong>, Gegner ca. 3 m weg. Kein direktes Tor.</td><td class="py-1.5">Einwurf</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-bold text-[#0D1B2A]">Toraus</td><td class="py-1.5 pr-2">Von der Torauslinie eindribbeln oder einpassen. Kein Gegner in der Schusszone.</td><td class="py-1.5">Abstoß ca. 2 bis 3 m vor dem Tor</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-bold text-[#0D1B2A]">Nach einem Tor</td><td class="py-1.5 pr-2">Von der Torauslinie eindribbeln oder einpassen.</td><td class="py-1.5">Anstoß</td></tr>
+                  <tr><td class="py-1.5 pr-2 font-bold text-[#0D1B2A]">Ecke</td><td class="py-1.5 pr-2">Vom Hütchen der Schusszone eindribbeln oder einpassen. Kein direktes Tor.</td><td class="py-1.5">Als Flanke oder Pass</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Foul, Freistoß & Grätschen<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p>Nach einem Foul gibt es einen <strong>indirekten Freistoß</strong> oder Eindribbeln. Daraus kann kein direktes Tor fallen. Die Gegner halten mindestens 3 m Abstand.</p>
+            <p>Es gibt <strong>keinen Elfmeter</strong>: Auch ein Foul im Strafraum ist ein indirekter Freistoß.</p>
+            <p><strong>Grätschen ist grundsätzlich verboten.</strong></p>
+          </div>
+        </details>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Torwart (nur 3 + TW in der U9)<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p>Der Torwart soll aktiv mitspielen. Er eröffnet das Spiel <strong>ohne Abschlag oder Abwurf über die Mittellinie</strong>.</p>
+            <p>Rückpässe darf er nicht mit den Händen aufnehmen, und er soll den Ball nicht ständig in die Hand nehmen. Das wird nicht bestraft, sondern von den Betreuern erklärt.</p>
+          </div>
+        </details>
+
+        <details class="kifu-rule group rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="p-3.5 font-extrabold text-xs text-[#0D1B2A] flex justify-between items-center">Ohne Schiedsrichter: Fair Play<span class="text-[#009FE3] group-open:rotate-45 transition text-base leading-none">+</span></summary>
+          <div class="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <p>Die Kinder achten selbst auf die Regeln und klären Situationen untereinander. Nur bei Streit helfen die Betreuer.</p>
+            <p>Der gastgebende Verein stellt einen Spielefestleiter, der für Aufbau und Regeln verantwortlich ist.</p>
+            <p>Pro Team steht ein Betreuer am Spielfeldrand und coacht sehr zurückhaltend, ohne Kommandos.</p>
+          </div>
+        </details>
+
+        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-[#009FE3]/25 space-y-1">
+          <p class="font-extrabold text-xs text-[#0D1B2A]">Für euch Eltern: „Lasst die Kinder spielen!“</p>
+          <p class="text-xs text-slate-600 leading-relaxed">Bitte ca. <strong>15 m Abstand</strong> zum Spielfeld halten und nicht hinter den Toren stehen. Keine Anweisungen ins Spiel rufen: Die Kinder sollen selbst entscheiden. Anfeuern und Applaus für beide Teams sind natürlich willkommen.</p>
+        </div>
+      </div>
+
+      <!-- QUELLEN -->
+      <div class="sg-card p-5 rounded-3xl space-y-2">
+        <h3 class="text-sm font-extrabold text-[#0D1B2A]">Quellen</h3>
+        <ul class="text-[11px] text-slate-600 leading-relaxed space-y-1.5 list-disc pl-4">
+          <li><a class="text-[#0284C7] font-bold underline" href="https://aachen.fvm.de/service/downloads/uebersicht/herunterladen/durchfuehrungsbestimmungen-und-richtlinien-jugend-2627/" target="_blank" rel="noopener">Fußballkreis Aachen (FVM): Richtlinien und Durchführungsbestimmungen Jugend 2026/27, Anhang II E-/F-Jugend und Bambini</a> (Stand 22.07.2026)</li>
+          <li><a class="text-[#0284C7] font-bold underline" href="https://www.fvm.de/kinderfussball/" target="_blank" rel="noopener">Fußball-Verband Mittelrhein: Kinderfußball</a></li>
+          <li><a class="text-[#0284C7] font-bold underline" href="https://www.dfb.de/news/detail/faq-alles-zu-den-neuen-spielformen-im-kinderfussball-236371/" target="_blank" rel="noopener">DFB: FAQ zu den neuen Spielformen im Kinderfußball</a></li>
+        </ul>
+        <p class="text-[10px] text-slate-400 leading-relaxed">Zusammenfassung in eigenen Worten, Grafiken selbst gezeichnet, Maße ca. Bei Abweichungen gilt die Ausschreibung des jeweiligen Spielefests. Hallenturniere haben oft eigene Regeln des Ausrichters.</p>
+      </div>
+    </section>
+
     <!-- TAB 6: ÜBUNGEN -->
     <section id="view-uebungen" class="hidden space-y-3">
       <div id="trainerUebungControls" class="hidden">
@@ -880,6 +1215,13 @@
           <line x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="1.8"/>
         </svg>
         <span class="text-[9px]">Leitbild</span>
+      </button>
+      <button type="button" onclick="switchTab('regeln')" id="nav-regeln" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 5v14M2.5 9.5h3v5h-3M21.5 9.5h-3v5h3" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <span class="text-[9px]">Regeln</span>
       </button>
       <button type="button" onclick="switchTab('uebungen')" id="nav-uebungen" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
@@ -4289,7 +4631,7 @@
       });
     }
 
-    const ROLE_TABS = ['news', 'start', 'termine', 'training', 'kader', 'team', 'uebungen', 'kasse', 'scouting'];
+    const ROLE_TABS = ['news', 'start', 'termine', 'training', 'kader', 'team', 'regeln', 'uebungen', 'kasse', 'scouting'];
 
     // Welche Reiter darf die aktuelle Rolle sehen?
     function isTabAllowed(tab) {
@@ -4300,16 +4642,19 @@
     }
 
     function applyRoleTabVisibility() {
+      // Unten max. 9 Symbole: bei Admins steht "Regeln" nur oben in der Leiste
+      const navTabs = ROLE_TABS.filter(t => isTabAllowed(t));
+      const hideRegelnNav = navTabs.length > 9;
       ROLE_TABS.forEach(t => {
         const allowed = isTabAllowed(t);
         const nav = document.getElementById('nav-' + t);
         const tile = document.getElementById('tile-' + t);
-        if (nav) nav.classList.toggle('hidden', !allowed);
+        if (nav) nav.classList.toggle('hidden', !allowed || (t === 'regeln' && hideRegelnNav));
         if (tile) tile.classList.toggle('hidden', !allowed);
       });
       const bottomGrid = document.getElementById('bottomNavGrid');
       if (bottomGrid) {
-        const cols = ROLE_TABS.filter(t => isTabAllowed(t)).length;
+        const cols = navTabs.length - (hideRegelnNav ? 1 : 0);
         bottomGrid.className = `max-w-lg mx-auto grid grid-cols-${cols} py-2`;
       }
     }
@@ -4319,7 +4664,7 @@
         tab = 'news';
       }
 
-      ['start', 'news', 'termine', 'training', 'kader', 'team', 'uebungen', 'kasse', 'scouting'].forEach(t => {
+      ROLE_TABS.forEach(t => {
         const view = document.getElementById('view-' + t);
         const nav = document.getElementById('nav-' + t);
         const tile = document.getElementById('tile-' + t);
