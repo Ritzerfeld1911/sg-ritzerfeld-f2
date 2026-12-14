@@ -2613,7 +2613,7 @@
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       if (!json || !json.valid) return null;
-      return { id: json.trainerId, name: json.trainerName, role: json.role };
+      return { id: json.trainerId, name: json.trainerName, role: json.role, eigeneKinder: json.eigeneKinder || [] };
     }
 
     function populateTrainerSelfSelect() {
@@ -4924,6 +4924,10 @@
     }
 
     function applyStaffIdentity(pin, identity) {
+      // Eigenes Kind (im Sheet zugeordnet) direkt mit freischalten
+      const vorherAuswahl = localStorage.getItem('sg_f2_selected_child');
+      (identity.eigeneKinder || []).forEach(k => { if (k && k.spielerId && k.pin) saveParentPinLocally(k.spielerId, k.pin); });
+      if (vorherAuswahl && getSavedPins()[vorherAuswahl]) localStorage.setItem('sg_f2_selected_child', vorherAuswahl);
       currentTrainerPin = pin;
       currentTrainerId = identity.id;
       currentTrainerName = identity.name;
@@ -5367,7 +5371,7 @@
         input.value = '';
         err.classList.add('hidden');
         if (json.kind === 'staff') {
-          applyStaffIdentity(pin, { id: json.trainerId, name: json.trainerName, role: json.role });
+          applyStaffIdentity(pin, { id: json.trainerId, name: json.trainerName, role: json.role, eigeneKinder: json.eigeneKinder || [] });
         } else {
           (json.kinder || []).forEach(k => saveParentPinLocally(k.spielerId, pin));
           hideLoginGate();
