@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=4">
+  <link rel="stylesheet" href="app.css?v=5">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -390,6 +390,15 @@
       </div>
 
       <div id="teamNewsFullList" class="space-y-3"></div>
+
+      <button type="button" onclick="openKalenderModal()" class="w-full sg-card p-4 rounded-3xl flex items-center gap-3 text-left hover:ring-2 hover:ring-[#009FE3] transition">
+        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#009FE3] to-[#0D1B2A] flex items-center justify-center shrink-0 text-lg">📅</span>
+        <span class="flex-1">
+          <span class="block text-sm font-extrabold text-[#0D1B2A]">Termine im Handykalender</span>
+          <span class="block text-[11px] text-slate-500">Einmal abonnieren, dann sind alle Termine automatisch im Kalender.</span>
+        </span>
+      </button>
+      <p class="text-center text-[11px] text-slate-400 pt-1"><button type="button" onclick="openRechtliches('impressum')" class="underline">Impressum</button> · <button type="button" onclick="openRechtliches('datenschutz')" class="underline">Datenschutz</button></p>
     </section>
 
     <!-- TAB 3: AN- & ABMELDUNG -->
@@ -1331,6 +1340,68 @@
         <button type="submit" id="loginGateBtn" class="w-full py-3 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white rounded-2xl text-sm font-extrabold transition">Anmelden</button>
         <p class="text-[11px] text-slate-500">PIN vergessen? Kurz bei Maik oder Markus melden.</p>
       </form>
+      <p class="text-[11px] text-sky-100/70"><button type="button" onclick="openRechtliches('impressum')" class="underline">Impressum</button> · <button type="button" onclick="openRechtliches('datenschutz')" class="underline">Datenschutz</button></p>
+    </div>
+  </div>
+
+  <!-- KALENDER-ABO -->
+  <div id="kalenderModal" class="hidden fixed inset-0 z-[70] bg-[#0D1B2A]/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onclick="if (event.target === this) closeKalenderModal()">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-md space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-[#0D1B2A]">Termine im Handykalender</h3>
+          <p class="text-xs text-slate-500 mt-1">Alle Trainings und Spieltage landen automatisch in deinem Kalender und werden alle paar Stunden aktualisiert. Es stehen keine Namen von Kindern darin.</p>
+        </div>
+        <button type="button" onclick="closeKalenderModal()" class="text-slate-400 text-2xl leading-none">×</button>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-extrabold text-[#0D1B2A]">iPhone</p>
+        <a id="kalIosLink" href="#" class="block w-full text-center py-3 bg-[#0D1B2A] text-[#D4E600] rounded-2xl text-sm font-extrabold">Kalender abonnieren</a>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs font-extrabold text-[#0D1B2A]">Android / Google Kalender</p>
+        <a id="kalGoogleLink" href="#" target="_blank" rel="noopener" class="block w-full text-center py-3 bg-[#009FE3] text-white rounded-2xl text-sm font-extrabold">In Google Kalender hinzufügen</a>
+        <p class="text-[11px] text-slate-500 leading-snug">Klappt das nicht: Link unten kopieren, im Browser calendar.google.com öffnen, links bei „Weitere Kalender“ auf + tippen, „Per URL“ wählen und den Link einfügen.</p>
+      </div>
+      <div class="flex gap-2">
+        <input id="kalUrlField" readonly class="flex-1 min-w-0 p-2 text-[11px] border border-slate-200 rounded-xl bg-slate-50">
+        <button type="button" onclick="copyKalenderUrl()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-extrabold text-[#0D1B2A]">Kopieren</button>
+      </div>
+      <p class="text-[11px] text-slate-400">Bitte den Link nur im Team teilen.</p>
+    </div>
+  </div>
+
+  <!-- IMPRESSUM & DATENSCHUTZ -->
+  <div id="rechtlichesModal" class="hidden fixed inset-0 z-[80] bg-[#0D1B2A]/70 backdrop-blur-sm flex items-center justify-center p-3" onclick="if (event.target === this) closeRechtliches()">
+    <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 pt-4 pb-2 border-b border-slate-100">
+        <div class="flex gap-3 text-xs font-extrabold">
+          <button type="button" onclick="openRechtliches('impressum')" class="text-[#009FE3]">Impressum</button>
+          <button type="button" onclick="openRechtliches('datenschutz')" class="text-[#009FE3]">Datenschutz</button>
+        </div>
+        <button type="button" onclick="closeRechtliches()" class="text-slate-400 text-2xl leading-none">×</button>
+      </div>
+      <div class="overflow-y-auto px-5 py-4 text-[13px] text-slate-700 leading-relaxed space-y-3">
+        <h3 id="rechtImpressum" class="text-lg font-extrabold text-[#0D1B2A]">Impressum</h3>
+        <p class="text-xs text-slate-500">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</p>
+        <p><strong>Sportverein „UNION“ Ritzerfeld 1911 e.V.</strong> (SV Union 1911 Ritzerfeld e.V.)<br>Sitz: Herzogenrath<br>Geschäftsstelle<br>Kettelerstr. 8<br>52134 Herzogenrath</p>
+        <p>Vertreten durch den 1. Vorsitzenden Wolfgang Hammes</p>
+        <p>Telefon: +49 176 22213453<br>E-Mail: <a class="text-[#009FE3] underline" href="mailto:vorsitzender@union-ritzerfeld.de">vorsitzender@union-ritzerfeld.de</a></p>
+        <p>Registereintrag: Vereinsregister beim Amtsgericht Aachen, VR 2667</p>
+        <p>Diese App wird vom Trainerteam der F2-Junioren der Jugend-Spielgemeinschaft SG Merkstein Ritzerfeld betreut. Für Inhalte, die Trainerinnen und Trainer in der App veröffentlichen (Termine, News), ist das Trainerteam verantwortlich. Für Inhalte verlinkter Seiten sind deren Betreiber verantwortlich.</p>
+
+        <h3 id="rechtDatenschutz" class="text-lg font-extrabold text-[#0D1B2A] pt-3">Datenschutzerklärung</h3>
+        <p><strong>Verantwortlich</strong> ist der Sportverein „UNION“ Ritzerfeld 1911 e.V. (Anschrift siehe Impressum), E-Mail: vorsitzender@union-ritzerfeld.de.</p>
+        <p><strong>Wofür die App da ist:</strong> Organisation von Training und Spielbetrieb der F2-Junioren, also Termine, Zu- und Absagen, Kaderplanung, Team-News, Ausrüstung und Mannschaftskasse.</p>
+        <p><strong>Welche Daten wir verarbeiten:</strong> Vor- und Nachname der Kinder, Zu- und Absagen, Telefonnummer der Eltern (nur für Trainer sichtbar), Geburtsdatum (nur für Admins zur Pflege; in der App erscheint nur ein Glückwunsch am Geburtstag), persönliche PINs, Namen und Fotos der Trainer, Fotos in Team-News sowie Buchungen der Mannschaftskasse. Ohne Anmeldung mit persönlicher PIN zeigt die App keine dieser Daten.</p>
+        <p><strong>Rechtsgrundlagen:</strong> Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Trainings- und Spielbetrieb), Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer geordneten Organisation) und für Fotos und Push-Mitteilungen Art. 6 Abs. 1 lit. a DSGVO (Einwilligung, jederzeit widerrufbar).</p>
+        <p><strong>Wo die Daten liegen:</strong> Die Daten stehen in einer Google-Tabelle des Trainerteams und werden über Google Apps Script bereitgestellt; Fotos liegen privat in Google Drive (Google Ireland Ltd., Dublin). Die App-Dateien selbst liefert GitHub Pages aus (GitHub Inc., USA); dabei wird technisch bedingt die IP-Adresse verarbeitet. Push-Mitteilungen laufen über OneSignal (OneSignal Inc., USA). Dort werden nur eine Geräte-Kennung und die interne Spieler-Nummer gespeichert, keine Namen. Für Übermittlungen in die USA gelten das EU-US Data Privacy Framework bzw. Standardvertragsklauseln.</p>
+        <p><strong>Speicherung auf deinem Gerät:</strong> Die App speichert deine PIN, eine zufällige Geräte-Kennung und eine Kopie der Team-Daten im Speicher deines Browsers, damit sie schnell und offline startet. Es gibt keine Werbung und kein Tracking. Beim Abmelden werden die Daten auf dem Gerät gelöscht.</p>
+        <p><strong>Kalender-Abo:</strong> Der Kalender-Link enthält nur Termine, Orte und Treffpunkte, keine Namen von Kindern.</p>
+        <p><strong>Wie lange:</strong> Wir speichern die Daten, solange das Kind in der Mannschaft spielt. Danach werden sie gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten (z. B. für Kassenbuchungen) bestehen.</p>
+        <p><strong>Deine Rechte:</strong> Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit, Widerspruch und Widerruf einer Einwilligung. Melde dich dafür einfach bei den Trainern oder per E-Mail beim Verein. Du kannst dich außerdem bei der Aufsichtsbehörde beschweren: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Düsseldorf.</p>
+        <p class="text-xs text-slate-400">Stand: Dezember 2026</p>
+      </div>
     </div>
   </div>
 
@@ -1839,7 +1910,7 @@
 
             ${imgUrl ? `
               <div onclick="openNewsLightbox('${imgUrl.replace(/'/g, "\\'")}', '${titleSafe.replace(/'/g, "\\'")}')" class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 cursor-pointer group">
-                <img src="${imgUrl.replace(/=w1200$/, '=w640')}" alt="${titleSafe}" loading="lazy" decoding="async" class="w-full max-h-72 object-cover group-hover:scale-[1.01] transition-transform" onerror="this.parentElement.style.display='none'">
+                <img src="${appImgSrc(imgUrl)}" ${appImgAttr(imgUrl)} alt="${titleSafe}" loading="lazy" decoding="async" class="w-full max-h-72 object-cover group-hover:scale-[1.01] transition-transform" onerror="this.parentElement.style.display='none'">
                 <span class="absolute bottom-2.5 right-2.5 bg-[#0D1B2A]/85 text-[#D4E600] text-[10px] font-extrabold px-2.5 py-1 rounded-lg backdrop-blur-xs shadow">
                   Vollbild ↗
                 </span>
@@ -2024,7 +2095,9 @@
       const img = document.getElementById('lightboxImg');
       const titleEl = document.getElementById('lightboxTitle');
       if (!modal || !img) return;
-      img.src = imgUrl;
+      img.src = appImgSrc(imgUrl);
+      const lbId = driveIdOf(imgUrl);
+      if (lbId) { img.dataset.driveId = lbId; hydrateDriveImages(); } else { delete img.dataset.driveId; }
       if (titleEl) titleEl.textContent = title || 'Team-News';
       modal.classList.remove('hidden');
     }
@@ -2417,7 +2490,7 @@
           const res = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'getData', payload: { trainerPin: currentTrainerPin, parentAuth: parentAuth } })
+            body: JSON.stringify({ deviceId: getDeviceId(), action: 'getData', payload: { trainerPin: currentTrainerPin, parentAuth: parentAuth } })
           });
           const json = await res.json();
           data = json && json.data;
@@ -2472,7 +2545,7 @@
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: action, payload: Object.assign({ parentAuth: getParentAuthList() }, payload) })
+          body: JSON.stringify({ deviceId: getDeviceId(), action: action, payload: Object.assign({ parentAuth: getParentAuthList() }, payload) })
         });
         const json = await res.json();
         if (json.error) throw new Error(json.error);
@@ -2534,7 +2607,7 @@
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'checkTrainerPin', payload: { pin: pin } })
+        body: JSON.stringify({ deviceId: getDeviceId(), action: 'checkTrainerPin', payload: { pin: pin } })
       });
       const json = await res.json();
       if (json.error) throw new Error(json.error);
@@ -2787,6 +2860,7 @@
         renderKasseTable();
       }
       renderUebungen();
+      hydrateDriveImages();
     }
 
     function changeCalMonth(delta) {
@@ -2928,7 +3002,7 @@
         card.innerHTML = `
           <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] ring-2 ring-[#009FE3] overflow-hidden flex items-center justify-center shadow-sm">
             ${tr.Foto_URL
-              ? `<img src="${tr.Foto_URL}" alt="${escapeHtml(tr.Name)}" class="w-full h-full object-cover">`
+              ? `<img src="${appImgSrc(tr.Foto_URL)}" ${appImgAttr(tr.Foto_URL)} alt="${escapeHtml(tr.Name)}" class="w-full h-full object-cover">`
               : `<span class="text-sm font-extrabold text-[#D4E600]">${initials}</span>`
             }
           </div>
@@ -5145,12 +5219,116 @@
     }
 
     // ---- Anmeldung mit persönlicher PIN (Eltern oder Trainer) ----
+    // ---------- Gerät, Fotos nur nach Anmeldung, Kalender-Abo, Rechtliches ----------
+    function getDeviceId() {
+      let id = '';
+      try { id = localStorage.getItem('sg_f2_device') || ''; } catch (e) {}
+      if (!/^[A-Za-z0-9_-]{8,48}$/.test(id)) {
+        const arr = new Uint8Array(12);
+        (window.crypto || {}).getRandomValues ? crypto.getRandomValues(arr) : arr.forEach((_, i) => { arr[i] = Math.floor(Math.random() * 256); });
+        id = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        try { localStorage.setItem('sg_f2_device', id); } catch (e) {}
+      }
+      return id;
+    }
+
+    var DRIVE_IMG_MEM = {};
+    var IMG_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    var IMG_CACHE = 'sgimg-f2';
+    var imgHydrateBusy = false, imgHydrateAgain = false;
+
+    function driveIdOf(url) {
+      const u = String(url || '');
+      const m = u.match(/googleusercontent\.com\/d\/([A-Za-z0-9_-]{20,})/) || u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{20,})/) || (u.includes('drive.google.com') && u.match(/[?&]id=([A-Za-z0-9_-]{20,})/));
+      return m ? m[1] : '';
+    }
+    function appImgSrc(url) {
+      const id = driveIdOf(url);
+      return id ? (DRIVE_IMG_MEM[id] || IMG_PIXEL) : String(url || '');
+    }
+    function appImgAttr(url) {
+      const id = driveIdOf(url);
+      return id ? `data-drive-id="${id}"` : '';
+    }
+    function imgCacheKey(id) { return new Request(location.origin + '/sgimg-f2/' + id); }
+
+    async function hydrateDriveImages() {
+      if (imgHydrateBusy) { imgHydrateAgain = true; return; }
+      imgHydrateBusy = true;
+      try {
+        const els = Array.from(document.querySelectorAll('img[data-drive-id]'));
+        const wanted = Array.from(new Set(els.map(e => e.dataset.driveId).filter(id => id && !DRIVE_IMG_MEM[id])));
+        let store = null;
+        if (wanted.length && 'caches' in window) {
+          try { store = await caches.open(IMG_CACHE); } catch (e) {}
+          if (store) for (const id of wanted) {
+            try { const r = await store.match(imgCacheKey(id)); if (r) DRIVE_IMG_MEM[id] = await r.text(); } catch (e) {}
+          }
+        }
+        const missing = wanted.filter(id => !DRIVE_IMG_MEM[id]);
+        if (missing.length && isLoggedInLocally()) {
+          for (let i = 0; i < missing.length; i += 6) {
+            const res = await fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ deviceId: getDeviceId(), action: 'getImages', payload: { ids: missing.slice(i, i + 6), trainerPin: currentTrainerPin || localStorage.getItem('sg_f2_staff_pin') || '', parentAuth: getParentAuthList() } })
+            });
+            const json = await res.json();
+            const imgs = (json && json.images) || {};
+            Object.keys(imgs).forEach(id => {
+              DRIVE_IMG_MEM[id] = imgs[id];
+              if (store) { try { store.put(imgCacheKey(id), new Response(imgs[id])); } catch (e) {} }
+            });
+          }
+        }
+        document.querySelectorAll('img[data-drive-id]').forEach(e => {
+          const u = DRIVE_IMG_MEM[e.dataset.driveId];
+          if (u && e.getAttribute('src') !== u) e.src = u;
+        });
+      } catch (e) {
+        console.warn('Fotos laden', e);
+      } finally {
+        imgHydrateBusy = false;
+        if (imgHydrateAgain) { imgHydrateAgain = false; setTimeout(hydrateDriveImages, 50); }
+      }
+    }
+
+    function clearPrivateImageCache() {
+      Object.keys(DRIVE_IMG_MEM).forEach(k => delete DRIVE_IMG_MEM[k]);
+      try { if ('caches' in window) caches.delete(IMG_CACHE); } catch (e) {}
+    }
+
+    function openKalenderModal() {
+      const url = appData && appData.kalenderUrl;
+      if (!url) { showToast('Bitte kurz warten, bis die Daten geladen sind.'); return; }
+      const webcal = url.replace(/^https?:\/\//, 'webcal://');
+      document.getElementById('kalIosLink').href = webcal;
+      document.getElementById('kalGoogleLink').href = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal);
+      document.getElementById('kalUrlField').value = url;
+      document.getElementById('kalenderModal').classList.remove('hidden');
+    }
+    function closeKalenderModal() { document.getElementById('kalenderModal').classList.add('hidden'); }
+    async function copyKalenderUrl() {
+      const f = document.getElementById('kalUrlField');
+      try { await navigator.clipboard.writeText(f.value); showToast('Kalender-Link kopiert', 'success'); }
+      catch (e) { f.select(); document.execCommand && document.execCommand('copy'); showToast('Link markiert, bitte kopieren'); }
+    }
+
+    function openRechtliches(part) {
+      const m = document.getElementById('rechtlichesModal');
+      m.classList.remove('hidden');
+      const el = document.getElementById(part === 'datenschutz' ? 'rechtDatenschutz' : 'rechtImpressum');
+      if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 30);
+    }
+    function closeRechtliches() { document.getElementById('rechtlichesModal').classList.add('hidden'); }
+
     function isLoggedInLocally() {
       return Boolean(currentTrainerPin || localStorage.getItem('sg_f2_staff_pin') || getParentAuthList().length);
     }
 
     function showLoginGate(message) {
       try { localStorage.removeItem(CACHE_STORAGE_KEY); } catch (e) {}
+      clearPrivateImageCache();
       appData = { spieler: [], termine: [], rueckmeldungen: [], trainerRueckmeldungen: [], news: [], trainer: [], vereine: [], uebungen: [], kasse: [], teamAusruestung: [...DEFAULT_TEAM_AUSRUESTUNG] };
       const gate = document.getElementById('loginGate');
       const err = document.getElementById('loginGateError');
@@ -5180,7 +5358,7 @@
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'loginWithPin', payload: { pin: pin } })
+          body: JSON.stringify({ deviceId: getDeviceId(), action: 'loginWithPin', payload: { pin: pin } })
         });
         const json = await res.json();
         if (json.error) throw new Error(json.error);
