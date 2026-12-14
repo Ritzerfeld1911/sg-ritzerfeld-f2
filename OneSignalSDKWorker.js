@@ -3,7 +3,7 @@ importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 // App-Dateien auf dem Handy speichern: Start sofort, auch bei schlechtem Netz.
 // Die Seite selbst wird immer zuerst frisch aus dem Netz geholt (max. 4 Sekunden warten),
 // Bilder und Design kommen sofort aus dem Speicher und werden im Hintergrund erneuert.
-const SG_CACHE = 'sg-f2-v5';
+const SG_CACHE = 'sg-f2-v6';
 const SG_PRECACHE = ['./', './index.html', './app.css?v=5', './Ritzerfeld.png', './icon-192.png', './manifest.json'];
 
 self.addEventListener('install', (event) => {
