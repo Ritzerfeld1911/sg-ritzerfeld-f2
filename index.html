@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=3">
+  <link rel="stylesheet" href="app.css?v=4">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -1244,6 +1244,12 @@
         </svg>
         <span class="text-[9px]">Scouting</span>
       </button>
+      <button type="button" onclick="toggleMoreMenu()" id="nav-more" class="hidden nav-btn flex flex-col items-center gap-1 text-slate-400 font-semibold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+          <circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/>
+        </svg>
+        <span class="text-[9px]">Mehr</span>
+      </button>
     </div>
   </nav>
 
@@ -1309,6 +1315,33 @@
   </div>
 
   <!-- MODAL: TRAINER / KASSIERERIN PIN -->
+  <!-- ANMELDUNG: ohne persönliche PIN keine Daten -->
+  <div id="loginGate" class="hidden fixed inset-0 z-[60] sg-hero flex items-center justify-center p-5 overflow-y-auto">
+    <div class="w-full max-w-sm space-y-5 text-center">
+      <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-24 h-24 mx-auto rounded-3xl object-contain shadow-2xl">
+      <div>
+        <p class="text-[11px] font-extrabold tracking-widest text-[#D4E600] uppercase">SG Merkstein Ritzerfeld</p>
+        <h1 class="text-2xl font-extrabold text-white mt-1">F2 Team-App</h1>
+        <p class="text-sm text-sky-100/80 mt-2 leading-snug">Bitte melde dich mit deiner persönlichen PIN an. Eltern bekommen sie von den Trainern.</p>
+      </div>
+      <form onsubmit="event.preventDefault(); submitLoginGate();" class="bg-white rounded-3xl p-5 space-y-3 shadow-2xl">
+        <label for="loginGatePin" class="block text-xs font-extrabold text-[#0D1B2A] text-left">Deine PIN</label>
+        <input id="loginGatePin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="••••" class="w-full p-3 border-2 border-slate-200 focus:border-[#009FE3] outline-none rounded-2xl text-center text-2xl font-extrabold tracking-[0.4em]">
+        <p id="loginGateError" class="hidden text-xs font-bold text-rose-600"></p>
+        <button type="submit" id="loginGateBtn" class="w-full py-3 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white rounded-2xl text-sm font-extrabold transition">Anmelden</button>
+        <p class="text-[11px] text-slate-500">PIN vergessen? Kurz bei Maik oder Markus melden.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- MEHR-MENÜ (wenn unten nicht alle Reiter Platz haben) -->
+  <div id="moreMenu" class="hidden fixed inset-0 z-40 bg-[#0D1B2A]/60 backdrop-blur-sm flex items-end justify-center p-3" onclick="if (event.target === this) closeMoreMenu()">
+    <div class="bg-white rounded-3xl p-4 w-full max-w-lg space-y-2 shadow-2xl mb-16">
+      <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">Weitere Bereiche</p>
+      <div id="moreMenuList" class="space-y-2"></div>
+    </div>
+  </div>
+
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer- / Kassen-Bereich</h3>
@@ -1397,6 +1430,7 @@
       <h3 class="font-extrabold text-base text-[#0D1B2A]">Eltern-PIN für <span id="epName"></span></h3>
       <p id="epPin" class="text-3xl font-extrabold tracking-[0.4em] text-[#0D1B2A] py-2">····</p>
       <p id="epHint" class="text-[11px] text-slate-500">Diese PIN bitte nur an die Eltern dieses Kindes weitergeben.</p>
+      <a id="epWhatsApp" href="#" target="_blank" rel="noopener" class="hidden w-full inline-flex items-center justify-center gap-2 py-2.5 bg-[#25D366] hover:opacity-90 text-white rounded-xl text-xs font-extrabold">PIN per WhatsApp schicken</a>
       <div class="flex gap-2 pt-1">
         <button type="button" onclick="resetElternPin()" class="flex-1 py-2.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold">Neue PIN erzeugen</button>
         <button type="button" onclick="document.getElementById('elternPinModal').classList.add('hidden')" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Schließen</button>
@@ -2003,7 +2037,6 @@
     }
 
     function ensureRequiredPlayersInApp() {
-      // Timo Lunk steht inzwischen als S24 in der Tabelle, keine Einblendung mehr noetig.
       if (!Array.isArray(appData.spieler)) appData.spieler = [];
     }
 
@@ -2385,6 +2418,12 @@
           data = await res.json();
         }
         if (activeMutationsCount > 0) return;
+        if (data && data.loginRequired) {
+          // Gespeicherte PINs gelten nicht mehr (z. B. neue PIN erzeugt) -> neu anmelden
+          localStorage.removeItem('sg_f2_parent_pins');
+          showLoginGate('Bitte neu anmelden. Deine gespeicherte PIN gilt nicht mehr.');
+          return;
+        }
         if (data && data.termine) {
           appData = data;
           if (!Array.isArray(appData.news)) appData.news = [];
@@ -2699,6 +2738,8 @@
       checkSavedChildAuth();
       renderTermine();
       syncPushTags();
+      if (!Object.keys(pins).length && !currentTrainerPin) { showLoginGate(); return; }
+      syncFromServer();
     }
 
     async function unlockChildWithPin() {
@@ -3018,9 +3059,28 @@
       try {
         const res = await apiPost('getElternPin', { trainerPin: currentTrainerPin, spielerId: spielerId });
         document.getElementById('epPin').textContent = (res && res.pin) || '—';
+        updateElternPinWhatsApp(sp, res && res.pin);
       } catch (e) {
         document.getElementById('epPin').textContent = '—';
+        updateElternPinWhatsApp(sp, '');
       }
+    }
+
+    // Link, der WhatsApp mit fertiger Nachricht an die Eltern öffnet
+    function updateElternPinWhatsApp(sp, pin) {
+      const link = document.getElementById('epWhatsApp');
+      if (!link) return;
+      if (!pin || !sp) { link.classList.add('hidden'); return; }
+      const vorname = String(sp.Name || '').split(' ')[0];
+      const appUrl = location.origin + location.pathname;
+      const text = `Hallo! Hier ist die persönliche PIN für ${vorname} in der F2 Team-App der SG Merkstein Ritzerfeld: ${pin}\n\nApp: ${appUrl}\nEinfach öffnen, PIN eingeben, fertig. Bitte die PIN nicht weitergeben. Danke!`;
+      let nummer = String(sp.Telefon || '').replace(/[^0-9+]/g, '');
+      if (nummer.startsWith('+')) nummer = nummer.slice(1);
+      else if (nummer.startsWith('00')) nummer = nummer.slice(2);
+      else if (nummer.startsWith('0')) nummer = '49' + nummer.slice(1);
+      link.href = 'https://wa.me/' + (nummer.length >= 8 ? nummer : '') + '?text=' + encodeURIComponent(text);
+      link.textContent = nummer.length >= 8 ? 'PIN per WhatsApp an die Eltern schicken' : 'PIN per WhatsApp schicken (Kontakt auswählen)';
+      link.classList.remove('hidden');
     }
 
     async function resetElternPin() {
@@ -3029,6 +3089,7 @@
       try {
         const res = await apiPost('resetElternPin', { trainerPin: currentTrainerPin, spielerId: elternPinSpielerId });
         document.getElementById('epPin').textContent = (res && res.pin) || '—';
+        updateElternPinWhatsApp((appData.spieler || []).find(s => String(s.Spieler_ID) === String(elternPinSpielerId)), res && res.pin);
       } catch (e) {}
     }
 
@@ -4641,22 +4702,56 @@
       return true;
     }
 
+    // Unten höchstens 6 Plätze: Rest kommt ins „Mehr“-Menü
+    const NAV_PRIORITY = ['news', 'termine', 'training', 'kader', 'start', 'team', 'regeln', 'uebungen', 'kasse', 'scouting'];
+    const TAB_LABELS = { news: 'News', start: 'Start', termine: 'Zu-/Absage', training: 'Training', kader: 'Spieltag', team: 'Leitbild', regeln: 'Regeln', uebungen: 'Übungen', kasse: 'Kasse', scouting: 'Scouting' };
+    let overflowTabs = [];
+
     function applyRoleTabVisibility() {
-      // Unten max. 9 Symbole: bei Admins steht "Regeln" nur oben in der Leiste
-      const navTabs = ROLE_TABS.filter(t => isTabAllowed(t));
-      const hideRegelnNav = navTabs.length > 9;
+      const allowedTabs = ROLE_TABS.filter(t => isTabAllowed(t));
+      let primary = allowedTabs;
+      overflowTabs = [];
+      if (allowedTabs.length > 6) {
+        primary = NAV_PRIORITY.filter(t => allowedTabs.includes(t)).slice(0, 5);
+        overflowTabs = allowedTabs.filter(t => !primary.includes(t));
+      }
       ROLE_TABS.forEach(t => {
         const allowed = isTabAllowed(t);
         const nav = document.getElementById('nav-' + t);
         const tile = document.getElementById('tile-' + t);
-        if (nav) nav.classList.toggle('hidden', !allowed || (t === 'regeln' && hideRegelnNav));
+        if (nav) nav.classList.toggle('hidden', !primary.includes(t));
         if (tile) tile.classList.toggle('hidden', !allowed);
       });
+      document.getElementById('nav-more')?.classList.toggle('hidden', !overflowTabs.length);
       const bottomGrid = document.getElementById('bottomNavGrid');
       if (bottomGrid) {
-        const cols = navTabs.length - (hideRegelnNav ? 1 : 0);
+        const cols = primary.length + (overflowTabs.length ? 1 : 0);
         bottomGrid.className = `max-w-lg mx-auto grid grid-cols-${cols} py-2`;
       }
+      renderMoreMenu();
+    }
+
+    function renderMoreMenu() {
+      const list = document.getElementById('moreMenuList');
+      if (!list) return;
+      list.innerHTML = overflowTabs.map(t => `
+        <button type="button" onclick="closeMoreMenu(); switchTab('${t}')" class="w-full text-left px-4 py-3 rounded-2xl bg-slate-50 hover:bg-[#009FE3] hover:text-white text-sm font-extrabold text-[#0D1B2A] border border-slate-200 transition">${TAB_LABELS[t] || t}</button>
+      `).join('');
+    }
+    function toggleMoreMenu() {
+      document.getElementById('moreMenu')?.classList.toggle('hidden');
+    }
+    function closeMoreMenu() {
+      document.getElementById('moreMenu')?.classList.add('hidden');
+    }
+    function updateMoreNavState(tab) {
+      const more = document.getElementById('nav-more');
+      if (!more) return;
+      const active = overflowTabs.includes(tab);
+      more.classList.toggle('text-[#009FE3]', active);
+      more.classList.toggle('font-extrabold', active);
+      more.classList.toggle('text-slate-400', !active);
+      more.classList.toggle('font-semibold', !active);
     }
 
     function switchTab(tab) {
@@ -4691,6 +4786,7 @@
       });
 
       applyRoleTabVisibility();
+      updateMoreNavState(tab);
 
       const activeTile = document.getElementById('tile-' + tab);
       if (activeTile) {
@@ -4708,10 +4804,12 @@
         currentTrainerId = '';
         currentTrainerName = '';
         appData.kasse = [];
+        try { localStorage.removeItem('sg_f2_staff_pin'); } catch (e) {}
         updateTrainerUI();
         checkSavedChildAuth();
         switchTab('news');
         renderAll();
+        if (!getParentAuthList().length) { showLoginGate(); return; }
         syncFromServer();
       } else {
         document.getElementById('pinInput').value = '';
@@ -4738,14 +4836,20 @@
         return;
       }
 
+      document.getElementById('pinModal').classList.add('hidden');
+      applyStaffIdentity(pin, identity);
+    }
+
+    function applyStaffIdentity(pin, identity) {
       currentTrainerPin = pin;
       currentTrainerId = identity.id;
       currentTrainerName = identity.name;
       isHeadTrainer = identity.role === 'head';
       isKassiererin = identity.role === 'kasse';
       isTrainer = identity.role === 'head' || identity.role === 'coach';
+      try { localStorage.setItem('sg_f2_staff_pin', pin); } catch (e) {}
+      hideLoginGate();
 
-      document.getElementById('pinModal').classList.add('hidden');
       populateTrainerSelfSelect();
       updateTrainerUI();
       checkSavedChildAuth();
@@ -5032,9 +5136,82 @@
       });
     }
 
+    // ---- Anmeldung mit persönlicher PIN (Eltern oder Trainer) ----
+    function isLoggedInLocally() {
+      return Boolean(currentTrainerPin || localStorage.getItem('sg_f2_staff_pin') || getParentAuthList().length);
+    }
+
+    function showLoginGate(message) {
+      try { localStorage.removeItem(CACHE_STORAGE_KEY); } catch (e) {}
+      appData = { spieler: [], termine: [], rueckmeldungen: [], trainerRueckmeldungen: [], news: [], trainer: [], vereine: [], uebungen: [], kasse: [], teamAusruestung: [...DEFAULT_TEAM_AUSRUESTUNG] };
+      const gate = document.getElementById('loginGate');
+      const err = document.getElementById('loginGateError');
+      if (err) { err.textContent = message || ''; err.classList.toggle('hidden', !message); }
+      gate?.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => document.getElementById('loginGatePin')?.focus(), 200);
+    }
+
+    function hideLoginGate() {
+      document.getElementById('loginGate')?.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    async function submitLoginGate() {
+      const input = document.getElementById('loginGatePin');
+      const err = document.getElementById('loginGateError');
+      const btn = document.getElementById('loginGateBtn');
+      const pin = (input.value || '').trim();
+      if (!/^\d{4,8}$/.test(pin)) {
+        err.textContent = 'Bitte deine 4-stellige PIN eingeben.';
+        err.classList.remove('hidden');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Prüfe...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'loginWithPin', payload: { pin: pin } })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+        if (!json.valid) throw new Error('Diese PIN kennen wir nicht. Bitte noch einmal prüfen.');
+        input.value = '';
+        err.classList.add('hidden');
+        if (json.kind === 'staff') {
+          applyStaffIdentity(pin, { id: json.trainerId, name: json.trainerName, role: json.role });
+        } else {
+          (json.kinder || []).forEach(k => saveParentPinLocally(k.spielerId, pin));
+          hideLoginGate();
+          const namen = (json.kinder || []).map(k => String(k.name || '').split(' ')[0]).join(' und ');
+          showToast(`Willkommen! Angemeldet für ${namen}.`, 'success');
+          await syncFromServer();
+          checkSavedChildAuth();
+          syncPushTags();
+        }
+      } catch (e) {
+        err.textContent = e.message || 'Verbindungsfehler';
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Anmelden';
+      }
+    }
+
+    async function restoreStaffLogin() {
+      const pin = localStorage.getItem('sg_f2_staff_pin');
+      if (!pin) return false;
+      try {
+        const identity = await checkTrainerPinOnServer(pin);
+        if (identity) { applyStaffIdentity(pin, identity); return true; }
+        localStorage.removeItem('sg_f2_staff_pin');
+      } catch (e) {}
+      return false;
+    }
+
     (function initFastBoot() {
       try {
-        const cachedRaw = localStorage.getItem(CACHE_STORAGE_KEY);
+        const cachedRaw = isLoggedInLocally() ? localStorage.getItem(CACHE_STORAGE_KEY) : null;
         if (cachedRaw) {
           const parsed = JSON.parse(cachedRaw);
           if (parsed && parsed.termine) {
@@ -5055,7 +5232,13 @@
       try { initInstallGuide(); } catch (e) {}
       switchTab('news');
       openDeepLinkedTermin();
-      syncFromServer();
+      if (!isLoggedInLocally()) {
+        showLoginGate();
+      } else if (localStorage.getItem('sg_f2_staff_pin')) {
+        restoreStaffLogin().then(ok => { if (!ok) { if (getParentAuthList().length) syncFromServer(); else showLoginGate(); } });
+      } else {
+        syncFromServer();
+      }
     })();
   </script>
   <div id="pullHint" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 6px);z-index:90;text-align:center;font-size:12px;font-weight:800;color:#0D1B2A;opacity:0;transition:opacity .15s;pointer-events:none;"><span style="background:#D4E600;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px -4px rgba(0,0,0,.35)">Zum Aktualisieren runterziehen</span></div>
