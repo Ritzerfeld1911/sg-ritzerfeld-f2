@@ -9,13 +9,13 @@
   <meta name="apple-mobile-web-app-title" content="SG F2 Team">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="Ritzerfeld.png">
-  <link rel="apple-touch-icon" href="Ritzerfeld.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <title>SG Merkstein Ritzerfeld – F2 Team-App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=1">
+  <link rel="stylesheet" href="app.css?v=2">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -284,7 +284,7 @@
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-rose-50/40 border border-slate-200/90 flex items-center gap-3.5">
             <div class="w-16 h-16 rounded-2xl bg-[#E10915] flex items-center justify-center shrink-0 overflow-hidden icon-badge">
               <img src="kaufland.png" alt="Kaufland" class="w-full h-full object-contain p-1.5 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-              <div class="flex flex-col items-center justify-center text-white">
+              <div class="hidden flex flex-col items-center justify-center text-white">
                 <span class="text-2xl font-black leading-none tracking-tighter">K</span>
                 <span class="text-[8px] font-extrabold uppercase tracking-wider mt-0.5">Kaufland</span>
               </div>
@@ -298,8 +298,8 @@
 
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-slate-50 to-amber-50/30 border border-slate-200/90 flex items-center gap-3.5">
             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0D1B2A] to-[#1E3A5F] flex items-center justify-center shrink-0 overflow-hidden icon-badge">
-              <img src="schmitt.png" alt="Fußbodentechnik Schmitt" class="w-full h-full object-contain p-1.5 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none">
+              <img src="schmitt.png" alt="Fußbodentechnik Schmitt" class="w-full h-full object-contain p-0.5 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+              <svg class="hidden w-8 h-8" viewBox="0 0 24 24" fill="none">
                 <rect x="3" y="4" width="8" height="7" rx="1.5" fill="url(#gradGold)"/>
                 <rect x="13" y="4" width="8" height="10" rx="1.5" fill="url(#gradLime)"/>
                 <rect x="3" y="13" width="8" height="7" rx="1.5" fill="url(#gradCyan)"/>
@@ -1463,7 +1463,7 @@
 
             ${imgUrl ? `
               <div onclick="openNewsLightbox('${imgUrl.replace(/'/g, "\\'")}', '${titleSafe.replace(/'/g, "\\'")}')" class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 cursor-pointer group">
-                <img src="${imgUrl}" alt="${titleSafe}" loading="lazy" class="w-full max-h-72 object-cover group-hover:scale-[1.01] transition-transform" onerror="this.parentElement.style.display='none'">
+                <img src="${imgUrl.replace(/=w1200$/, '=w640')}" alt="${titleSafe}" loading="lazy" decoding="async" class="w-full max-h-72 object-cover group-hover:scale-[1.01] transition-transform" onerror="this.parentElement.style.display='none'">
                 <span class="absolute bottom-2.5 right-2.5 bg-[#0D1B2A]/85 text-[#D4E600] text-[10px] font-extrabold px-2.5 py-1 rounded-lg backdrop-blur-xs shadow">
                   Vollbild ↗
                 </span>
@@ -2013,8 +2013,15 @@
       } else {
         dot.classList.remove('syncing-dot', 'bg-sky-400');
         dot.classList.add('bg-[#D4E600]');
-        txt.textContent = 'F2-Junioren • Live';
+        txt.textContent = lastSyncAt ? 'Aktualisiert ' + formatSyncTime(lastSyncAt) : 'F2-Junioren • Live';
       }
+    }
+
+    let lastSyncAt = null;
+    function formatSyncTime(d) {
+      const now = new Date();
+      const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      return d.toDateString() === now.toDateString() ? hm + ' Uhr' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + hm + ' Uhr';
     }
 
     async function syncFromServer() {
@@ -2058,9 +2065,12 @@
           populateSelects();
           checkSavedChildAuth();
           renderAll();
+          lastSyncAt = new Date();
+          openDeepLinkedTermin();
         }
       } catch (e) {
         console.error(e);
+        if (!navigator.onLine) showToast('Kein Internet: Du siehst den zuletzt geladenen Stand.', 'info');
       } finally {
         if (activeMutationsCount === 0) setSyncState(false);
       }
@@ -4626,6 +4636,57 @@
       return `${p[2]}.${p[1]}.${p[0]}`;
     }
 
+    // Push-Mitteilung mit ?termin=... öffnet direkt diesen Termin
+    let deepLinkTerminId = new URLSearchParams(location.search).get('termin');
+    function openDeepLinkedTermin() {
+      if (!deepLinkTerminId) return;
+      const card = document.getElementById('termin_card_' + deepLinkTerminId);
+      if (!card) return;
+      deepLinkTerminId = null;
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      switchTab('termine');
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.style.transition = 'box-shadow .3s';
+        card.style.boxShadow = '0 0 0 3px #009FE3';
+        setTimeout(() => { card.style.boxShadow = ''; }, 2500);
+      }, 150);
+    }
+
+    // Runterziehen zum Neuladen (oben auf der Seite)
+    (function initPullToRefresh() {
+      let startY = null, pulled = 0;
+      const hint = document.getElementById('pullHint');
+      const hintText = hint ? hint.querySelector('span') : null;
+      document.addEventListener('touchstart', e => {
+        startY = (window.scrollY <= 0 && e.touches.length === 1) ? e.touches[0].clientY : null;
+        pulled = 0;
+      }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        if (startY === null) return;
+        pulled = e.touches[0].clientY - startY;
+        if (hint && hintText) {
+          hint.style.opacity = pulled > 20 ? String(Math.min(1, pulled / 90)) : '0';
+          hintText.textContent = pulled > 90 ? 'Loslassen zum Aktualisieren' : 'Zum Aktualisieren runterziehen';
+        }
+      }, { passive: true });
+      document.addEventListener('touchend', () => {
+        if (startY !== null && pulled > 90 && activeMutationsCount === 0) {
+          syncFromServer().then(() => showToast('Aktualisiert ✓', 'success'));
+        }
+        if (hint) hint.style.opacity = '0';
+        startY = null; pulled = 0;
+      }, { passive: true });
+    })();
+
+    // App auf dem Handy speichern, damit sie sofort und auch ohne Netz startet
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        const scope = getBaseScopePath();
+        navigator.serviceWorker.register(scope + 'OneSignalSDKWorker.js', { scope: scope }).catch(err => console.warn('SW', err));
+      });
+    }
+
     (function initFastBoot() {
       try {
         const cachedRaw = localStorage.getItem(CACHE_STORAGE_KEY);
@@ -4648,9 +4709,11 @@
       } catch (e) {}
       try { initInstallGuide(); } catch (e) {}
       switchTab('news');
+      openDeepLinkedTermin();
       syncFromServer();
     })();
   </script>
+  <div id="pullHint" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 6px);z-index:90;text-align:center;font-size:12px;font-weight:800;color:#0D1B2A;opacity:0;transition:opacity .15s;pointer-events:none;"><span style="background:#D4E600;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px -4px rgba(0,0,0,.35)">Zum Aktualisieren runterziehen</span></div>
   <div id="toastHost" aria-live="polite" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px;"></div>
 </body>
 </html
