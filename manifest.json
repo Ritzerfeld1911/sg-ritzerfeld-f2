@@ -3,7 +3,7 @@
   "short_name": "SG F2 Team",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0D1B2A",
+  "background_color": "#03204A",
   "theme_color": "#0D1B2A",
   "orientation": "portrait",
   "icons": [
@@ -20,10 +20,17 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./index.html"
 }
