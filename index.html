@@ -2247,6 +2247,14 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       document.getElementById('installNowBtn')?.classList.remove('hidden');
+      // Browser meldet: App ist nicht installiert -> Hinweis wieder zeigen, auch wenn er früher ausgeblendet wurde
+      localStorage.removeItem('sg_f2_install_hint_hidden');
+      const card = document.getElementById('installGuideCard');
+      if (card && !isRunningAsApp()) {
+        document.getElementById('installStepsIos')?.classList.add('hidden');
+        document.getElementById('installStepsAndroid')?.classList.remove('hidden');
+        card.classList.remove('hidden');
+      }
     });
 
     function isRunningAsApp() {
