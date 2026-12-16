@@ -821,7 +821,7 @@
 
   function skipEl(el) {
     for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
-      if (SKIP_TAGS[e.tagName] || e.hasAttribute('data-no-i18n') || e.isContentEditable) return true;
+      if (SKIP_TAGS[e.tagName] || e.hasAttribute('data-no-i18n') || e.hasAttribute('data-ut') || e.isContentEditable) return true;
     }
     return false;
   }
@@ -850,14 +850,83 @@
       if (o2 != null) el.value = o2;
     }
   }
+  // ---- Eigene Texte (News, Termin-Titel): Übersetzung über das Backend (Google) ----
+  // Elemente mit data-ut werden nicht übers Wörterbuch, sondern maschinell übersetzt.
+  var UT_KEY = 'sg_f2_ut_en';
+  var UT = {};
+  try { UT = JSON.parse(localStorage.getItem(UT_KEY) || '{}') || {}; } catch (e) { UT = {}; }
+  var utQueue = [];
+  var utTimer = null;
+  var utBusy = false;
+  function utSave() {
+    try {
+      var keys = Object.keys(UT);
+      if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(function (k) { delete UT[k]; });
+      localStorage.setItem(UT_KEY, JSON.stringify(UT));
+    } catch (e) {}
+  }
+  function utApply(el, en) {
+    el.setAttribute('data-ut-done', en);
+    el.textContent = en;
+  }
+  function doUserEl(el) {
+    var cur = el.textContent;
+    if (el.getAttribute('data-ut-done') === cur) return;
+    var src = cur.trim();
+    if (!src || !/[A-Za-zÄÖÜäöüß]{2,}/.test(src)) return;
+    el.setAttribute('data-ut-orig', src);
+    if (Object.prototype.hasOwnProperty.call(UT, src)) { utApply(el, UT[src]); return; }
+    utQueue.push(el);
+    if (!utTimer) utTimer = setTimeout(utFlush, 250);
+  }
+  function utFlush() {
+    utTimer = null;
+    if (utBusy || typeof window.SG_TRANSLATE_REMOTE !== 'function') return;
+    var els = utQueue.filter(function (el) { return el.isConnected; });
+    utQueue = [];
+    var wanted = [];
+    els.forEach(function (el) {
+      var src = el.getAttribute('data-ut-orig');
+      if (Object.prototype.hasOwnProperty.call(UT, src)) { utApply(el, UT[src]); return; }
+      if (wanted.indexOf(src) < 0) wanted.push(src);
+    });
+    if (!wanted.length) return;
+    var batch = wanted.slice(0, 20);
+    utBusy = true;
+    Promise.resolve(window.SG_TRANSLATE_REMOTE(batch)).then(function (res) {
+      if (Array.isArray(res)) {
+        batch.forEach(function (src, i) { if (typeof res[i] === 'string' && res[i]) UT[src] = res[i]; });
+        utSave();
+      }
+    }).catch(function () {}).then(function () {
+      utBusy = false;
+      els.forEach(function (el) {
+        var src = el.getAttribute('data-ut-orig');
+        if (el.isConnected && el.textContent.trim() === src && Object.prototype.hasOwnProperty.call(UT, src)) utApply(el, UT[src]);
+      });
+      // Rest (mehr als 20 Texte) im nächsten Durchgang
+      var rest = els.filter(function (el) { return el.isConnected && !Object.prototype.hasOwnProperty.call(UT, el.getAttribute('data-ut-orig')); });
+      var failed = batch.some(function (src) { return !Object.prototype.hasOwnProperty.call(UT, src); });
+      if (rest.length && !failed) { utQueue = utQueue.concat(rest); utTimer = setTimeout(utFlush, 50); }
+    });
+  }
+
   function walk(root) {
     if (!root) return;
-    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType === 3) {
+      var pu = root.parentElement && root.parentElement.closest('[data-ut]');
+      if (pu) doUserEl(pu); else doText(root);
+      return;
+    }
     if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
     if (root.nodeType === 1) {
+      var utEl = root.closest('[data-ut]');
+      if (utEl) { doUserEl(utEl); return; }
       if (skipEl(root)) return;
       doAttrs(root);
     }
+    var uts = root.querySelectorAll ? root.querySelectorAll('[data-ut]') : [];
+    for (var u = 0; u < uts.length; u++) doUserEl(uts[u]);
     var all = root.querySelectorAll ? root.querySelectorAll('[placeholder],[title],[aria-label],[alt],input[type=button],input[type=submit]') : [];
     for (var i = 0; i < all.length; i++) doAttrs(all[i]);
     var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -879,7 +948,7 @@
         if (mu.type === 'childList') {
           for (var j = 0; j < mu.addedNodes.length; j++) walk(mu.addedNodes[j]);
         } else if (mu.type === 'characterData') {
-          doText(mu.target);
+          walk(mu.target);
         } else if (mu.type === 'attributes') {
           doAttrs(mu.target);
         }
