@@ -1920,7 +1920,7 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <h3 class="text-sm font-extrabold text-[#0D1B2A] leading-snug">${titleSafe}</h3>
+                    <h3 data-ut class="text-sm font-extrabold text-[#0D1B2A] leading-snug">${titleSafe}</h3>
                     ${(dateLabel || authorLabel) ? `
                       <p class="text-[10px] font-bold text-[#0284C7] mt-0.5">${dateLabel}${authorLabel}</p>
                     ` : ''}
@@ -1931,7 +1931,7 @@
                     </button>
                   ` : ''}
                 </div>
-                <p class="text-xs text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${textSafe}</p>
+                <p data-ut class="text-xs text-slate-600 mt-1.5 whitespace-pre-line leading-relaxed">${textSafe}</p>
               </div>
             </div>
 
@@ -3865,7 +3865,7 @@
                 ` : ''}
               </div>
             </div>
-            <h3 class="font-extrabold text-sm sm:text-base text-[#0D1B2A] truncate mt-1">${escapeHtml(t.Titel)}</h3>
+            <h3 data-ut class="font-extrabold text-sm sm:text-base text-[#0D1B2A] truncate mt-1">${escapeHtml(t.Titel)}</h3>
             <div class="text-xs text-slate-500 mt-0.5 space-y-0.5">
               <p><strong>${escapeHtml(t.Uhrzeit)} Uhr</strong> ${t.Treffpunkt ? `• Treffpunkt: ${escapeHtml(t.Treffpunkt)}` : ''}</p>
               ${adresse ? `
@@ -5518,6 +5518,19 @@
   </script>
   <div id="pullHint" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 6px);z-index:90;text-align:center;font-size:12px;font-weight:800;color:#0D1B2A;opacity:0;transition:opacity .15s;pointer-events:none;"><span style="background:#D4E600;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px -4px rgba(0,0,0,.35)">Zum Aktualisieren runterziehen</span></div>
   <div id="toastHost" aria-live="polite" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:100;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px;"></div>
-  <script src="i18n.js?v=1"></script>
+  <script>
+    // Englische Ansicht: eigene Texte (News, Termin-Titel) übers Backend übersetzen lassen
+    window.SG_TRANSLATE_REMOTE = async function (texts) {
+      if (!isLoggedInLocally()) return null;
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ deviceId: getDeviceId(), action: 'translate', payload: { trainerPin: currentTrainerPin, parentAuth: getParentAuthList(), texts: texts } })
+      });
+      const json = await res.json();
+      return json && Array.isArray(json.translations) ? json.translations : null;
+    };
+  </script>
+  <script src="i18n.js?v=2"></script>
 </body>
 </html
