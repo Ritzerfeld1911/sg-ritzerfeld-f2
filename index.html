@@ -2606,12 +2606,23 @@
       activeMutationsCount++;
       setSyncState(true, 'Speichert...');
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ deviceId: getDeviceId(), action: action, payload: Object.assign({ parentAuth: getParentAuthList() }, payload) })
-        });
-        const json = await res.json();
+        // Wenn der Server gerade belegt ist, still im Hintergrund nochmal versuchen statt Fehlermeldung
+        const WARTEN = [1500, 3000, 5000, 8000, 12000];
+        let json;
+        for (let versuch = 0; ; versuch++) {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ deviceId: getDeviceId(), action: action, payload: Object.assign({ parentAuth: getParentAuthList() }, payload) })
+          });
+          json = await res.json();
+          if (json.error && /gleichzeitig/i.test(json.error) && versuch < WARTEN.length) {
+            setSyncState(true, 'Speichert...');
+            await new Promise(r => setTimeout(r, WARTEN[versuch] + Math.random() * 800));
+            continue;
+          }
+          break;
+        }
         if (json.error) throw new Error(json.error);
         if (onComplete) onComplete(json);
         dropInvalidParentPins(json.data);
