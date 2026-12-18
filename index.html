@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=9">
+  <link rel="stylesheet" href="app.css?v=10">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -4885,6 +4885,92 @@
       });
     }
 
+    // ---- Aufbauskizzen für Übungen (Spalte "Skizze" im Sheet, JSON) ----
+    // Maße in Metern. Elemente: fld (Feld), c (Hütchen), b (Bank), g (Tor), a/r/y (Spieler blau/rot/gelb),
+    // t (Trainer), ball, run (Laufweg), drb (Dribbling), pas (Pass), sh (Schuss), z (Zone), txt (Text)
+    function renderSkizze(raw) {
+      let spec;
+      try { spec = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return ''; }
+      if (!spec || !Array.isArray(spec.i)) return '';
+      const S = 20, W = spec.w * S, H = spec.h * S;
+      const P = v => (v * S).toFixed(1);
+      const F = v => (v * Math.max(1, spec.w / 24)).toFixed(1); // Schrift bei großen Skizzen mitwachsen lassen
+      const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      const out = [];
+      const arrowPath = (pts) => pts.map((p, k) => (k ? 'L' : 'M') + P(p[0]) + ' ' + P(p[1])).join(' ');
+      const wavyPath = (pts) => {
+        let d = 'M' + P(pts[0][0]) + ' ' + P(pts[0][1]);
+        for (let k = 1; k < pts.length; k++) {
+          const [x0, y0] = pts[k - 1], [x1, y1] = pts[k];
+          const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+          const nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+          const steps = Math.max(4, Math.round(len / 0.25));
+          const last = k === pts.length - 1;
+          for (let s = 1; s <= steps; s++) {
+            const f = s / steps;
+            const amp = (last && f > 0.8) ? 0 : 0.18 * Math.sin(f * len * Math.PI * 1.6);
+            d += ' L' + P(x0 + (x1 - x0) * f + nx * amp) + ' ' + P(y0 + (y1 - y0) * f + ny * amp);
+          }
+        }
+        return d;
+      };
+      out.push(`<rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#EEF3F7"/>`);
+      spec.i.forEach(it => {
+        const [t] = it;
+        if (t === 'fld') {
+          const [, x, y, w, h] = it;
+          out.push(`<rect x="${P(x)}" y="${P(y)}" width="${P(w)}" height="${P(h)}" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+        } else if (t === 'z') {
+          const [, x, y, w, h, label] = it;
+          out.push(`<rect x="${P(x)}" y="${P(y)}" width="${P(w)}" height="${P(h)}" fill="#D4E600" fill-opacity="0.22" stroke="#A3B300" stroke-width="1" stroke-dasharray="3 3"/>`);
+          if (label) out.push(`<text x="${P(x + w / 2)}" y="${P(y + h / 2)}" font-size="${F(10)}" text-anchor="middle" dominant-baseline="middle" fill="#5B6500" font-weight="700">${esc(label)}</text>`);
+        } else if (t === 'c') {
+          const [, x, y] = it;
+          out.push(`<polygon points="${P(x)},${P(y - 0.32)} ${P(x - 0.28)},${P(y + 0.22)} ${P(x + 0.28)},${P(y + 0.22)}" fill="#F97316" stroke="#C2410C" stroke-width="0.8"/>`);
+        } else if (t === 'b') {
+          const [, x, y, rot] = it;
+          out.push(`<g transform="translate(${P(x)} ${P(y)}) rotate(${rot || 0})"><rect x="${-1.5 * S}" y="${-0.2 * S}" width="${3 * S}" height="${0.4 * S}" rx="2" fill="#B7793F" stroke="#7C4A1E" stroke-width="1"/><line x1="${-1.4 * S}" y1="0" x2="${1.4 * S}" y2="0" stroke="#E2B07A" stroke-width="1"/></g>`);
+        } else if (t === 'g') {
+          const [, x, y, rot] = it;
+          out.push(`<g transform="translate(${P(x)} ${P(y)}) rotate(${rot || 0})"><rect x="${-1.5 * S}" y="${-0.5 * S}" width="${3 * S}" height="${1 * S}" fill="url(#sgNet)" stroke="none"/><path d="M${-1.5 * S} ${0.5 * S} L${-1.5 * S} ${-0.5 * S} L${1.5 * S} ${-0.5 * S} L${1.5 * S} ${0.5 * S}" fill="none" stroke="#0D1B2A" stroke-width="3" stroke-linejoin="round"/></g>`);
+        } else if (t === 'a' || t === 'r' || t === 'y' || t === 't') {
+          const [, x, y, label] = it;
+          const fill = { a: '#0284C7', r: '#E11D48', y: '#EAB308', t: '#0D1B2A' }[t];
+          const txt = t === 't' ? 'T' : (label || '');
+          out.push(`<circle cx="${P(x)}" cy="${P(y)}" r="${0.42 * S}" fill="${fill}" stroke="#FFFFFF" stroke-width="1.5"/>`);
+          if (txt) out.push(`<text x="${P(x)}" y="${P(y)}" font-size="9" text-anchor="middle" dominant-baseline="central" fill="${t === 'y' ? '#0D1B2A' : '#FFFFFF'}" font-weight="800">${esc(txt)}</text>`);
+        } else if (t === 'ball') {
+          const [, x, y] = it;
+          out.push(`<circle cx="${P(x)}" cy="${P(y)}" r="${0.2 * S}" fill="#FFFFFF" stroke="#0D1B2A" stroke-width="1.2"/><circle cx="${P(x)}" cy="${P(y)}" r="${0.07 * S}" fill="#0D1B2A"/>`);
+        } else if (t === 'run' || t === 'drb' || t === 'pas' || t === 'sh') {
+          const pts = it[1];
+          if (!Array.isArray(pts) || pts.length < 2) return;
+          const color = { run: '#475569', drb: '#0284C7', pas: '#0D1B2A', sh: '#E11D48' }[t];
+          const d = t === 'drb' ? wavyPath(pts) : arrowPath(pts);
+          const dash = t === 'run' ? ' stroke-dasharray="5 4"' : '';
+          out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="${t === 'sh' ? 2.4 : 1.6}"${dash} marker-end="url(#sgArr_${t})" stroke-linecap="round" stroke-linejoin="round"/>`);
+        } else if (t === 'txt') {
+          const [, x, y, text, size] = it;
+          out.push(`<text x="${P(x)}" y="${P(y)}" font-size="${F(size || 10)}" text-anchor="middle" dominant-baseline="middle" fill="#0D1B2A" font-weight="700">${esc(text)}</text>`);
+        } else if (t === 'blk') {
+          const [, x, y, w, h, color, text] = it;
+          out.push(`<rect x="${P(x)}" y="${P(y)}" width="${P(w)}" height="${P(h)}" rx="6" fill="${esc(color)}"/>`);
+          String(text || '').split('|').forEach((line, k, arr) => {
+            out.push(`<text x="${P(x + w / 2)}" y="${(y + h / 2) * S + (k - (arr.length - 1) / 2) * 13 * Math.max(1, spec.w / 24)}" font-size="${F(k ? 9.5 : 11)}" text-anchor="middle" dominant-baseline="middle" fill="#FFFFFF" font-weight="${k ? 600 : 800}">${esc(line)}</text>`);
+          });
+        }
+      });
+      const marker = (id, color) => `<marker id="sgArr_${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${color}"/></marker>`;
+      const defs = `<defs>${marker('run', '#475569')}${marker('drb', '#0284C7')}${marker('pas', '#0D1B2A')}${marker('sh', '#E11D48')}<pattern id="sgNet" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0 L5 5 M5 0 L0 5" stroke="#CBD5E1" stroke-width="0.6"/></pattern></defs>`;
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-xl" role="img" aria-label="Aufbauskizze" style="font-family:inherit">${defs}${out.join('')}</svg>`;
+    }
+
+    const SKIZZE_LEGENDE = '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-500 font-semibold">' +
+      '<span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#0284C7] align-middle"></span> Team A</span>' +
+      '<span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#E11D48] align-middle"></span> Team B</span>' +
+      '<span><span class="inline-block w-2.5 h-2.5 rounded-full bg-[#EAB308] align-middle"></span> Joker</span>' +
+      '<span>- - - Laufweg</span><span>～ Dribbling</span><span>── Pass</span><span class="text-[#E11D48]">━ Schuss</span></div>';
+
     let uebungOrtFilter = 'Halle';
     const UEBUNG_PHASEN = ['Einheit', 'Aktivierung', 'Spielblock', 'Zwischenblock', 'Abschluss', ''];
     const UEBUNG_PHASE_LABEL = { Einheit: 'Komplette Einheit', Aktivierung: 'Aktivierung (Aufwärmen)', Spielblock: 'Spielblock', Zwischenblock: 'Zwischenblock (Üben)', Abschluss: 'Abschlussspiel', '': 'Weitere Übungen' };
@@ -4920,9 +5006,11 @@
               </div>
               <h3 class="font-extrabold text-sm text-[#0D1B2A]">${escapeHtml(u.Titel)}</h3>
               ${u.Ziel ? `<p class="text-xs text-slate-600 leading-relaxed"><strong>Ziel:</strong> ${escapeHtml(u.Ziel)}</p>` : ''}
+              ${u.Skizze ? `<div class="pt-1">${renderSkizze(u.Skizze)}</div>` : ''}
               <p class="text-[11px] font-extrabold text-[#0284C7]">Details anzeigen ▾</p>
             </summary>
             <div class="space-y-2.5 pt-3 mt-2 border-t border-slate-100">
+              ${u.Skizze ? SKIZZE_LEGENDE : ''}
               ${block('Aufbau', u.Aufbau)}
               ${block('Ablauf', u.Beschreibung)}
               ${block('Coaching', u.Coaching)}
