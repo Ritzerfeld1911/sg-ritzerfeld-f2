@@ -5456,7 +5456,7 @@
         trainerPin: currentTrainerPin, titel: titel,
         kategorie: document.getElementById('uKategorie').value,
         dauer: document.getElementById('uDauer').value,
-        spieler: document.getElementById('uSpieler').value,
+        spieler: document.getElementById('uSpieler').value.replace(/(\d)\s*-\s*(\d)/g, '$1–$2'), // Bindestrich würde Google Sheets als Datum lesen
         beschreibung: document.getElementById('uBeschreibung').value,
         material: document.getElementById('uMaterial').value,
         ort: document.getElementById('uOrt').value,
