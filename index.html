@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=8">
+  <link rel="stylesheet" href="app.css?v=9">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -1089,6 +1089,10 @@
           + Neue Trainingsübung speichern
         </button>
       </div>
+      <div class="sg-card p-3 rounded-2xl text-[11px] text-slate-600 leading-relaxed">
+        <strong class="text-[#0D1B2A]">Nur für Trainer sichtbar.</strong> Aufbau einer Einheit nach der Trainingsphilosophie Deutschland: Aktivierung → Spielblock → Zwischenblock → Spielblock/Abschluss. Freude, Intensität, Wiederholung.
+      </div>
+      <div id="uebungFilter" class="flex gap-2"></div>
       <div id="uebungenList" class="space-y-3"></div>
     </section>
 
@@ -1623,22 +1627,39 @@
 
   <!-- MODAL: NEUE ÜBUNG -->
   <div id="newUebungModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
-    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl border-t-4 border-[#009FE3]">
+    <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-2.5 shadow-2xl border-t-4 border-[#009FE3] max-h-[90vh] overflow-y-auto">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Neue Trainingsübung</h3>
       <input type="text" id="uTitel" placeholder="Titel der Übung" class="w-full p-2.5 border rounded-xl text-sm">
-      <select id="uKategorie" class="w-full p-2.5 border rounded-xl text-sm">
-        <option value="Spielform">Spielform (Funino)</option>
-        <option value="Passspiel">Passspiel</option>
-        <option value="Dribbling">Dribbling</option>
-        <option value="Torschuss">Torschuss</option>
-        <option value="Koordination">Koordination</option>
+      <div class="grid grid-cols-2 gap-2">
+        <select id="uKategorie" class="w-full p-2.5 border rounded-xl text-sm">
+          <option value="Spielform">Spielform</option>
+          <option value="Passspiel">Passspiel</option>
+          <option value="Dribbling">Dribbling</option>
+          <option value="Torschuss">Torschuss</option>
+          <option value="Koordination">Koordination</option>
+        </select>
+        <select id="uOrt" class="w-full p-2.5 border rounded-xl text-sm">
+          <option value="Halle">Halle</option>
+          <option value="Platz">Platz</option>
+          <option value="">Halle + Platz</option>
+        </select>
+      </div>
+      <select id="uPhase" class="w-full p-2.5 border rounded-xl text-sm">
+        <option value="Aktivierung">Aktivierung (Aufwärmen)</option>
+        <option value="Spielblock">Spielblock (1 gegen 1 bis 3 gegen 3)</option>
+        <option value="Zwischenblock">Zwischenblock (Üben)</option>
+        <option value="Abschluss">Abschlussspiel</option>
       </select>
       <div class="grid grid-cols-2 gap-2">
         <input type="number" id="uDauer" placeholder="Minuten" value="15" class="w-full p-2.5 border rounded-xl text-sm">
         <input type="text" id="uSpieler" placeholder="Spieler (z.B. 6-8)" class="w-full p-2.5 border rounded-xl text-sm">
       </div>
-      <textarea id="uBeschreibung" rows="3" placeholder="Ablauf & Coaching-Punkte..." class="w-full p-2.5 border rounded-xl text-sm"></textarea>
-      <input type="text" id="uMaterial" placeholder="Material (z.B. 4 Minitore, Leibchen)" class="w-full p-2.5 border rounded-xl text-sm">
+      <textarea id="uZiel" rows="2" placeholder="Ziel: Was wollen wir mit der Übung erreichen?" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+      <textarea id="uAufbau" rows="2" placeholder="Aufbau: Feldgröße, Tore, Hütchen, Bänke..." class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+      <textarea id="uBeschreibung" rows="3" placeholder="Ablauf: Wie läuft die Übung?" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+      <textarea id="uCoaching" rows="2" placeholder="Coaching: Worauf achten, was sagen?" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+      <textarea id="uVariationen" rows="2" placeholder="Variationen: leichter / schwerer" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+      <input type="text" id="uMaterial" placeholder="Material (z.B. Hütchen, 2 Bänke, Bälle)" class="w-full p-2.5 border rounded-xl text-sm">
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeNewUebungModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
         <button type="button" onclick="submitNewUebung()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Speichern</button>
@@ -4864,22 +4885,53 @@
       });
     }
 
+    let uebungOrtFilter = 'Halle';
+    const UEBUNG_PHASEN = ['Einheit', 'Aktivierung', 'Spielblock', 'Zwischenblock', 'Abschluss', ''];
+    const UEBUNG_PHASE_LABEL = { Einheit: 'Komplette Einheit', Aktivierung: 'Aktivierung (Aufwärmen)', Spielblock: 'Spielblock', Zwischenblock: 'Zwischenblock (Üben)', Abschluss: 'Abschlussspiel', '': 'Weitere Übungen' };
+    function setUebungOrtFilter(ort) { uebungOrtFilter = ort; renderUebungen(); }
     function renderUebungen() {
       const container = document.getElementById('uebungenList');
+      const filterBox = document.getElementById('uebungFilter');
       container.innerHTML = '';
-      (appData.uebungen || []).forEach(u => {
-        const card = document.createElement('div');
-        card.className = 'sg-card p-4 rounded-3xl space-y-2';
-        card.innerHTML = `
-          <div class="flex justify-between items-center">
-            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#0D1B2A] text-[#D4E600]">${escapeHtml(u.Kategorie)}</span>
-            <span class="text-xs font-bold text-[#0284C7]">${escapeHtml(u.Dauer_Min)} Min. • ${escapeHtml(u.Spielerzahl)} Spieler</span>
-          </div>
-          <h3 class="font-extrabold text-sm text-[#0D1B2A]">${escapeHtml(u.Titel)}</h3>
-          <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${escapeHtml(u.Beschreibung)}</p>
-          <p class="text-[11px] text-slate-500 pt-2 border-t border-slate-100"><strong>Material:</strong> ${escapeHtml(u.Material)}</p>
-        `;
-        container.appendChild(card);
+      if (filterBox) {
+        filterBox.innerHTML = ['Halle', 'Platz', 'Alle'].map(o => `<button type="button" onclick="setUebungOrtFilter('${o}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold ${uebungOrtFilter === o ? 'bg-[#0D1B2A] text-[#D4E600]' : 'bg-white text-slate-600 border border-slate-200'}">${o}</button>`).join('');
+      }
+      const liste = (appData.uebungen || []).filter(u => uebungOrtFilter === 'Alle' || !u.Ort || u.Ort === uebungOrtFilter);
+      if (!liste.length) {
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Noch keine Übungen für diesen Bereich.</p>';
+        return;
+      }
+      const block = (label, text) => text ? `<div><p class="text-[10px] font-extrabold uppercase text-[#0284C7]">${label}</p><p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(text)}</p></div>` : '';
+      UEBUNG_PHASEN.forEach(phase => {
+        const gruppe = liste.filter(u => (UEBUNG_PHASEN.includes(u.Phase || '') ? (u.Phase || '') : '') === phase);
+        if (!gruppe.length) return;
+        const h = document.createElement('h3');
+        h.className = 'text-xs font-extrabold uppercase tracking-wide text-slate-500 pt-2 px-1';
+        h.textContent = UEBUNG_PHASE_LABEL[phase];
+        container.appendChild(h);
+        gruppe.forEach(u => {
+          const card = document.createElement('details');
+          card.className = 'sg-card p-4 rounded-3xl';
+          card.innerHTML = `
+            <summary class="list-none cursor-pointer space-y-1.5">
+              <div class="flex justify-between items-center gap-2">
+                <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#0D1B2A] text-[#D4E600]">${escapeHtml(u.Kategorie)}</span>
+                <span class="text-[11px] font-bold text-[#0284C7] text-right">${escapeHtml(u.Dauer_Min)} Min. • ${escapeHtml(u.Spieleranzahl || u.Spielerzahl || '')}</span>
+              </div>
+              <h3 class="font-extrabold text-sm text-[#0D1B2A]">${escapeHtml(u.Titel)}</h3>
+              ${u.Ziel ? `<p class="text-xs text-slate-600 leading-relaxed"><strong>Ziel:</strong> ${escapeHtml(u.Ziel)}</p>` : ''}
+              <p class="text-[11px] font-extrabold text-[#0284C7]">Details anzeigen ▾</p>
+            </summary>
+            <div class="space-y-2.5 pt-3 mt-2 border-t border-slate-100">
+              ${block('Aufbau', u.Aufbau)}
+              ${block('Ablauf', u.Beschreibung)}
+              ${block('Coaching', u.Coaching)}
+              ${block('Variationen', u.Variationen)}
+              ${block('Material', u.Material)}
+            </div>
+          `;
+          container.appendChild(card);
+        });
       });
     }
 
@@ -5270,7 +5322,13 @@
         dauer: document.getElementById('uDauer').value,
         spieler: document.getElementById('uSpieler').value,
         beschreibung: document.getElementById('uBeschreibung').value,
-        material: document.getElementById('uMaterial').value
+        material: document.getElementById('uMaterial').value,
+        ort: document.getElementById('uOrt').value,
+        phase: document.getElementById('uPhase').value,
+        ziel: document.getElementById('uZiel').value,
+        aufbau: document.getElementById('uAufbau').value,
+        coaching: document.getElementById('uCoaching').value,
+        variationen: document.getElementById('uVariationen').value
       });
     }
 
