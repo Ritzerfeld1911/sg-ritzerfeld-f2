@@ -4340,9 +4340,11 @@
               status === 'Absage' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500'
             }">${status}</span>
             ${isTrainer ? (
-              status === 'Zusage'
-                ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Absage')" title="Abmelden" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-extrabold border border-rose-200 transition">✕</button>`
-                : `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Zusage')" title="Anmelden" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition">+ Dabei</button>`
+              // Zusage: nur abmelden; Absage: nur anmelden; Offen: beides möglich
+              (status !== 'Zusage'
+                ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Zusage')" title="Anmelden" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition">+ Dabei</button>` : '') +
+              (status !== 'Absage'
+                ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Absage')" title="Abmelden" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-extrabold border border-rose-200 transition">✕</button>` : '')
             ) : ''}
           </div>
         `;
