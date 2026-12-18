@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -2532,6 +2532,7 @@
           showLoginGate('Bitte neu anmelden. Deine gespeicherte PIN gilt nicht mehr.');
           return;
         }
+        dropInvalidParentPins(data);
         if (data && data.termine) {
           appData = data;
           if (!Array.isArray(appData.news)) appData.news = [];
@@ -2577,6 +2578,7 @@
         const json = await res.json();
         if (json.error) throw new Error(json.error);
         if (onComplete) onComplete(json);
+        dropInvalidParentPins(json.data);
         if (json.data) {
           appData = json.data;
           if (!Array.isArray(appData.news)) appData.news = [];
@@ -2607,6 +2609,17 @@
     }
 
     // Gespeicherte Eltern-PINs, damit der Server die eigenen Rückmeldungen mitschickt
+    // Server meldet gespeicherte Eltern-PINs, die nicht mehr stimmen -> hier löschen,
+    // damit ein altes Gerät nicht ständig falsche PINs schickt
+    function dropInvalidParentPins(data) {
+      const bad = (data && Array.isArray(data.parentAuthInvalid)) ? data.parentAuthInvalid : [];
+      if (!bad.length) return;
+      const pins = getSavedPins();
+      let changed = false;
+      bad.forEach(id => { if (pins[id] !== undefined) { delete pins[id]; changed = true; } });
+      if (changed) localStorage.setItem('sg_f2_parent_pins', JSON.stringify(pins));
+    }
+
     function getParentAuthList() {
       const pins = getSavedPins();
       return Object.keys(pins).map(id => ({ spielerId: id, pin: pins[id] }));
@@ -3900,10 +3913,10 @@
           <div class="pt-2.5 border-t border-slate-100 space-y-2">
             <input type="text" id="kommentar_${t.Termin_ID}" value="${escapeHtml(myStatusObj ? myStatusObj.Kommentar : '')}" placeholder="Notiz (z.B. kommt 5 Min. später / helfe am Feld)" class="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50">
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
+              <button type="button" ${feedbackInFlight[`${t.Termin_ID}_${document.getElementById('selectedChild').value}`] ? 'disabled' : ''} onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="disabled:opacity-60 py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
                 ✓ Zusagen
               </button>
-              <button type="button" onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Absage' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'}">
+              <button type="button" ${feedbackInFlight[`${t.Termin_ID}_${document.getElementById('selectedChild').value}`] ? 'disabled' : ''} onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="disabled:opacity-60 py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Absage' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'}">
                 ✕ Absagen
               </button>
             </div>
@@ -3992,13 +4005,17 @@
       renderAll();
     }
 
+    var feedbackInFlight = {};
     function sendFeedback(terminId, status) {
       const spielerId = document.getElementById('selectedChild').value;
       if (!spielerId) return;
+      const flightKey = `${terminId}_${spielerId}`;
+      if (feedbackInFlight[flightKey]) return; // Doppelt-Tippen ignorieren, Speichern läuft schon
       const spielerObj = appData.spieler.find(s => s.Spieler_ID === spielerId);
       const kommentar = document.getElementById(`kommentar_${terminId}`).value;
       const pins = getSavedPins();
 
+      feedbackInFlight[flightKey] = true;
       applyOptimisticFeedback(terminId, spielerId, spielerObj.Name, status, kommentar);
       apiPost('saveRueckmeldung', {
         terminId: terminId, spielerId: spielerId, spielerName: spielerObj.Name,
@@ -4007,7 +4024,14 @@
         isTrainer: isTrainer,
         authPin: isTrainer ? currentTrainerPin : pins[spielerId]
       }, () => {
-        delete pendingFeedbackOverrides[`${terminId}_${spielerId}`];
+        delete pendingFeedbackOverrides[flightKey];
+      }).catch(() => {
+        // Nicht gespeichert: Anzeige auf den echten Stand zurücksetzen
+        delete pendingFeedbackOverrides[flightKey];
+        syncFromServer();
+      }).finally(() => {
+        delete feedbackInFlight[flightKey];
+        renderAll();
       });
     }
 
