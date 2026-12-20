@@ -1689,6 +1689,7 @@
     const MONTHS_DE = ['JAN.', 'FEB.', 'MÄR.', 'APR.', 'MAI', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OKT.', 'NOV.', 'DEZ.'];
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
     const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v31';
+    const STAFF_IDENTITY_KEY = 'sg_f2_staff_identity';
     try { for (let v = 1; v <= 30; v++) localStorage.removeItem('sg_f2_cached_data_v' + v); } catch (e) {}
     // Einmalige Umstellung der Spieler-IDs (alphabetisch S01-S24, Dez. 2026)
     try {
@@ -2556,6 +2557,16 @@
             body: JSON.stringify({ deviceId: getDeviceId(), action: 'getData', payload: { trainerPin: currentTrainerPin, parentAuth: parentAuth } })
           });
           const json = await res.json();
+          if (json && json.error && currentTrainerPin && /Ungültige PIN/i.test(json.error)) {
+            // Gespeicherte Trainer-PIN gilt nicht mehr -> abmelden und neu anmelden lassen
+            try { localStorage.removeItem('sg_f2_staff_pin'); localStorage.removeItem(STAFF_IDENTITY_KEY); } catch (e) {}
+            isTrainer = false; isHeadTrainer = false; isKassiererin = false;
+            currentTrainerPin = ''; currentTrainerId = ''; currentTrainerName = '';
+            updateTrainerUI();
+            showLoginGate('Bitte neu anmelden. Deine gespeicherte PIN gilt nicht mehr.');
+            return;
+          }
+          if (json && json.identity && currentTrainerPin) applyServerIdentity(json.identity);
           data = json && json.data;
         } else {
           const res = await fetch(API_URL);
@@ -5200,7 +5211,7 @@
         currentTrainerId = '';
         currentTrainerName = '';
         appData.kasse = [];
-        try { localStorage.removeItem('sg_f2_staff_pin'); } catch (e) {}
+        try { localStorage.removeItem('sg_f2_staff_pin'); localStorage.removeItem(STAFF_IDENTITY_KEY); } catch (e) {}
         updateTrainerUI();
         checkSavedChildAuth();
         switchTab('news');
@@ -5248,6 +5259,8 @@
       isKassiererin = identity.role === 'kasse';
       isTrainer = identity.role === 'head' || identity.role === 'coach';
       try { localStorage.setItem('sg_f2_staff_pin', pin); } catch (e) {}
+      // Name und Rolle merken (keine PIN): beim nächsten Start sofort als Trainer da, ohne extra Server-Anfrage
+      try { localStorage.setItem(STAFF_IDENTITY_KEY, JSON.stringify({ id: identity.id, name: identity.name, role: identity.role })); } catch (e) {}
       hideLoginGate();
 
       populateTrainerSelfSelect();
@@ -5708,9 +5721,29 @@
       }
     }
 
+    // Server schickt bei getData Name, Rolle und eigene Kinder mit -> Anzeige aktuell halten
+    function applyServerIdentity(srv) {
+      const ident = { id: srv.trainerId, name: srv.trainerName, role: srv.role };
+      (srv.eigeneKinder || []).forEach(k => { if (k && k.spielerId && k.pin && !getSavedPins()[k.spielerId]) saveParentPinLocally(k.spielerId, k.pin); });
+      const geaendert = ident.role !== (isHeadTrainer ? 'head' : isKassiererin ? 'kasse' : isTrainer ? 'coach' : '') || ident.name !== currentTrainerName;
+      currentTrainerId = ident.id;
+      currentTrainerName = ident.name;
+      isHeadTrainer = ident.role === 'head';
+      isKassiererin = ident.role === 'kasse';
+      isTrainer = ident.role === 'head' || ident.role === 'coach';
+      try { localStorage.setItem(STAFF_IDENTITY_KEY, JSON.stringify(ident)); } catch (e) {}
+      if (geaendert) { populateTrainerSelfSelect(); updateTrainerUI(); }
+    }
+
     async function restoreStaffLogin() {
       const pin = localStorage.getItem('sg_f2_staff_pin');
       if (!pin) return false;
+      // Schnellstart: gemerkte Rolle sofort nutzen. Der Server prüft die PIN beim Datenladen (getData)
+      // ohnehin und schickt Name/Rolle aktuell mit; ist die PIN ungültig, kommt der Anmeldebildschirm.
+      try {
+        const gemerkt = JSON.parse(localStorage.getItem(STAFF_IDENTITY_KEY) || 'null');
+        if (gemerkt && gemerkt.role && gemerkt.name) { applyStaffIdentity(pin, gemerkt); return true; }
+      } catch (e) {}
       try {
         const identity = await checkTrainerPinOnServer(pin);
         if (identity) { applyStaffIdentity(pin, identity); return true; }
