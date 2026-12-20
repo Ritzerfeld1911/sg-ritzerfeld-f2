@@ -421,9 +421,9 @@
         </select>
 
         <div id="parentPinBox" class="hidden bg-sky-50/80 p-3.5 rounded-2xl border border-[#009FE3]/30 space-y-2.5">
-          <p class="text-xs text-slate-700">Bitte die <strong>4-stellige Eltern-PIN</strong> für <span id="pinChildName" class="font-extrabold text-[#0D1B2A]"></span> eingeben:</p>
+          <p class="text-xs text-slate-700">Bitte die <strong>Eltern-PIN</strong> für <span id="pinChildName" class="font-extrabold text-[#0D1B2A]"></span> eingeben:</p>
           <div class="flex gap-2">
-            <input type="password" id="parentPinInput" inputmode="numeric" maxlength="4" placeholder="••••" class="flex-1 p-2.5 border border-slate-300 rounded-xl text-center font-extrabold tracking-[0.35em] text-base bg-white">
+            <input type="password" id="parentPinInput" inputmode="numeric" maxlength="8" placeholder="••••" class="flex-1 p-2.5 border border-slate-300 rounded-xl text-center font-extrabold tracking-[0.35em] text-base bg-white">
             <button type="button" onclick="unlockChildWithPin()" class="px-5 py-2.5 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white text-xs font-extrabold rounded-xl transition">Freischalten</button>
           </div>
         </div>
@@ -1462,7 +1462,7 @@
   <div id="pinModal" class="hidden fixed inset-0 bg-[#0D1B2A]/75 backdrop-blur-sm flex items-center justify-center p-4 z-40">
     <div class="bg-white rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border-t-4 border-[#009FE3]">
       <h3 class="font-extrabold text-lg text-[#0D1B2A]">Trainer- / Kassen-Bereich</h3>
-      <p class="text-xs text-slate-500">Persönliche 4-stellige PIN eingeben (Trainer oder Kassiererin).</p>
+      <p class="text-xs text-slate-500">Persönliche PIN eingeben (Trainer oder Kassiererin).</p>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" class="w-full p-3 border border-slate-300 rounded-xl text-center text-lg font-extrabold tracking-[0.35em]">
       <div class="flex gap-2">
         <button type="button" onclick="toggleTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
@@ -1503,7 +1503,7 @@
         <option value="Team 3">Team 3</option>
       </select>
       <input type="text" id="trKind" placeholder="Zugeordnetes Kind (optional, z.B. Ben)" class="w-full p-2.5 border rounded-xl text-xs">
-      <input type="text" id="trNewPin" inputmode="numeric" maxlength="4" placeholder="4-stellige Login-PIN (z.B. 1007)" class="w-full p-2.5 border rounded-xl text-xs font-extrabold tracking-widest">
+      <input type="text" id="trNewPin" inputmode="numeric" maxlength="8" placeholder="Login-PIN, 6 Ziffern empfohlen" class="w-full p-2.5 border rounded-xl text-xs font-extrabold tracking-widest">
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="closeNewTrainerModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-bold">Abbrechen</button>
         <button type="button" onclick="submitNewTrainer()" class="flex-1 py-2.5 bg-[#0D1B2A] text-[#D4E600] rounded-xl text-xs font-extrabold">Speichern</button>
@@ -2855,9 +2855,9 @@
 
       infoBox.classList.remove('hidden');
       infoBox.innerHTML = `
-        <p class="font-extrabold text-[#0D1B2A]">${v.Anlage || v.Vereinsname} • <span class="text-[#0284C7]">${v.Platzart || 'Platz'}</span></p>
-        <p class="text-slate-600">${v.Adresse || ''}</p>
-        ${v.Hinweis ? `<p class="text-amber-700 font-semibold">Hinweis: ${v.Hinweis}</p>` : ''}
+        <p class="font-extrabold text-[#0D1B2A]">${escapeHtml(v.Anlage || v.Vereinsname)} • <span class="text-[#0284C7]">${escapeHtml(v.Platzart || 'Platz')}</span></p>
+        <p class="text-slate-600">${escapeHtml(v.Adresse || '')}</p>
+        ${v.Hinweis ? `<p class="text-amber-700 font-semibold">Hinweis: ${escapeHtml(v.Hinweis)}</p>` : ''}
       `;
     }
 
@@ -2883,7 +2883,7 @@
       card.classList.remove('hidden');
       const sp = (appData.spieler || []).find(s => String(s.Spieler_ID) === String(spielerId));
       document.getElementById('abwKindName').textContent = sp ? String(sp.Name).split(' ')[0] : 'dein Kind';
-      const heute = new Date().toISOString().slice(0, 10);
+      const heute = localTodayISO();
       const liste = (appData.abwesenheiten || [])
         .filter(a => String(a.Spieler_ID) === String(spielerId) && String(a.Bis || a.Von) >= heute)
         .sort((a, b) => String(a.Von).localeCompare(String(b.Von)));
@@ -2981,7 +2981,7 @@
         syncPushTags();
         showToast('Kind freigeschaltet ✓ Du bekommst am Vortag eine Erinnerung, falls noch keine Rückmeldung da ist.', 'success');
       } else {
-        showToast('Falsche Eltern-PIN! Bitte 4-stellige PIN prüfen.');
+        showToast('Falsche Eltern-PIN! Bitte PIN prüfen.');
       }
     }
 
@@ -3342,8 +3342,8 @@
       const kind = document.getElementById('trKind').value.trim() || '-';
       const newPin = document.getElementById('trNewPin').value.trim();
 
-      if (!name || !/^\d{4}$/.test(newPin)) {
-        showToast('Bitte Vorname und eine 4-stellige Login-PIN (nur Zahlen) eingeben.');
+      if (!name || !/^\d{4,8}$/.test(newPin)) {
+        showToast('Bitte Vorname und eine Login-PIN (4 bis 8 Ziffern, besser 6) eingeben.');
         return;
       }
 
@@ -3794,7 +3794,7 @@
 
     function openNewKasseModal() {
       if (!canEditKasse()) return;
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localTodayISO();
       document.getElementById('kTyp').value = 'Einnahme';
       document.getElementById('kDatum').value = today;
       document.getElementById('kBeschreibung').value = '';
@@ -3864,9 +3864,15 @@
       if (chev) chev.textContent = isTermineArchivOpen ? '▲' : '▼';
     }
 
+    // Heutiges Datum in deutscher Ortszeit (toISOString wäre UTC und nach Mitternacht noch "gestern")
+    function localTodayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
     function isTerminInPast(datumStr) {
       if (!datumStr) return false;
-      const todayISO = new Date().toISOString().slice(0, 10);
+      const todayISO = localTodayISO();
       return String(datumStr).slice(0, 10) < todayISO;
     }
 
@@ -3970,7 +3976,7 @@
           </div>
         ` : `
           <div class="text-[11px] text-slate-500 bg-slate-50 py-2 px-3 rounded-xl text-center font-medium">
-            Oben Kind wählen & 4-stellige PIN eingeben zum Zu-/Absagen
+            Oben Kind wählen & Eltern-PIN eingeben zum Zu-/Absagen
           </div>
         `) : `
           <div class="text-[11px] text-slate-500 bg-slate-50 py-1.5 px-3 rounded-xl flex items-center justify-between">
@@ -5222,7 +5228,7 @@
       setSyncState(false);
 
       if (!identity) {
-        showToast('Ungültige PIN! Bitte persönliche 4-stellige PIN eingeben.');
+        showToast('Ungültige PIN! Bitte persönliche PIN eingeben.');
         return;
       }
 
@@ -5667,7 +5673,7 @@
       const btn = document.getElementById('loginGateBtn');
       const pin = (input.value || '').trim();
       if (!/^\d{4,8}$/.test(pin)) {
-        err.textContent = 'Bitte deine 4-stellige PIN eingeben.';
+        err.textContent = 'Bitte deine PIN eingeben (4 bis 8 Ziffern).';
         err.classList.remove('hidden');
         return;
       }
@@ -5760,6 +5766,6 @@
       return json && Array.isArray(json.translations) ? json.translations : null;
     };
   </script>
-  <script src="i18n.js?v=2"></script>
+  <script src="i18n.js?v=3"></script>
 </body>
 </html
