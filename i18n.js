@@ -9,6 +9,16 @@
   try { lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'de'; } catch (e) {}
 
   var DICT = {
+"Bitte einmal in Ruhe lesen, Leitplanken und Datenschutz mit deiner PIN bestätigen. Danach geht es in die App.": "Please read this once and confirm the guidelines and data protection with your PIN. Then you're in the app.",
+"Datenschutz in der App": "Data protection in the app",
+"Die App ist nur für die Organisation von Training und Spielbetrieb der F2 da. Verantwortlich ist der Sportverein „UNION“ Ritzerfeld 1911 e.V.": "The app is only used to organise training and matches of the F2 team. The controller is the sports club „UNION“ Ritzerfeld 1911 e.V.",
+"Gespeichert werden Vor- und Nachname deines Kindes, Zu- und Absagen, deine Telefonnummer (nur für Trainer sichtbar) und deine persönliche PIN. Das Geburtsdatum sieht niemand; in der App erscheint nur ein Glückwunsch am Geburtstag.": "We store your child's first and last name, attendance replies, your phone number (visible to coaches only) and your personal PIN. Nobody sees the date of birth; the app only shows a birthday greeting.",
+"Andere Eltern sehen nur Namen und die Zahl der Zu- und Absagen. Ohne persönliche PIN zeigt die App keine Daten. Es gibt keine Werbung und kein Tracking.": "Other parents only see names and the number of yes/no replies. Without a personal PIN the app shows no data. There are no ads and no tracking.",
+"Fotos in den Team-News und Push-Mitteilungen sind freiwillig. Diese Einwilligung kannst du jederzeit bei den Trainern widerrufen.": "Photos in team news and push notifications are voluntary. You can withdraw this consent at any time by telling the coaches.",
+"Die Daten liegen geschützt in Google (Tabelle und Drive des Trainerteams), Push über OneSignal nur mit Geräte-Kennung ohne Namen. Wenn dein Kind die Mannschaft verlässt, werden die Daten gelöscht.": "The data is stored securely with Google (the coaches' sheet and Drive); push via OneSignal only uses a device ID without names. When your child leaves the team, the data is deleted.",
+"Vollständige Datenschutzerklärung lesen": "Read the full privacy policy",
+"Ich habe die Datenschutzhinweise gelesen und bin mit der Verarbeitung der Daten meines Kindes in der App einverstanden, auch mit Fotos in den Team-News (jederzeit widerrufbar).": "I have read the data protection information and agree to my child's data being processed in the app, including photos in team news (can be withdrawn at any time).",
+"Bitte auch das Häkchen beim Datenschutz setzen.": "Please also tick the data protection box.",
 "Pünktlicher Trainingsbeginn": "Punctual start of training",
 "Bitte seid pünktlich zum Trainingsstart am Platz. Da wir Trainer unsere Zeit ehrenamtlich fürs Training bereitstellen, ist das für uns eine Frage des Respekts. Kinder, die zu spät kommen, lassen wir erst bei der nächsten Trinkpause mit ins Training einsteigen.": "Please be at the pitch on time for the start of training. As coaches we volunteer our time for training, so for us this is a matter of respect. Kids who arrive late only join the session at the next drinks break.",
 "Begleitperson während des Trainings": "An adult present during training",
@@ -34,7 +44,6 @@
 "Kinder, die bei den Anweisungen zu den Übungen nicht zuhören oder andere durch Quatschmachen abhalten, ziehen wir für eine kurze Auszeit an die Seite. Bei wiederholtem Verhalten muss das Training für das betreffende Kind an diesem Tag leider ausgesetzt werden.": "Kids who don't listen to the instructions for the drills or distract others by fooling around take a short time-out on the side. If it happens again, that child unfortunately has to sit out the rest of training that day.",
 "Das klingt vielleicht für einige im ersten Moment etwas hart, aber wir wollen gemeinsam mit den Kindern erfolgreich sein. Den Spaß am Gewinnen können wir ihnen nur mit ein paar klaren Grundregeln vermitteln.": "This may sound a bit strict at first, but we want to be successful together with the kids. We can only pass on the fun of winning with a few clear basic rules.",
 "Liebe Grüße, euer Trainerteam": "Best wishes, your coaching team",
-"Bitte einmal in Ruhe lesen und mit deiner PIN bestätigen. Danach geht es in die App.": "Please read this once and confirm with your PIN. Then you're in the app.",
 "Die Leitplanken wurden geändert. Bitte noch einmal lesen und mit deiner PIN bestätigen.": "The guidelines have changed. Please read them again and confirm with your PIN.",
 "Ich habe die Leitplanken gelesen und akzeptiere sie.": "I have read and accept the guidelines.",
 "Zur Bestätigung deine PIN eingeben": "Enter your PIN to confirm",

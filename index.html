@@ -1448,16 +1448,29 @@
         <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-16 h-16 mx-auto rounded-2xl object-contain shadow-2xl">
         <p class="text-[11px] font-extrabold tracking-widest text-[#D4E600] uppercase">SG Merkstein Ritzerfeld · F2</p>
         <h1 class="text-xl font-extrabold text-white">Unsere Leitplanken</h1>
-        <p id="leitplankenIntro" class="text-sm text-sky-100/80 leading-snug">Bitte einmal in Ruhe lesen und mit deiner PIN bestätigen. Danach geht es in die App.</p>
+        <p id="leitplankenIntro" class="text-sm text-sky-100/80 leading-snug">Bitte einmal in Ruhe lesen, Leitplanken und Datenschutz mit deiner PIN bestätigen. Danach geht es in die App.</p>
       </div>
       <div class="bg-white rounded-3xl p-4 shadow-2xl space-y-2.5 text-xs">
         <div id="leitplankenText" class="space-y-2.5"></div>
         <p id="leitplankenStand" class="text-[10px] text-slate-400 text-right"></p>
       </div>
+      <div class="bg-white rounded-3xl p-4 shadow-2xl space-y-2.5 text-xs">
+        <p class="text-base font-extrabold text-[#0D1B2A]">Datenschutz in der App</p>
+        <p class="text-slate-600 leading-relaxed">Die App ist nur für die Organisation von Training und Spielbetrieb der F2 da. Verantwortlich ist der Sportverein „UNION“ Ritzerfeld 1911 e.V.</p>
+        <p class="text-slate-600 leading-relaxed">Gespeichert werden Vor- und Nachname deines Kindes, Zu- und Absagen, deine Telefonnummer (nur für Trainer sichtbar) und deine persönliche PIN. Das Geburtsdatum sieht niemand; in der App erscheint nur ein Glückwunsch am Geburtstag.</p>
+        <p class="text-slate-600 leading-relaxed">Andere Eltern sehen nur Namen und die Zahl der Zu- und Absagen. Ohne persönliche PIN zeigt die App keine Daten. Es gibt keine Werbung und kein Tracking.</p>
+        <p class="text-slate-600 leading-relaxed">Fotos in den Team-News und Push-Mitteilungen sind freiwillig. Diese Einwilligung kannst du jederzeit bei den Trainern widerrufen.</p>
+        <p class="text-slate-600 leading-relaxed">Die Daten liegen geschützt in Google (Tabelle und Drive des Trainerteams), Push über OneSignal nur mit Geräte-Kennung ohne Namen. Wenn dein Kind die Mannschaft verlässt, werden die Daten gelöscht.</p>
+        <button type="button" onclick="openRechtliches('datenschutz')" class="text-xs font-extrabold text-[#0284C7] underline">Vollständige Datenschutzerklärung lesen</button>
+      </div>
       <form onsubmit="event.preventDefault(); submitLeitplanken();" class="bg-white rounded-3xl p-5 space-y-3 shadow-2xl">
         <label class="flex items-start gap-2.5 text-xs text-[#0D1B2A] font-bold leading-snug cursor-pointer">
           <input type="checkbox" id="leitplankenCheck" class="mt-0.5 w-5 h-5 shrink-0 accent-[#009FE3]">
           <span>Ich habe die Leitplanken gelesen und akzeptiere sie.</span>
+        </label>
+        <label class="flex items-start gap-2.5 text-xs text-[#0D1B2A] font-bold leading-snug cursor-pointer">
+          <input type="checkbox" id="datenschutzCheck" class="mt-0.5 w-5 h-5 shrink-0 accent-[#009FE3]">
+          <span>Ich habe die Datenschutzhinweise gelesen und bin mit der Verarbeitung der Daten meines Kindes in der App einverstanden, auch mit Fotos in den Team-News (jederzeit widerrufbar).</span>
         </label>
         <label for="leitplankenPin" class="block text-xs font-extrabold text-[#0D1B2A]">Zur Bestätigung deine PIN eingeben</label>
         <input id="leitplankenPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" class="w-full p-3 border-2 border-slate-200 focus:border-[#009FE3] outline-none rounded-2xl text-center text-2xl font-extrabold tracking-[0.4em]">
@@ -1521,6 +1534,7 @@
         <p><strong>Rechtsgrundlagen:</strong> Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Trainings- und Spielbetrieb), Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer geordneten Organisation) und für Fotos und Push-Mitteilungen Art. 6 Abs. 1 lit. a DSGVO (Einwilligung, jederzeit widerrufbar).</p>
         <p><strong>Wo die Daten liegen:</strong> Die Daten stehen in einer Google-Tabelle des Trainerteams und werden über Google Apps Script bereitgestellt; Fotos liegen privat in Google Drive (Google Ireland Ltd., Dublin). Die App-Dateien selbst liefert GitHub Pages aus (GitHub Inc., USA); dabei wird technisch bedingt die IP-Adresse verarbeitet. Push-Mitteilungen laufen über OneSignal (OneSignal Inc., USA). Dort werden nur eine Geräte-Kennung und die interne Spieler-Nummer gespeichert, keine Namen. Für Übermittlungen in die USA gelten das EU-US Data Privacy Framework bzw. Standardvertragsklauseln.</p>
         <p><strong>Speicherung auf deinem Gerät:</strong> Die App speichert deine PIN, eine zufällige Geräte-Kennung und eine Kopie der Team-Daten im Speicher deines Browsers, damit sie schnell und offline startet. Es gibt keine Werbung und kein Tracking. Beim Abmelden werden die Daten auf dem Gerät gelöscht.</p>
+        <p><strong>Bestätigung beim ersten Anmelden:</strong> Eltern und Trainer bestätigen die Leitplanken und diese Datenschutzhinweise einmal mit ihrer PIN. Gespeichert werden dazu nur Datum, Uhrzeit, Version und für welches Kind bzw. welchen Trainer die Bestätigung gilt, nicht die PIN.</p>
         <p><strong>Kalender-Abo:</strong> Der Kalender-Link enthält nur Termine, Orte und Treffpunkte, keine Namen von Kindern.</p>
         <p><strong>Wie lange:</strong> Wir speichern die Daten, solange das Kind in der Mannschaft spielt. Danach werden sie gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten (z. B. für Kassenbuchungen) bestehen.</p>
         <p><strong>Deine Rechte:</strong> Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit, Widerspruch und Widerruf einer Einwilligung. Melde dich dafür einfach bei den Trainern oder per E-Mail beim Verein. Du kannst dich außerdem bei der Aufsichtsbehörde beschweren: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Düsseldorf.</p>
@@ -5866,8 +5880,9 @@
       document.getElementById('leitplankenStand').textContent = `Stand ${LEITPLANKEN_STAND}`;
       document.getElementById('leitplankenIntro').textContent = opts.geaendert
         ? 'Die Leitplanken wurden geändert. Bitte noch einmal lesen und mit deiner PIN bestätigen.'
-        : 'Bitte einmal in Ruhe lesen und mit deiner PIN bestätigen. Danach geht es in die App.';
+        : 'Bitte einmal in Ruhe lesen, Leitplanken und Datenschutz mit deiner PIN bestätigen. Danach geht es in die App.';
       document.getElementById('leitplankenCheck').checked = false;
+      document.getElementById('datenschutzCheck').checked = false;
       document.getElementById('leitplankenPin').value = '';
       document.getElementById('leitplankenError').classList.add('hidden');
       const gate = document.getElementById('leitplankenGate');
@@ -5897,6 +5912,10 @@
       const zeigeFehler = (text) => { err.textContent = text; err.classList.remove('hidden'); };
       if (!document.getElementById('leitplankenCheck').checked) {
         zeigeFehler('Bitte erst das Häkchen setzen: gelesen und akzeptiert.');
+        return;
+      }
+      if (!document.getElementById('datenschutzCheck').checked) {
+        zeigeFehler('Bitte auch das Häkchen beim Datenschutz setzen.');
         return;
       }
       if (!/^\d{4,8}$/.test(pin)) { zeigeFehler('Bitte deine PIN eingeben (4 bis 8 Ziffern).'); return; }
