@@ -9,6 +9,13 @@
   try { lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'de'; } catch (e) {}
 
   var DICT = {
+"Leitplanken & Datenschutz: wer hat bestätigt?": "Guidelines & data protection: who has confirmed?",
+"Nur für Admins. Kinder von Trainern zählen über die Bestätigung des Trainers.": "Admins only. Coaches' children count via the coach's confirmation.",
+"Trainerteam": "Coaching team",
+"{0} von {1} Familien haben bestätigt.": "{0} of {1} families have confirmed.",
+"Noch keine Daten. Bitte einmal runterziehen zum Aktualisieren.": "No data yet. Please pull down once to refresh.",
+"offen": "open",
+"über {0}": "via {0}",
 "Herzlich willkommen bei der F2!": "Welcome to the F2 team!",
 "Wir möchten jedes Kind mit viel Freude individuell weiterentwickeln und ihm den Spaß am Fußball vermitteln. Gleichzeitig wollen wir den Kindern die Freude am gemeinsamen Erfolg zeigen und einen gesunden sportlichen Ehrgeiz wecken.": "We want to develop every child individually with lots of joy and share the fun of football. At the same time we want to show the kids the joy of shared success and spark a healthy sporting ambition.",
 "Damit das gelingt, gelten für Kinder, Eltern und Trainer die folgenden Leitplanken.": "To make this work, the following guidelines apply to kids, parents and coaches.",

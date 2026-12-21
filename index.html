@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=12">
+  <link rel="stylesheet" href="app.css?v=13">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -693,6 +693,17 @@
         </div>
         <div id="trainerTeamGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         <input type="file" id="trainerPhotoInput" accept="image/*" class="hidden" onchange="handleTrainerPhotoSelected(event)">
+      </div>
+
+      <div id="leitplankenAdminSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#009FE3] space-y-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-[#0D1B2A]">Leitplanken & Datenschutz: wer hat bestätigt?</h2>
+          <p class="text-[11px] text-slate-500">Nur für Admins. Kinder von Trainern zählen über die Bestätigung des Trainers.</p>
+        </div>
+        <p id="leitplankenAdminSumme" class="text-xs font-extrabold text-[#0D1B2A]"></p>
+        <div id="leitplankenAdminList" class="divide-y divide-slate-100 text-xs"></div>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 pt-2">Trainerteam</p>
+        <div id="leitplankenAdminTrainer" class="divide-y divide-slate-100 text-xs"></div>
       </div>
 
       <div id="spielerAdminSection" class="hidden sg-card p-5 rounded-3xl border-t-4 border-t-[#D4E600] space-y-3">
@@ -3108,6 +3119,7 @@
       if (isHeadTrainer) renderScoutingList();
       renderTrainerTeam();
       if (isHeadTrainer) renderSpielerAdmin();
+      if (isHeadTrainer) { try { renderLeitplankenAdmin(); } catch (e) {} }
       if (isTrainer || isKassiererin) {
         renderTeamGearList();
         renderGearTable();
@@ -3316,6 +3328,36 @@
       const inaktiv = [...(appData.spielerInaktiv || [])].sort(byName);
       document.getElementById('spielerInaktivWrap').classList.toggle('hidden', !inaktiv.length);
       document.getElementById('spielerInaktivList').innerHTML = inaktiv.map(s => spielerAdminRow(s, false)).join('');
+    }
+
+    // Admin-Übersicht: welche Familien haben Leitplanken + Datenschutz bestätigt?
+    function renderLeitplankenAdmin() {
+      const list = document.getElementById('leitplankenAdminList');
+      if (!list) return;
+      const ueb = appData.leitplankenUebersicht || null;
+      const summe = document.getElementById('leitplankenAdminSumme');
+      const trainerBox = document.getElementById('leitplankenAdminTrainer');
+      if (!ueb) {
+        summe.textContent = 'Noch keine Daten. Bitte einmal runterziehen zum Aktualisieren.';
+        list.innerHTML = ''; trainerBox.innerHTML = '';
+        return;
+      }
+      const kinder = ueb.kinder || {}, trainer = ueb.trainer || {};
+      const ok = st => st && Number(st.version) >= LEITPLANKEN_VERSION;
+      const zeile = (name, st) => {
+        const rechts = ok(st)
+          ? `<span class="text-emerald-700 font-extrabold">✓ ${escapeHtml(formatLeitplankenDatum(st.datum) || 'bestätigt')}</span>${st.ueber ? `<span class="block text-[10px] text-slate-500">über ${escapeHtml(st.ueber)}</span>` : ''}`
+          : `<span class="text-rose-600 font-extrabold">offen</span>`;
+        return `<div class="flex items-start justify-between gap-3 py-2"><span class="font-bold text-[#0D1B2A]">${escapeHtml(name)}</span><span class="text-right shrink-0">${rechts}</span></div>`;
+      };
+      const byName = (a, b) => String(a.Name || '').localeCompare(String(b.Name || ''), 'de');
+      const sp = [...(appData.spieler || [])].sort(byName);
+      const offen = sp.filter(x => !ok(kinder[String(x.Spieler_ID)]));
+      const fertig = sp.filter(x => ok(kinder[String(x.Spieler_ID)]));
+      summe.textContent = `${fertig.length} von ${sp.length} Familien haben bestätigt.`;
+      list.innerHTML = [...offen, ...fertig].map(x => zeile(x.Name, kinder[String(x.Spieler_ID)])).join('');
+      const tr = [...(appData.trainer || [])].filter(t => t.Trainer_ID).sort(byName);
+      trainerBox.innerHTML = tr.map(t => zeile(t.Name, trainer[String(t.Trainer_ID)])).join('');
     }
 
     function openSpielerModal(spielerId) {
@@ -5423,6 +5465,7 @@
 
       document.getElementById('trainerEquipmentSection').classList.toggle('hidden', !isTrainer);
       document.getElementById('spielerAdminSection').classList.toggle('hidden', !isHeadTrainer);
+      document.getElementById('leitplankenAdminSection').classList.toggle('hidden', !isHeadTrainer);
       document.getElementById('btnAddTeamGear').classList.toggle('hidden', !isTrainer);
 
       document.getElementById('headTrainerStatsSection').classList.toggle('hidden', !isTrainer);
@@ -6056,6 +6099,6 @@
       return json && Array.isArray(json.translations) ? json.translations : null;
     };
   </script>
-  <script src="i18n.js?v=4"></script>
+  <script src="i18n.js?v=5"></script>
 </body>
 </html
