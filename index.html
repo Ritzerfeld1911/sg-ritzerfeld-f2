@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=11">
+  <link rel="stylesheet" href="app.css?v=12">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -661,6 +661,14 @@
             </p>
           </div>
         </div>
+      </div>
+
+      <div id="leitbildLeitplankenCard" class="sg-card p-5 rounded-3xl space-y-3 border-t-4 border-t-[#D4E600]">
+        <div>
+          <h2 class="text-base font-extrabold text-[#0D1B2A]">Unsere Leitplanken</h2>
+          <p id="leitbildLeitplankenStatus" class="text-[11px] text-slate-500"></p>
+        </div>
+        <div id="leitbildLeitplanken" class="space-y-2.5 text-xs"></div>
       </div>
 
       <div class="sg-card p-5 rounded-3xl space-y-3.5">
@@ -1390,6 +1398,92 @@
     </div>
   </div>
 
+  <!-- LEITPLANKEN: beim ersten Anmelden lesen und mit PIN bestätigen (neue Version -> erneut) -->
+  <template id="leitplankenTpl">
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Herzlich willkommen bei der F2!</p>
+      <p class="text-slate-600 leading-relaxed">Wir möchten jedes Kind mit viel Freude individuell weiterentwickeln und ihm den Spaß am Fußball vermitteln. Gleichzeitig wollen wir den Kindern die Freude am gemeinsamen Erfolg zeigen und einen gesunden sportlichen Ehrgeiz wecken.</p>
+      <p class="text-slate-600 leading-relaxed">Damit das gelingt, gelten für Kinder, Eltern und Trainer die folgenden Leitplanken.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-[#009FE3]/25 space-y-1.5">
+      <p class="font-extrabold text-[#0D1B2A]">Unsere 3 Grundregeln auf dem Platz</p>
+      <p class="text-slate-600 leading-relaxed">Diese besprechen wir vor jedem Training mit den Kindern:</p>
+      <p class="text-[#0D1B2A] font-bold leading-relaxed">1️⃣ Wenn ein Trainer redet, hören alle zu.</p>
+      <p class="text-[#0D1B2A] font-bold leading-relaxed">2️⃣ Wir haben Respekt voreinander.</p>
+      <p class="text-[#0D1B2A] font-bold leading-relaxed">3️⃣ Wir sind EIN Team.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Pünktlich zum Training</p>
+      <p class="text-slate-600 leading-relaxed">Bitte seid pünktlich zum Trainingsbeginn am Platz. Wir Trainer arbeiten ehrenamtlich, deshalb ist Pünktlichkeit für uns eine Frage des Respekts. Wer zu spät kommt, steigt erst bei der nächsten Trinkpause ins Training ein.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Begleitperson während des Trainings</p>
+      <p class="text-slate-600 leading-relaxed">Bitte bleibt während des gesamten Trainings am Platz oder sorgt für eine Vertretung. Verletzt sich ein Kind, muss getröstet werden oder zur Toilette, können wir die übrige Gruppe nicht allein lassen.</p>
+      <p class="text-slate-600 leading-relaxed">Bitte setzt euer Kind nicht schon vor Trainingsbeginn ohne Aufsicht am Platz ab.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Pünktlich abholen</p>
+      <p class="text-slate-600 leading-relaxed">Bitte holt euer Kind direkt zum Trainingsende ab. Unsere Aufsicht endet mit dem Abpfiff, kein Kind soll danach allein am Platz warten.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Flexibel durch Absprachen</p>
+      <p class="text-slate-600 leading-relaxed">Wer es einmal nicht schafft, spricht sich einfach mit anderen Eltern ab. Ein Elternteil kann gern zwei bis drei Kinder mitbetreuen. Wichtig ist nur: Für jedes Kind ist immer eine Ansprechperson am Platz.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Fokus im Training</p>
+      <p class="text-slate-600 leading-relaxed">Wer bei den Anweisungen nicht zuhört oder andere durch Quatschmachen stört, bekommt eine kurze Auszeit am Rand. Passiert das wiederholt, ist das Training für dieses Kind an dem Tag leider beendet.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Gesponserte Teamkleidung</p>
+      <p class="text-slate-600 leading-relaxed">Gesponserte Kleidung wie Regen- und Winterjacken bleibt Eigentum der Mannschaft. Verlässt ein Kind das Team oder den Verein, geben die Eltern sie innerhalb von 14 Tagen gewaschen an das Trainerteam zurück. Fehlt ein Teil oder wurde es mutwillig beschädigt, ersetzen die Eltern den Zeitwert.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
+      <p class="font-extrabold text-[#0D1B2A]">Wenn die Leitplanken nicht eingehalten werden</p>
+      <p class="text-slate-600 leading-relaxed">Wir haben aktuell einen Aufnahmestopp, weil unsere Kapazität ausgeschöpft ist. Jeder Platz im Team ist deshalb wertvoll.</p>
+      <p class="text-slate-600 leading-relaxed">Werden diese Leitplanken wiederholt oder grob missachtet, suchen wir zuerst das Gespräch. Ändert sich danach nichts, behalten wir uns vor, das Kind aus dem Team zu nehmen und den Platz neu zu vergeben.</p>
+    </div>
+    <p class="text-slate-600 leading-relaxed px-1">Liebe Grüße, euer Trainerteam</p>
+  </template>
+
+  <div id="leitplankenGate" class="hidden fixed inset-0 z-[65] sg-hero overflow-y-auto">
+    <div class="w-full max-w-md mx-auto p-4 space-y-4" style="padding-top:max(1.25rem, env(safe-area-inset-top)); padding-bottom:max(1.25rem, env(safe-area-inset-bottom))">
+      <div class="text-center space-y-1">
+        <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-16 h-16 mx-auto rounded-2xl object-contain shadow-2xl">
+        <p class="text-[11px] font-extrabold tracking-widest text-[#D4E600] uppercase">SG Merkstein Ritzerfeld · F2</p>
+        <h1 class="text-xl font-extrabold text-white">Unsere Leitplanken</h1>
+        <p id="leitplankenIntro" class="text-sm text-sky-100/80 leading-snug">Bitte einmal in Ruhe lesen, Leitplanken und Datenschutz mit deiner PIN bestätigen. Danach geht es in die App.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-4 shadow-2xl space-y-2.5 text-xs">
+        <div id="leitplankenText" class="space-y-2.5"></div>
+        <p id="leitplankenStand" class="text-[10px] text-slate-400 text-right"></p>
+      </div>
+      <div class="bg-white rounded-3xl p-4 shadow-2xl space-y-2.5 text-xs">
+        <p class="text-base font-extrabold text-[#0D1B2A]">Datenschutz in der App</p>
+        <p class="text-slate-600 leading-relaxed">Die App ist nur für die Organisation von Training und Spielbetrieb der F2 da. Verantwortlich ist der Sportverein „UNION“ Ritzerfeld 1911 e.V.</p>
+        <p class="text-slate-600 leading-relaxed">Gespeichert werden Vor- und Nachname deines Kindes, Zu- und Absagen, deine Telefonnummer (nur für Trainer sichtbar) und deine persönliche PIN. Das Geburtsdatum sieht niemand; in der App erscheint nur ein Glückwunsch am Geburtstag.</p>
+        <p class="text-slate-600 leading-relaxed">Andere Eltern sehen nur Namen und die Zahl der Zu- und Absagen. Ohne persönliche PIN zeigt die App keine Daten. Es gibt keine Werbung und kein Tracking.</p>
+        <p class="text-slate-600 leading-relaxed">Fotos in den Team-News und Push-Mitteilungen sind freiwillig. Diese Einwilligung kannst du jederzeit bei den Trainern widerrufen.</p>
+        <p class="text-slate-600 leading-relaxed">Die Daten liegen geschützt in Google (Tabelle und Drive des Trainerteams), Push über OneSignal nur mit Geräte-Kennung ohne Namen. Wenn dein Kind die Mannschaft verlässt, werden die Daten gelöscht.</p>
+        <button type="button" onclick="openRechtliches('datenschutz')" class="text-xs font-extrabold text-[#0284C7] underline">Vollständige Datenschutzerklärung lesen</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitLeitplanken();" class="bg-white rounded-3xl p-5 space-y-3 shadow-2xl">
+        <label class="flex items-start gap-2.5 text-xs text-[#0D1B2A] font-bold leading-snug cursor-pointer">
+          <input type="checkbox" id="leitplankenCheck" class="mt-0.5 w-5 h-5 shrink-0 accent-[#009FE3]">
+          <span>Ich habe die Leitplanken gelesen und akzeptiere sie.</span>
+        </label>
+        <label class="flex items-start gap-2.5 text-xs text-[#0D1B2A] font-bold leading-snug cursor-pointer">
+          <input type="checkbox" id="datenschutzCheck" class="mt-0.5 w-5 h-5 shrink-0 accent-[#009FE3]">
+          <span>Ich habe die Datenschutzhinweise gelesen und bin mit der Verarbeitung der Daten meines Kindes in der App einverstanden, auch mit Fotos in den Team-News (jederzeit widerrufbar).</span>
+        </label>
+        <label for="leitplankenPin" class="block text-xs font-extrabold text-[#0D1B2A]">Zur Bestätigung deine PIN eingeben</label>
+        <input id="leitplankenPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" class="w-full p-3 border-2 border-slate-200 focus:border-[#009FE3] outline-none rounded-2xl text-center text-2xl font-extrabold tracking-[0.4em]">
+        <p id="leitplankenError" class="hidden text-xs font-bold text-rose-600"></p>
+        <button type="submit" id="leitplankenBtn" class="w-full py-3 bg-[#0D1B2A] hover:bg-[#009FE3] text-[#D4E600] hover:text-white rounded-2xl text-sm font-extrabold transition">Akzeptieren und weiter</button>
+        <button type="button" onclick="cancelLeitplanken()" class="w-full text-[11px] font-bold text-slate-500 underline">Abbrechen und abmelden</button>
+      </form>
+    </div>
+  </div>
+
   <!-- KALENDER-ABO -->
   <div id="kalenderModal" class="hidden fixed inset-0 z-[70] bg-[#0D1B2A]/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onclick="if (event.target === this) closeKalenderModal()">
     <div class="bg-white rounded-3xl p-5 w-full max-w-md space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -1443,6 +1537,7 @@
         <p><strong>Rechtsgrundlagen:</strong> Art. 6 Abs. 1 lit. b DSGVO (Teilnahme am Trainings- und Spielbetrieb), Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer geordneten Organisation) und für Fotos und Push-Mitteilungen Art. 6 Abs. 1 lit. a DSGVO (Einwilligung, jederzeit widerrufbar).</p>
         <p><strong>Wo die Daten liegen:</strong> Die Daten stehen in einer Google-Tabelle des Trainerteams und werden über Google Apps Script bereitgestellt; Fotos liegen privat in Google Drive (Google Ireland Ltd., Dublin). Die App-Dateien selbst liefert GitHub Pages aus (GitHub Inc., USA); dabei wird technisch bedingt die IP-Adresse verarbeitet. Push-Mitteilungen laufen über OneSignal (OneSignal Inc., USA). Dort werden nur eine Geräte-Kennung und die interne Spieler-Nummer gespeichert, keine Namen. Für Übermittlungen in die USA gelten das EU-US Data Privacy Framework bzw. Standardvertragsklauseln.</p>
         <p><strong>Speicherung auf deinem Gerät:</strong> Die App speichert deine PIN, eine zufällige Geräte-Kennung und eine Kopie der Team-Daten im Speicher deines Browsers, damit sie schnell und offline startet. Es gibt keine Werbung und kein Tracking. Beim Abmelden werden die Daten auf dem Gerät gelöscht.</p>
+        <p><strong>Bestätigung beim ersten Anmelden:</strong> Eltern und Trainer bestätigen die Leitplanken und diese Datenschutzhinweise einmal mit ihrer PIN. Gespeichert werden dazu nur Datum, Uhrzeit, Version und für welches Kind bzw. welchen Trainer die Bestätigung gilt, nicht die PIN.</p>
         <p><strong>Kalender-Abo:</strong> Der Kalender-Link enthält nur Termine, Orte und Treffpunkte, keine Namen von Kindern.</p>
         <p><strong>Wie lange:</strong> Wir speichern die Daten, solange das Kind in der Mannschaft spielt. Danach werden sie gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten (z. B. für Kassenbuchungen) bestehen.</p>
         <p><strong>Deine Rechte:</strong> Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit, Widerspruch und Widerruf einer Einwilligung. Melde dich dafür einfach bei den Trainern oder per E-Mail beim Verein. Du kannst dich außerdem bei der Aufsichtsbehörde beschweren: Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW), Düsseldorf.</p>
@@ -1690,6 +1785,10 @@
     const MONTHS_FULL_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
     const CACHE_STORAGE_KEY = 'sg_f2_cached_data_v31';
     const STAFF_IDENTITY_KEY = 'sg_f2_staff_identity';
+    // Leitplanken: Text ändern -> Version um 1 hochzählen und Stand anpassen, dann müssen alle neu bestätigen
+    const LEITPLANKEN_VERSION = 1;
+    const LEITPLANKEN_STAND = '21.12.2026';
+    const LEITPLANKEN_KEY = 'sg_f2_leitplanken';
     try { for (let v = 1; v <= 30; v++) localStorage.removeItem('sg_f2_cached_data_v' + v); } catch (e) {}
     // Einmalige Umstellung der Spieler-IDs (alphabetisch S01-S24, Dez. 2026)
     try {
@@ -5702,23 +5801,163 @@
         if (!json.valid) throw new Error('Diese PIN kennen wir nicht. Bitte noch einmal prüfen.');
         input.value = '';
         err.classList.add('hidden');
-        if (json.kind === 'staff') {
-          applyStaffIdentity(pin, { id: json.trainerId, name: json.trainerName, role: json.role, eigeneKinder: json.eigeneKinder || [] });
-        } else {
-          (json.kinder || []).forEach(k => saveParentPinLocally(k.spielerId, pin));
-          hideLoginGate();
-          const namen = (json.kinder || []).map(k => String(k.name || '').split(' ')[0]).join(' und ');
-          showToast(`Willkommen! Angemeldet für ${namen}.`, 'success');
-          await syncFromServer();
-          checkSavedChildAuth();
-          syncPushTags();
+        // Leitplanken: Der Server weiß, ob diese Person die aktuelle Version schon bestätigt hat.
+        // (Älteres Backend ohne diese Angabe: Bestätigung auf diesem Gerät zählt.)
+        const serverStand = typeof json.leitplanken === 'number' ? json.leitplanken : null;
+        const schonBestaetigt = serverStand !== null ? serverStand >= LEITPLANKEN_VERSION : leitplankenLokalOk();
+        if (serverStand !== null) {
+          if (schonBestaetigt) setLeitplankenLokal(json.leitplankenDatum);
+          else { try { localStorage.removeItem(LEITPLANKEN_KEY); } catch (x) {} }
         }
+        if (!schonBestaetigt) {
+          showLeitplankenGate({
+            pins: [pin],
+            geaendert: serverStand !== null && serverStand > 0,
+            weiter: () => finishLogin(json, pin),
+            abbrechen: () => showLoginGate()
+          });
+          return;
+        }
+        await finishLogin(json, pin);
       } catch (e) {
         err.textContent = e.message || 'Verbindungsfehler';
         err.classList.remove('hidden');
       } finally {
         btn.disabled = false; btn.textContent = 'Anmelden';
       }
+    }
+
+    async function finishLogin(json, pin) {
+      if (json.kind === 'staff') {
+        applyStaffIdentity(pin, { id: json.trainerId, name: json.trainerName, role: json.role, eigeneKinder: json.eigeneKinder || [] });
+      } else {
+        (json.kinder || []).forEach(k => saveParentPinLocally(k.spielerId, pin));
+        hideLoginGate();
+        const namen = (json.kinder || []).map(k => String(k.name || '').split(' ')[0]).join(' und ');
+        showToast(`Willkommen! Angemeldet für ${namen}.`, 'success');
+        await syncFromServer();
+        checkSavedChildAuth();
+        syncPushTags();
+      }
+    }
+
+    // ---- Leitplanken ----
+    let leitplankenPending = null;
+
+    function getLeitplankenLokal() {
+      try { return JSON.parse(localStorage.getItem(LEITPLANKEN_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function leitplankenLokalOk() {
+      const l = getLeitplankenLokal();
+      return Boolean(l && Number(l.version) >= LEITPLANKEN_VERSION);
+    }
+    function setLeitplankenLokal(datum) {
+      try { localStorage.setItem(LEITPLANKEN_KEY, JSON.stringify({ version: LEITPLANKEN_VERSION, datum: datum || '' })); } catch (e) {}
+      renderLeitbildLeitplanken();
+    }
+    function fillLeitplankenText(targetId) {
+      const ziel = document.getElementById(targetId);
+      const tpl = document.getElementById('leitplankenTpl');
+      if (!ziel || !tpl) return;
+      ziel.innerHTML = '';
+      ziel.appendChild(tpl.content.cloneNode(true));
+    }
+    function formatLeitplankenDatum(datum) {
+      const m = String(datum || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+      if (!m) return '';
+      return `${m[3]}.${m[2]}.${m[1]}` + (m[4] ? `, ${m[4]}:${m[5]} Uhr` : '');
+    }
+    function renderLeitbildLeitplanken() {
+      const box = document.getElementById('leitbildLeitplanken');
+      if (box && !box.childElementCount) fillLeitplankenText('leitbildLeitplanken');
+      const status = document.getElementById('leitbildLeitplankenStatus');
+      if (!status) return;
+      const l = getLeitplankenLokal();
+      const wann = l && Number(l.version) >= LEITPLANKEN_VERSION ? formatLeitplankenDatum(l.datum) : '';
+      status.textContent = wann ? `Von dir bestätigt am ${wann} · Stand ${LEITPLANKEN_STAND}` : `Stand ${LEITPLANKEN_STAND}`;
+    }
+
+    function showLeitplankenGate(opts) {
+      leitplankenPending = opts;
+      fillLeitplankenText('leitplankenText');
+      document.getElementById('leitplankenStand').textContent = `Stand ${LEITPLANKEN_STAND}`;
+      document.getElementById('leitplankenIntro').textContent = opts.geaendert
+        ? 'Die Leitplanken wurden geändert. Bitte noch einmal lesen und mit deiner PIN bestätigen.'
+        : 'Bitte einmal in Ruhe lesen, Leitplanken und Datenschutz mit deiner PIN bestätigen. Danach geht es in die App.';
+      document.getElementById('leitplankenCheck').checked = false;
+      document.getElementById('datenschutzCheck').checked = false;
+      document.getElementById('leitplankenPin').value = '';
+      document.getElementById('leitplankenError').classList.add('hidden');
+      const gate = document.getElementById('leitplankenGate');
+      gate.classList.remove('hidden');
+      gate.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideLeitplankenGate() {
+      document.getElementById('leitplankenGate').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function cancelLeitplanken() {
+      const p = leitplankenPending;
+      leitplankenPending = null;
+      hideLeitplankenGate();
+      if (p && typeof p.abbrechen === 'function') p.abbrechen();
+    }
+
+    async function submitLeitplanken() {
+      const p = leitplankenPending;
+      if (!p) return;
+      const err = document.getElementById('leitplankenError');
+      const btn = document.getElementById('leitplankenBtn');
+      const pin = (document.getElementById('leitplankenPin').value || '').trim();
+      const zeigeFehler = (text) => { err.textContent = text; err.classList.remove('hidden'); };
+      if (!document.getElementById('leitplankenCheck').checked) {
+        zeigeFehler('Bitte erst das Häkchen setzen: gelesen und akzeptiert.');
+        return;
+      }
+      if (!document.getElementById('datenschutzCheck').checked) {
+        zeigeFehler('Bitte auch das Häkchen beim Datenschutz setzen.');
+        return;
+      }
+      if (!/^\d{4,8}$/.test(pin)) { zeigeFehler('Bitte deine PIN eingeben (4 bis 8 Ziffern).'); return; }
+      if (p.pins.indexOf(pin) < 0) { zeigeFehler('Das ist nicht die PIN, mit der du angemeldet bist.'); return; }
+      btn.disabled = true; btn.textContent = 'Speichere...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ deviceId: getDeviceId(), action: 'acceptLeitplanken', payload: { pin: pin, version: LEITPLANKEN_VERSION } })
+        });
+        const json = await res.json();
+        // Älteres Backend kennt die Aktion noch nicht: dann nur auf diesem Gerät merken
+        if (json && json.error && !/Unbekannte Aktion/i.test(json.error)) throw new Error(json.error);
+        const jetzt = new Date();
+        const zwei = (n) => String(n).padStart(2, '0');
+        const lokal = `${jetzt.getFullYear()}-${zwei(jetzt.getMonth() + 1)}-${zwei(jetzt.getDate())} ${zwei(jetzt.getHours())}:${zwei(jetzt.getMinutes())}`;
+        setLeitplankenLokal((json && json.datum) || lokal);
+        leitplankenPending = null;
+        hideLeitplankenGate();
+        showToast('Danke! Leitplanken bestätigt.', 'success');
+        await p.weiter();
+      } catch (e) {
+        zeigeFehler(e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'Keine Verbindung. Bitte gleich noch einmal tippen.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Akzeptieren und weiter';
+      }
+    }
+
+    // Abmelden, ohne die Leitplanken zu bestätigen: alle PINs auf diesem Gerät vergessen
+    function logoutOhneLeitplanken() {
+      try {
+        localStorage.removeItem('sg_f2_staff_pin');
+        localStorage.removeItem(STAFF_IDENTITY_KEY);
+        localStorage.removeItem('sg_f2_parent_pins');
+      } catch (e) {}
+      currentTrainerPin = ''; currentTrainerId = ''; currentTrainerName = '';
+      isTrainer = false; isHeadTrainer = false; isKassiererin = false;
+      showLoginGate();
     }
 
     // Server schickt bei getData Name, Rolle und eigene Kinder mit -> Anzeige aktuell halten
@@ -5752,7 +5991,7 @@
       return false;
     }
 
-    (function initFastBoot() {
+    function initFastBoot() {
       try {
         const cachedRaw = isLoggedInLocally() ? localStorage.getItem(CACHE_STORAGE_KEY) : null;
         if (cachedRaw) {
@@ -5782,6 +6021,24 @@
       } else {
         syncFromServer();
       }
+    }
+
+    (function bootMitLeitplanken() {
+      try { renderLeitbildLeitplanken(); } catch (e) {}
+      if (isLoggedInLocally() && !leitplankenLokalOk()) {
+        const pins = [];
+        const staffPin = localStorage.getItem('sg_f2_staff_pin');
+        if (staffPin) pins.push(staffPin);
+        Object.values(getSavedPins()).forEach(x => { if (x && pins.indexOf(String(x)) < 0) pins.push(String(x)); });
+        showLeitplankenGate({
+          pins: pins,
+          geaendert: Boolean(getLeitplankenLokal()),
+          weiter: () => initFastBoot(),
+          abbrechen: () => logoutOhneLeitplanken()
+        });
+        return;
+      }
+      initFastBoot();
     })();
   </script>
   <div id="pullHint" style="position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 6px);z-index:90;text-align:center;font-size:12px;font-weight:800;color:#0D1B2A;opacity:0;transition:opacity .15s;pointer-events:none;"><span style="background:#D4E600;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px -4px rgba(0,0,0,.35)">Zum Aktualisieren runterziehen</span></div>
@@ -5799,6 +6056,6 @@
       return json && Array.isArray(json.translations) ? json.translations : null;
     };
   </script>
-  <script src="i18n.js?v=3"></script>
+  <script src="i18n.js?v=4"></script>
 </body>
 </html
