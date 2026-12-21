@@ -9,6 +9,15 @@
   try { lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'de'; } catch (e) {}
 
   var DICT = {
+"Pünktlicher Trainingsbeginn": "Punctual start of training",
+"Bitte seid pünktlich zum Trainingsstart am Platz. Da wir Trainer unsere Zeit ehrenamtlich fürs Training bereitstellen, ist das für uns eine Frage des Respekts. Kinder, die zu spät kommen, lassen wir erst bei der nächsten Trinkpause mit ins Training einsteigen.": "Please be at the pitch on time for the start of training. As coaches we volunteer our time for training, so for us this is a matter of respect. Kids who arrive late only join the session at the next drinks break.",
+"Begleitperson während des Trainings": "An adult present during training",
+"Bitte bleibt während des gesamten Trainings vor Ort am Platz oder beauftragt eine Vertretung. Falls sich ein Kind verletzt, getröstet werden muss oder mal zur Toilette muss, können wir Trainer die restliche Gruppe auf dem Platz nicht unbeaufsichtigt lassen.": "Please stay at the pitch for the whole training session or arrange for someone to stand in. If a child gets hurt, needs comforting or has to go to the toilet, we coaches cannot leave the rest of the group on the pitch unsupervised.",
+"Bitte setzt euer Kind nicht schon vor Trainingsbeginn ohne Aufsicht am Platz ab.": "Please don't drop your child off at the pitch unsupervised before training starts.",
+"Pünktliches Abholen": "Punctual pick-up",
+"Bitte holt eure Kids pünktlich direkt zum Trainingsende ab. Unsere gemeinsame Zeit auf dem Platz endet mit dem Abpfiff. Kein Kind soll danach alleine am Platz zurückbleiben.": "Please pick up your kids on time, right when training ends. Our time together on the pitch ends with the final whistle. No child should be left alone at the pitch afterwards.",
+"🤝 Flexibel durch Absprachen": "🤝 Stay flexible by agreeing among yourselves",
+"Wenn es jemand zeitlich mal nicht schafft dazubleiben oder pünktlich da zu sein, ist das kein Problem: Sprecht euch einfach kurz untereinander ab. Eine Mutter oder ein Vater kann sehr gerne die Betreuung oder das Warten für 2–3 Kinder mitübernehmen. Wichtig ist nur, dass für jedes Kind immer eine Ansprechperson am Platz greifbar ist.": "If someone can't stay or be on time, no problem: just agree among yourselves. A mum or dad is very welcome to look after or wait with 2–3 kids. What matters is that every child always has a contact person at the pitch.",
 "Unsere Leitplanken": "Our guidelines",
 "Herzlich willkommen! ⚽": "A warm welcome! ⚽",
 "Ein herzliches Willkommen an alle Eltern, die zu unserer Gruppe dazugestoßen sind! Wir freuen uns sehr, dass ihr dabei seid.": "A warm welcome to all parents who have joined our group! We are very happy to have you with us.",
@@ -24,8 +33,6 @@
 "Fokus im Training": "Focus in training",
 "Kinder, die bei den Anweisungen zu den Übungen nicht zuhören oder andere durch Quatschmachen abhalten, ziehen wir für eine kurze Auszeit an die Seite. Bei wiederholtem Verhalten muss das Training für das betreffende Kind an diesem Tag leider ausgesetzt werden.": "Kids who don't listen to the instructions for the drills or distract others by fooling around take a short time-out on the side. If it happens again, that child unfortunately has to sit out the rest of training that day.",
 "Das klingt vielleicht für einige im ersten Moment etwas hart, aber wir wollen gemeinsam mit den Kindern erfolgreich sein. Den Spaß am Gewinnen können wir ihnen nur mit ein paar klaren Grundregeln vermitteln.": "This may sound a bit strict at first, but we want to be successful together with the kids. We can only pass on the fun of winning with a few clear basic rules.",
-"Ein großes Dankeschön an euch!": "A big thank you to you!",
-"Ihr verhaltet euch am Spielfeldrand wirklich vorbildlich und lasst uns unsere Arbeit sehr gut machen. Vielen Dank dafür!": "You behave in an exemplary way on the sidelines and let us do our work really well. Thank you very much!",
 "Liebe Grüße, euer Trainerteam": "Best wishes, your coaching team",
 "Bitte einmal in Ruhe lesen und mit deiner PIN bestätigen. Danach geht es in die App.": "Please read this once and confirm with your PIN. Then you're in the app.",
 "Die Leitplanken wurden geändert. Bitte noch einmal lesen und mit deiner PIN bestätigen.": "The guidelines have changed. Please read them again and confirm with your PIN.",
