@@ -9,6 +9,19 @@
   try { lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'de'; } catch (e) {}
 
   var DICT = {
+"Angemeldet": "Signed up",
+"Abgesagt": "Not coming",
+"Noch keine Antwort": "No answer yet",
+"Zusage für {0} ist eingetragen": "{0} is marked as attending",
+"Absage für {0} ist eingetragen": "{0} is marked as not attending",
+"{0} steht auf der Warteliste": "{0} is on the waiting list",
+"Bitte für {0} zu- oder absagen": "Please confirm or decline for {0}",
+"Keine Rückmeldung für {0}": "No response for {0}",
+"Wird gespeichert …": "Saving …",
+"✓ Zugesagt": "✓ Attending",
+"✕ Abgesagt": "✕ Not coming",
+"✓ Zusage": "✓ Attending",
+"✕ Absage": "✕ Not attending",
 "Leitplanken & Datenschutz: wer hat bestätigt?": "Guidelines & data protection: who has confirmed?",
 "Nur für Admins. Kinder von Trainern zählen über die Bestätigung des Trainers.": "Admins only. Coaches' children count via the coach's confirmation.",
 "Trainerteam": "Coaching team",
