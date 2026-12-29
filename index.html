@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind fest eingebaut (app.css). Bei neuen Klassen neu bauen, siehe tailwind.config.js -->
-  <link rel="stylesheet" href="app.css?v=13">
+  <link rel="stylesheet" href="app.css?v=14">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body {
@@ -42,6 +42,8 @@
     @keyframes pulseBar { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
     .syncing-dot { animation: pulseBar 0.9s infinite; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* iPhone: Datumsfelder sonst breiter als ihre Spalte (Von/Bis überlappen) */
+    #abwVon, #abwBis { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; min-height: 2.75rem; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .kifu-rule > summary { list-style: none; cursor: pointer; }
     .kifu-rule > summary::-webkit-details-marker { display: none; }
@@ -439,12 +441,10 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <select id="trainerSelectWho" disabled class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white opacity-90 cursor-not-allowed"></select>
-          <select id="trainerSelectTermin" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"></select>
+          <select id="trainerSelectTermin" onchange="renderTrainerSelfStatus()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"></select>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="submitTrainerAvailability('Zusage')" class="py-2.5 bg-[#D4E600] text-[#0D1B2A] rounded-xl text-xs font-extrabold">✓ Bin dabei</button>
-          <button type="button" onclick="submitTrainerAvailability('Absage')" class="py-2.5 bg-rose-600 text-white rounded-xl text-xs font-extrabold">✕ Kann nicht</button>
-        </div>
+        <div id="trainerSelfStatus" aria-live="polite"></div>
+        <div id="trainerSelfButtons" class="grid grid-cols-2 gap-2"></div>
       </div>
 
       <div id="abwesenheitCard" class="hidden sg-card p-5 rounded-3xl border-l-4 border-l-amber-400 space-y-3">
@@ -457,8 +457,8 @@
         </div>
         <div id="abwListe" class="space-y-2"></div>
         <div class="grid grid-cols-2 gap-2">
-          <label class="text-[11px] font-bold text-slate-500">Von<input id="abwVon" type="date" class="mt-1 w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]"></label>
-          <label class="text-[11px] font-bold text-slate-500">Bis<input id="abwBis" type="date" class="mt-1 w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]"></label>
+          <label class="min-w-0 text-[11px] font-bold text-slate-500">Von<input id="abwVon" type="date" class="mt-1 w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]"></label>
+          <label class="min-w-0 text-[11px] font-bold text-slate-500">Bis<input id="abwBis" type="date" class="mt-1 w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]"></label>
         </div>
         <select id="abwGrund" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-[#0D1B2A]">
           <option value="Urlaub">Urlaub</option>
@@ -1952,6 +1952,18 @@
     let pendingGearOverrides = {};
     let pendingFeedbackOverrides = {};
     let pendingTrainerOverrides = {};
+    let trainerInFlight = {};
+    function trainerOverrideKey(terminId, trainerId, trainerName) {
+      return `${terminId}_${String(trainerName || trainerId).toLowerCase()}`;
+    }
+    // Wurde eine Zu-/Absage nicht gespeichert, zeigt die App sofort wieder den vorherigen Stand (auch ohne Netz)
+    function restoreEntry(listName, isEntry, prev) {
+      const list = (appData[listName] || []).filter(x => !isEntry(x));
+      if (prev) list.push(prev);
+      appData[listName] = list;
+      try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      renderAll();
+    }
     let activeMutationsCount = 0;
 
     // =========================================================================
@@ -2850,7 +2862,7 @@
         });
         trainerWho.disabled = false;
         trainerWho.classList.remove('cursor-not-allowed', 'opacity-90');
-        trainerWho.onchange = () => { trainerWho.dataset.prev = trainerWho.value; };
+        trainerWho.onchange = () => { trainerWho.dataset.prev = trainerWho.value; renderTrainerSelfStatus(); };
         if (badge) badge.textContent = 'Admin • für alle Trainer';
         return;
       }
@@ -2957,6 +2969,7 @@
       }
 
       populateTrainerSelfSelect();
+      renderTrainerSelfStatus();
       filterVereinSelectByTyp();
     }
 
@@ -3113,6 +3126,7 @@
       renderTeamNews();
       renderCalendar();
       renderTermine();
+      renderTrainerSelfStatus();
       renderTrainingPlanung();
       renderKader();
       if (isTrainer) renderAttendanceStats();
@@ -3569,7 +3583,8 @@
       if (!canSetTrainerStatus(trainerId)) return;
       if (!Array.isArray(appData.trainerRueckmeldungen)) appData.trainerRueckmeldungen = [];
 
-      const overrideKey = `${terminId}_${String(trainerName || trainerId).toLowerCase()}`;
+      const overrideKey = trainerOverrideKey(terminId, trainerId, trainerName);
+      if (trainerInFlight[overrideKey]) return; // Speichern läuft schon
       const record = {
         Termin_ID: terminId,
         Trainer_ID: trainerId,
@@ -3577,13 +3592,14 @@
         Status: status
       };
       pendingTrainerOverrides[overrideKey] = record;
+      trainerInFlight[overrideKey] = true;
 
-      const idx = appData.trainerRueckmeldungen.findIndex(
-        x => String(x.Termin_ID) === String(terminId) && (
-          String(x.Trainer_ID) === String(trainerId) ||
-          (trainerName && String(x.Trainer_Name || '').toLowerCase() === String(trainerName).toLowerCase())
-        )
+      const isEntry = x => String(x.Termin_ID) === String(terminId) && (
+        String(x.Trainer_ID) === String(trainerId) ||
+        (trainerName && String(x.Trainer_Name || '').toLowerCase() === String(trainerName).toLowerCase())
       );
+      const idx = appData.trainerRueckmeldungen.findIndex(isEntry);
+      const prev = idx >= 0 ? { ...appData.trainerRueckmeldungen[idx] } : null;
       if (idx >= 0) {
         appData.trainerRueckmeldungen[idx].Status = status;
         appData.trainerRueckmeldungen[idx].Trainer_ID = trainerId;
@@ -3613,6 +3629,13 @@
             delete pendingTrainerOverrides[overrideKey];
           }
         }
+      }).catch(() => {
+        delete pendingTrainerOverrides[overrideKey];
+        restoreEntry('trainerRueckmeldungen', isEntry, prev);
+        syncFromServer();
+      }).finally(() => {
+        delete trainerInFlight[overrideKey];
+        renderAll();
       });
     }
 
@@ -4028,6 +4051,53 @@
       return String(datumStr).slice(0, 10) < todayISO;
     }
 
+    // ---------- Zu-/Absage-Status: überall gleich und auf einen Blick erkennbar ----------
+    // Voll ausgefüllt = so ist es eingetragen. Nur umrandet = Knopf zum Antippen.
+    function statusBannerHtml(status, name, opts) {
+      const o = opts || {};
+      const wer = escapeHtml(name || '');
+      const v = status === 'Zusage'
+        ? { box: 'bg-emerald-600 text-white', kreis: 'bg-white text-emerald-700', icon: '✓', titel: 'Angemeldet', text: o.warteliste ? `${wer} steht auf der Warteliste` : `Zusage für ${wer} ist eingetragen` }
+        : status === 'Absage'
+        ? { box: 'bg-rose-600 text-white', kreis: 'bg-white text-rose-700', icon: '✕', titel: 'Abgesagt', text: `Absage für ${wer} ist eingetragen` }
+        : { box: 'bg-amber-100 text-amber-900 border-2 border-dashed border-amber-400', kreis: 'bg-amber-400 text-[#0D1B2A]', icon: '?', titel: 'Noch keine Antwort', text: o.archiv ? `Keine Rückmeldung für ${wer}` : `Bitte für ${wer} zu- oder absagen` };
+      return `
+        <div data-status="${status}" class="${v.box} px-3.5 py-3 rounded-2xl flex items-center gap-3">
+          <span class="${v.kreis} w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-xl font-extrabold leading-none" aria-hidden="true">${v.icon}</span>
+          <span class="min-w-0">
+            <span class="block text-base font-extrabold leading-tight">${v.titel}</span>
+            <span class="block text-xs font-semibold">${o.saving ? 'Wird gespeichert …' : v.text}</span>
+          </span>
+        </div>`;
+    }
+
+    function statusPillHtml(status) {
+      const cls = status === 'Zusage' ? 'bg-emerald-600 text-white border-emerald-600'
+        : status === 'Absage' ? 'bg-rose-600 text-white border-rose-600'
+        : 'bg-amber-100 text-amber-900 border-amber-400 border-dashed';
+      const txt = status === 'Zusage' ? '✓ Zusage' : status === 'Absage' ? '✕ Absage' : '? Offen';
+      return `<span class="inline-block whitespace-nowrap text-xs font-extrabold px-2.5 py-1 rounded-full border ${cls}">${txt}</span>`;
+    }
+
+    // Status des gewählten Trainers für den gewählten Termin (Karte "Trainer Zu-/Absage melden")
+    function renderTrainerSelfStatus() {
+      const box = document.getElementById('trainerSelfStatus');
+      const btns = document.getElementById('trainerSelfButtons');
+      if (!box || !btns) return;
+      const terminId = document.getElementById('trainerSelectTermin').value;
+      const whoId = document.getElementById('trainerSelectWho').value || currentTrainerId;
+      if (!isTrainer || !terminId) { box.innerHTML = ''; btns.innerHTML = ''; return; }
+      const tr = (appData.trainer || []).find(t => String(t.Trainer_ID) === String(whoId)) || { Trainer_ID: currentTrainerId, Name: currentTrainerName };
+      const entry = findTrainerEntryForTermin((appData.trainerRueckmeldungen || []).filter(x => String(x.Termin_ID) === String(terminId)), tr);
+      const st = entry ? entry.Status : 'Offen';
+      const saving = Boolean(trainerInFlight[trainerOverrideKey(terminId, tr.Trainer_ID, tr.Name)]);
+      box.innerHTML = statusBannerHtml(st, tr.Name, { saving: saving });
+      const basis = 'py-2.5 rounded-xl text-xs font-extrabold border-2 transition disabled:opacity-60 ';
+      btns.innerHTML = `
+        <button type="button" ${saving ? 'disabled' : ''} aria-pressed="${st === 'Zusage'}" onclick="submitTrainerAvailability('Zusage')" class="${basis}${st === 'Zusage' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-transparent border-emerald-400 text-emerald-300'}">${st === 'Zusage' ? '✓ Zugesagt' : '✓ Bin dabei'}</button>
+        <button type="button" ${saving ? 'disabled' : ''} aria-pressed="${st === 'Absage'}" onclick="submitTrainerAvailability('Absage')" class="${basis}${st === 'Absage' ? 'bg-rose-600 border-rose-600 text-white' : 'bg-transparent border-rose-400 text-rose-300'}">${st === 'Absage' ? '✕ Abgesagt' : '✕ Kann nicht'}</button>`;
+    }
+
     function buildTerminCardElement(t, selectedSpielerId, unlocked, isArchived) {
       const dp = getDateParts(t.Datum);
       const tRueck = (appData.rueckmeldungen || []).filter(r => r.Termin_ID === t.Termin_ID);
@@ -4042,6 +4112,12 @@
       const myKaderStatus = myStatusObj ? myStatusObj.Kader_Status : '';
       const myTeam = myStatusObj ? myStatusObj.Spieltag_Team : '';
       const isSpecial = !t.Typ.toLowerCase().includes('training');
+      // Status nur zeigen, wenn das Kind freigeschaltet ist (sonst kennt die App ihn nicht)
+      const showStatus = Boolean(selectedSpielerId && unlocked);
+      const myChild = (appData.spieler || []).find(s => String(s.Spieler_ID) === String(selectedSpielerId));
+      const myName = myChild ? String(myChild.Name).split(' ')[0] : 'dein Kind';
+      const mySaving = Boolean(feedbackInFlight[`${t.Termin_ID}_${selectedSpielerId}`]);
+      const btnBasis = 'disabled:opacity-60 py-2.5 rounded-xl text-xs font-extrabold border-2 transition ';
 
       const adresse = t.Gegner_Ort || '';
       const mapsUrl = adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}` : '';
@@ -4050,6 +4126,7 @@
       card.id = 'termin_card_' + t.Termin_ID;
       card.className = 'sg-card p-4 rounded-3xl space-y-3';
       card.innerHTML = `
+        ${showStatus ? statusBannerHtml(myStatus, myName, { saving: mySaving, archiv: isArchived, warteliste: myKaderStatus === 'Warteliste' }) : ''}
         <div class="flex items-center gap-3.5">
           <div class="w-14 h-16 rounded-2xl ${isArchived ? 'bg-slate-400 text-white' : (isSpecial ? 'bg-gradient-to-br from-[#FDE047] to-[#EAB308] text-[#0D1B2A]' : 'bg-gradient-to-br from-[#38BDF8] to-[#0284C7] text-white')} flex flex-col items-center justify-center shrink-0 shadow-xs">
             <span class="text-[10px] font-extrabold tracking-wider opacity-90">${dp.month}</span>
@@ -4118,11 +4195,11 @@
           <div class="pt-2.5 border-t border-slate-100 space-y-2">
             <input type="text" id="kommentar_${t.Termin_ID}" value="${escapeHtml(myStatusObj ? myStatusObj.Kommentar : '')}" placeholder="Notiz (z.B. kommt 5 Min. später / helfe am Feld)" class="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50">
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" ${feedbackInFlight[`${t.Termin_ID}_${document.getElementById('selectedChild').value}`] ? 'disabled' : ''} onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="disabled:opacity-60 py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Zusage' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">
-                ✓ Zusagen
+              <button type="button" ${mySaving ? 'disabled' : ''} aria-pressed="${myStatus === 'Zusage'}" onclick="sendFeedback('${t.Termin_ID}', 'Zusage')" class="${btnBasis}${myStatus === 'Zusage' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-emerald-600 text-emerald-700 hover:bg-emerald-50'}">
+                ${myStatus === 'Zusage' ? '✓ Zugesagt' : '✓ Zusagen'}
               </button>
-              <button type="button" ${feedbackInFlight[`${t.Termin_ID}_${document.getElementById('selectedChild').value}`] ? 'disabled' : ''} onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="disabled:opacity-60 py-2.5 rounded-xl text-xs font-extrabold transition ${myStatus === 'Absage' ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'}">
-                ✕ Absagen
+              <button type="button" ${mySaving ? 'disabled' : ''} aria-pressed="${myStatus === 'Absage'}" onclick="sendFeedback('${t.Termin_ID}', 'Absage')" class="${btnBasis}${myStatus === 'Absage' ? 'bg-rose-600 border-rose-600 text-white' : 'bg-white border-rose-600 text-rose-700 hover:bg-rose-50'}">
+                ${myStatus === 'Absage' ? '✕ Abgesagt' : '✕ Absagen'}
               </button>
             </div>
           </div>
@@ -4133,7 +4210,6 @@
         `) : `
           <div class="text-[11px] text-slate-500 bg-slate-50 py-1.5 px-3 rounded-xl flex items-center justify-between">
             <span>Abgeschlossener Termin (in Statistik erfasst)</span>
-            ${selectedSpielerId ? `<strong class="${myStatus === 'Zusage' ? 'text-emerald-700' : 'text-slate-600'}">Dein Status: ${myStatus}</strong>` : ''}
           </div>
         `}
       `;
@@ -4221,6 +4297,9 @@
       const pins = getSavedPins();
 
       feedbackInFlight[flightKey] = true;
+      const isEntry = r => String(r.Termin_ID) === String(terminId) && String(r.Spieler_ID) === String(spielerId);
+      const vorher = (appData.rueckmeldungen || []).find(isEntry);
+      const prev = vorher ? { ...vorher } : null;
       applyOptimisticFeedback(terminId, spielerId, spielerObj.Name, status, kommentar);
       apiPost('saveRueckmeldung', {
         terminId: terminId, spielerId: spielerId, spielerName: spielerObj.Name,
@@ -4233,6 +4312,7 @@
       }).catch(() => {
         // Nicht gespeichert: Anzeige auf den echten Stand zurücksetzen
         delete pendingFeedbackOverrides[flightKey];
+        restoreEntry('rueckmeldungen', isEntry, prev);
         syncFromServer();
       }).finally(() => {
         delete feedbackInFlight[flightKey];
@@ -4245,7 +4325,12 @@
       const spielerObj = (appData.spieler || []).find(s => String(s.Spieler_ID) === String(spielerId));
       if (!spielerObj) return;
 
-      const existing = (appData.rueckmeldungen || []).find(r => String(r.Termin_ID) === String(terminId) && String(r.Spieler_ID) === String(spielerId));
+      const flightKey = `${terminId}_${spielerId}`;
+      if (feedbackInFlight[flightKey]) return;
+      const isEntry = r => String(r.Termin_ID) === String(terminId) && String(r.Spieler_ID) === String(spielerId);
+      const existing = (appData.rueckmeldungen || []).find(isEntry);
+      const prev = existing ? { ...existing } : null;
+      feedbackInFlight[flightKey] = true;
       const keepKommentar = existing ? (existing.Kommentar || '') : '';
       const nextKaderStatus = newStatus === 'Zusage' ? 'Bestätigt' : 'Nicht dabei';
 
@@ -4269,9 +4354,16 @@
           if (srvIdx >= 0 && res.data.rueckmeldungen[srvIdx].Status === newStatus) {
             res.data.rueckmeldungen[srvIdx].Kader_Status = nextKaderStatus;
             if (newStatus === 'Absage') res.data.rueckmeldungen[srvIdx].Spieltag_Team = '';
-            delete pendingFeedbackOverrides[`${terminId}_${spielerId}`];
+            delete pendingFeedbackOverrides[flightKey];
           }
         }
+      }).catch(() => {
+        delete pendingFeedbackOverrides[flightKey];
+        restoreEntry('rueckmeldungen', isEntry, prev);
+        syncFromServer();
+      }).finally(() => {
+        delete feedbackInFlight[flightKey];
+        renderAll();
       });
     }
 
@@ -4444,9 +4536,9 @@
         const st = stObj ? stObj.Status : 'Offen';
         const span = document.createElement('span');
         span.className = `text-[11px] px-2.5 py-1 rounded-full font-bold ${
-          st === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
-          st === 'Absage' ? 'bg-rose-100 text-rose-800' :
-          'bg-slate-100 text-slate-600'
+          st === 'Zusage' ? 'bg-emerald-600 text-white' :
+          st === 'Absage' ? 'bg-rose-600 text-white' :
+          'bg-amber-100 text-amber-900'
         }`;
         span.textContent = `${tr.Name}: ${st === 'Zusage' ? '✓' : st === 'Absage' ? '✕' : '?'}`;
         trBadges.appendChild(span);
@@ -4464,9 +4556,7 @@
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-xs font-extrabold text-[#0D1B2A]">${escapeHtml(tr.Name)} <span class="text-[10px] font-semibold text-slate-400">(${escapeHtml(tr.Rolle || 'Trainer')})</span></p>
-                  <p class="text-[10px] font-bold ${isYes ? 'text-emerald-700' : isNo ? 'text-rose-600' : 'text-slate-500'}">
-                    Status: ${isYes ? '✓ Dabei' : isNo ? '✕ Kann nicht' : '? Offen'}
-                  </p>
+                  <p class="mt-1">${statusPillHtml(st)}</p>
                 </div>
                 <div class="${canSetTrainerStatus(tr.Trainer_ID) ? '' : 'hidden '}flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Zusage')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${isYes ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A] hover:bg-emerald-50'}">
@@ -4504,14 +4594,11 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
-              status === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
-              status === 'Absage' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500'
-            }">${status}</span>
+            ${statusPillHtml(status)}
             ${isTrainer ? (
               // Zusage: nur abmelden; Absage: nur anmelden; Offen: beides möglich
               (status !== 'Zusage'
-                ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Zusage')" title="Anmelden" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition">+ Dabei</button>` : '') +
+                ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Zusage')" title="Anmelden" class="px-2 py-1 rounded-lg bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-[10px] font-extrabold transition">+ Dabei</button>` : '') +
               (status !== 'Absage'
                 ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Absage')" title="Abmelden" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-extrabold border border-rose-200 transition">✕</button>` : '')
             ) : ''}
@@ -4593,9 +4680,9 @@
         const trTeamLabel = tr.Team ? ` • ${tr.Team}` : '';
         const span = document.createElement('span');
         span.className = `text-[11px] px-2.5 py-1 rounded-full font-bold ${
-          st === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
-          st === 'Absage' ? 'bg-rose-100 text-rose-800' :
-          'bg-slate-100 text-slate-600'
+          st === 'Zusage' ? 'bg-emerald-600 text-white' :
+          st === 'Absage' ? 'bg-rose-600 text-white' :
+          'bg-amber-100 text-amber-900'
         }`;
         span.textContent = `${tr.Name}: ${st === 'Zusage' ? '✓' : st === 'Absage' ? '✕' : '?'}${trTeamLabel}`;
         trContainer.appendChild(span);
@@ -4615,9 +4702,7 @@
               <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-xs font-extrabold text-[#0D1B2A]">${escapeHtml(tr.Name)} <span class="text-[10px] font-semibold text-slate-400">(${escapeHtml(tr.Rolle || 'Trainer')})</span></p>
-                  <p class="text-[10px] font-bold ${isYes ? 'text-emerald-700' : isNo ? 'text-rose-600' : 'text-slate-500'}">
-                    Status: ${isYes ? '✓ Dabei' : isNo ? '✕ Kann nicht' : '? Offen'}
-                  </p>
+                  <p class="mt-1">${statusPillHtml(st)}</p>
                 </div>
                 <div class="${canSetTrainerStatus(tr.Trainer_ID) ? '' : 'hidden '}flex items-center gap-1.5 shrink-0">
                   <button type="button" onclick="setTrainerTerminStatus('${terminId}', '${tr.Trainer_ID}', '${escapeHtml(tr.Name).replace(/'/g, "\\'")}', 'Zusage')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${isYes ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-[#0D1B2A] hover:bg-emerald-50'}">
@@ -4708,14 +4793,11 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${team ? `<span class="text-[10px] font-extrabold bg-[#0D1B2A] text-[#D4E600] px-2 py-0.5 rounded-md">${escapeHtml(team)}</span>` : ''}
-              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full ${
-                status === 'Zusage' ? 'bg-emerald-100 text-emerald-900' :
-                status === 'Absage' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-500'
-              }">${status}</span>
+              ${statusPillHtml(status)}
               ${isTrainer ? (
                 status === 'Zusage'
                   ? `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Absage')" title="Kind vom Termin abmelden / entfernen" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-extrabold border border-rose-200 transition">✕ Entfernen</button>`
-                  : `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Zusage')" title="Kind für diesen Termin hinzufügen" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition">+ Hinzufügen</button>`
+                  : `<button type="button" onclick="trainerToggleChildForTermin('${terminId}', '${s.Spieler_ID}', 'Zusage')" title="Kind für diesen Termin hinzufügen" class="px-2 py-1 rounded-lg bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-[10px] font-extrabold transition">+ Hinzufügen</button>`
               ) : ''}
             </div>
           </div>
@@ -6099,6 +6181,6 @@
       return json && Array.isArray(json.translations) ? json.translations : null;
     };
   </script>
-  <script src="i18n.js?v=5"></script>
+  <script src="i18n.js?v=6"></script>
 </body>
 </html
