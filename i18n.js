@@ -380,6 +380,8 @@
 "Kalender": "Calendar",
 "Kalender abonnieren": "Subscribe to calendar",
 "Kalender-Abo:": "Calendar subscription:",
+"Bestätigung beim ersten Anmelden:": "Confirmation at first sign-in:",
+"Eltern und Trainer bestätigen die Leitplanken und diese Datenschutzhinweise einmal mit ihrer PIN. Gespeichert werden dazu nur Datum, Uhrzeit, Version und für welches Kind bzw. welchen Trainer die Bestätigung gilt, nicht die PIN.": "Parents and coaches confirm the guidelines and this privacy notice once with their PIN. Only the date, time, version and which child or coach the confirmation applies to are stored, not the PIN.",
 "Kalender-Link kopiert": "Calendar link copied",
 "Kann nicht": "Can't make it",
 "Kapazität überschritten:": "Capacity exceeded:",
