@@ -9,6 +9,18 @@
   try { lang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'de'; } catch (e) {}
 
   var DICT = {
+"eingeben:": ":",
+"für": "for",
+"Urlaub oder krank? Hier tippen.": "Holiday or ill? Tap here.",
+"Zeitraum eintragen, dann ist": "Enter the period, then",
+"Auf": "Tap",
+"Teilen": "Share",
+"tippen (Quadrat mit Pfeil nach oben). Nicht zu sehen? Erst auf die": "(square with arrow pointing up). Can't see it? First tap the",
+"drei Punkte": "three dots",
+"neben der Adresse tippen, dann auf Teilen.": "next to the address, then Share.",
+"Die App ab jetzt über das neue Symbol öffnen, dort noch einmal die PIN eingeben und unter": "From now on, open the app with the new icon, enter your PIN there once more and under",
+"Neu hier? Anleitung mit Bildern": "New here? Guide with pictures",
+"Anleitung": "Guide",
 "Angemeldet": "Signed up",
 "Abgesagt": "Not coming",
 "Noch keine Antwort": "No answer yet",
