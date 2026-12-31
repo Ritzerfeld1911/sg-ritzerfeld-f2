@@ -521,7 +521,7 @@
 "PIN per WhatsApp an die Eltern schicken": "Send PIN to the parents via WhatsApp",
 "PIN per WhatsApp schicken": "Send PIN via WhatsApp",
 "PIN per WhatsApp schicken (Kontakt auswählen)": "Send PIN via WhatsApp (choose contact)",
-"PIN vergessen? Kurz bei Maik oder Markus melden.": "Forgot your PIN? Just contact Maik or Markus.",
+"PIN vergessen? Kurz bei Maik melden.": "Forgot your PIN? Just contact Maik.",
 "PIN wird geprüft...": "Checking PIN...",
 "Papa/Mama von {0}": "Parent of {0}",
 "Passspiel": "Passing",
