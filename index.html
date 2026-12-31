@@ -47,6 +47,29 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .kifu-rule > summary { list-style: none; cursor: pointer; }
     .kifu-rule > summary::-webkit-details-marker { display: none; }
+    /* Sprachwahl: beide Sprachen sichtbar, die aktive ist weiß hinterlegt */
+    [data-lang-switch] {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #1b2f48;
+    }
+    [data-lang-switch] button {
+      position: relative;
+      min-width: 32px;
+      padding: 5px 7px;
+      border-radius: 9999px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      touch-action: manipulation;
+    }
+    /* größere Tippfläche, ohne den Kopfbereich höher zu machen */
+    [data-lang-switch] button::after { content: ''; position: absolute; inset: -9px 0; }
+    [data-lang-switch] button[aria-pressed="true"] { background: #ffffff; color: #0D1B2A; }
+    [data-lang-switch][data-busy] { opacity: 0.6; }
   </style>
 </head>
 <body class="pb-28">
@@ -78,13 +101,13 @@
 
   <header class="sg-hero text-white pt-4 pb-6 px-4 shadow-xl border-b-2 border-[#D4E600]">
     <div class="max-w-lg mx-auto space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between" style="gap:6px">
         <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-[#D4E600]"></span>
           <span id="syncText" class="text-[11px] font-bold tracking-wide text-sky-100">F2-Junioren • Live</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" data-lang-btn data-no-i18n onclick="SG_I18N.toggle()" class="inline-flex items-center bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-full font-bold border border-white/20 transition backdrop-blur-md whitespace-nowrap">🇬🇧 EN</button>
+          <div data-lang-switch data-no-i18n role="group" aria-label="Sprache / Language" class="shrink-0"><button type="button" data-lang="de" lang="de" aria-label="Deutsch" aria-pressed="true" onclick="SG_I18N.set('de')">DE</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false" onclick="SG_I18N.set('en')">EN</button></div>
           <button type="button" id="trainerBtn" onclick="toggleTrainerModal()" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-[#D4E600] hover:text-[#0D1B2A] text-white text-xs px-3.5 py-1.5 rounded-full font-bold border border-white/20 transition backdrop-blur-md">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
               <rect x="4" y="10" width="16" height="11" rx="3" fill="url(#gradLime)"/>
@@ -1407,7 +1430,7 @@
   <!-- MODAL: TRAINER / KASSIERERIN PIN -->
   <!-- ANMELDUNG: ohne persönliche PIN keine Daten -->
   <div id="loginGate" class="hidden fixed inset-0 z-[60] sg-hero flex items-center justify-center p-5 overflow-y-auto">
-    <button type="button" data-lang-btn data-no-i18n onclick="SG_I18N.toggle()" class="absolute top-4 right-4 inline-flex items-center bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-full font-bold border border-white/20 transition whitespace-nowrap" style="top:max(1rem, env(safe-area-inset-top))">🇬🇧 EN</button>
+    <div data-lang-switch data-no-i18n role="group" aria-label="Sprache / Language" class="absolute right-4 z-10" style="top:max(1rem, env(safe-area-inset-top))"><button type="button" data-lang="de" lang="de" aria-label="Deutsch" aria-pressed="true" onclick="SG_I18N.set('de')">DE</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false" onclick="SG_I18N.set('en')">EN</button></div>
     <div class="w-full max-w-sm space-y-5 text-center">
       <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-24 h-24 mx-auto rounded-3xl object-contain shadow-2xl">
       <div>
@@ -1475,7 +1498,7 @@
   </template>
 
   <div id="leitplankenGate" class="hidden fixed inset-0 z-[65] sg-hero overflow-y-auto">
-    <button type="button" data-lang-btn data-no-i18n onclick="leitplankenSprache()" class="absolute right-4 z-10 inline-flex items-center bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-full font-bold border border-white/20 transition whitespace-nowrap" style="top:max(1rem, env(safe-area-inset-top))">🇬🇧 EN</button>
+    <div data-lang-switch data-no-i18n role="group" aria-label="Sprache / Language" class="absolute right-4 z-10" style="top:max(1rem, env(safe-area-inset-top))"><button type="button" data-lang="de" lang="de" aria-label="Deutsch" aria-pressed="true" onclick="leitplankenSprache('de')">DE</button><button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false" onclick="leitplankenSprache('en')">EN</button></div>
     <div class="w-full max-w-md mx-auto p-4 space-y-4" style="padding-top:max(1.25rem, env(safe-area-inset-top)); padding-bottom:max(1.25rem, env(safe-area-inset-bottom))">
       <div class="text-center space-y-1">
         <img src="Ritzerfeld.png" alt="Wappen SG Merkstein Ritzerfeld" class="w-16 h-16 mx-auto rounded-2xl object-contain shadow-2xl">
@@ -6079,10 +6102,11 @@
     }
 
     // Sprache auf dem Leitplanken-Bildschirm umschalten (lädt neu, Bildschirm kommt danach wieder)
-    function leitplankenSprache() {
+    function leitplankenSprache(sprache) {
+      if (sprache === SG_I18N.lang()) return;
       const p = leitplankenPending;
       if (p && typeof p.merken === 'function') p.merken();
-      SG_I18N.toggle();
+      SG_I18N.set(sprache);
     }
 
     function hideLeitplankenGate() {
@@ -6247,6 +6271,6 @@
       return json && Array.isArray(json.translations) ? json.translations : null;
     };
   </script>
-  <script src="i18n.js?v=10"></script>
+  <script src="i18n.js?v=11"></script>
 </body>
 </html
