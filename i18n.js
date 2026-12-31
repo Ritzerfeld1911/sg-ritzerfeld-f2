@@ -1037,7 +1037,7 @@
   var observer = null;
   function start() {
     document.documentElement.setAttribute('lang', lang);
-    updateButtons();
+    updateButtons(lang);
     if (lang !== 'en') return;
     var tt = tr(document.title); if (tt) document.title = tt;
     walk(document.body);
@@ -1056,18 +1056,28 @@
     observer.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATTRS });
   }
 
-  function updateButtons() {
-    var btns = document.querySelectorAll('[data-lang-btn]');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].textContent = lang === 'en' ? '🇩🇪 DE' : '🇬🇧 EN';
-      btns[i].setAttribute('aria-label', lang === 'en' ? 'Sprache: Deutsch' : 'Language: English');
+  // Sprachwahl DE | EN: die übergebene Sprache als aktiv anzeigen
+  function updateButtons(aktiv, busy) {
+    var sws = document.querySelectorAll('[data-lang-switch]');
+    for (var i = 0; i < sws.length; i++) {
+      if (busy) sws[i].setAttribute('data-busy', ''); else sws[i].removeAttribute('data-busy');
+      var btns = sws[i].querySelectorAll('[data-lang]');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-lang') === aktiv ? 'true' : 'false');
+      }
     }
   }
 
   function setLang(l) {
     l = l === 'en' ? 'en' : 'de';
     if (l === lang) return;
-    try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+    try {
+      // Deutsch ist der Standard: Eintrag löschen klappt auch dann, wenn der Speicher voll ist
+      if (l === 'de') localStorage.removeItem(LANG_KEY);
+      else localStorage.setItem(LANG_KEY, l);
+    } catch (e) {}
+    // Sofort sichtbar reagieren, das Neuladen kann bei schlechtem Netz ein paar Sekunden dauern
+    updateButtons(l, true);
     location.reload();
   }
 
@@ -1082,8 +1092,7 @@
   window.SG_I18N = {
     lang: function () { return lang; },
     t: t,
-    set: setLang,
-    toggle: function () { setLang(lang === 'en' ? 'de' : 'en'); }
+    set: setLang
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
