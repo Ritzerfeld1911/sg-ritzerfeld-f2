@@ -2465,11 +2465,17 @@
       OneSignalDeferred.push(async function(OneSignal) {
         try {
           const baseScope = getBaseScopePath();
+          let pushWelcomeEnglisch = false;
+          try { pushWelcomeEnglisch = localStorage.getItem('sg_f2_lang') === 'en'; } catch (e) {}
           await OneSignal.init({
             appId: ONESIGNAL_APP_ID,
             serviceWorkerPath: baseScope + "OneSignalSDKWorker.js",
             serviceWorkerParam: { scope: baseScope },
-            allowLocalhostAsSecureOrigin: true
+            allowLocalhostAsSecureOrigin: true,
+            // Begrüßung nach dem Aktivieren, sonst schickt OneSignal "Thanks for subscribing!"
+            welcomeNotification: pushWelcomeEnglisch
+              ? { title: 'SG F2 Team', message: 'Push notifications are on. You will now get news and events here.' }
+              : { title: 'SG F2 Team', message: 'Push-Mitteilungen sind aktiv. Du bekommst jetzt News und Termine direkt aufs Handy.' }
           });
           oneSignalReady = true;
           updatePushBannerUI();
